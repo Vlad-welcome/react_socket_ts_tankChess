@@ -411,11 +411,14 @@ export function useGame(username) {
               setArmor("-");
               setDamage("-");
             } else {
-              const t = board[row][col].object;
+              let t = board[row][col].object;
+              if (!t) {
+                t = board[row][col].effect;
+              }
 
               setMove(response.move);
-              setArmor(typeTanks[t.type].armor);
-              setDamage(typeTanks[t.type].damage);
+              setArmor(typeTanks[t.type]?.armor ?? "");
+              setDamage(typeTanks[t.type]?.damage ?? "");
             }
             setHighlighted(new Set(response.highlighted));
             setHistory(response.history);
@@ -452,14 +455,16 @@ export function useGame(username) {
     for (let col = 0; col < SIZE; col++) {
       const isLight = (row + col) % 2 === 0;
       const object = board?.[row]?.[col]?.object ?? null;
+      const effect = board?.[row]?.[col]?.effect ?? null;
       const isSelected = selected && selected.row === row && selected.col === col;
       const isHighlighted = highlighted?.has(`${row},${col}`);
-      const isAlly = object?.player === player && object?.isAlive;
+      const isAlly =
+        (object?.player === player && object?.isAlive) ||
+        (!object && effect?.player === player && effect?.isAlive);
       const isDeadAlly =
         object && object?.rotate >= 0 && !object?.isAlive && object?.player === player;
       const isDeadEnemy =
         object && object?.rotate >= 0 && !object?.isAlive && object?.player !== player;
-      const effect = board?.[row]?.[col]?.effect ?? null;
 
       cells.push(
         <div
@@ -506,6 +511,7 @@ export function useGame(username) {
               draggable={false}
               loading="eager"
               style={{
+                transform: `rotate(${effect?.rotate || 0}deg)`,
                 "--img-size":
                   SIZE === 12 ? "7.1vh" : SIZE === 16 ? "5.4vh" : SIZE === 20 ? "4.4vh" : "3.6vh",
               }}

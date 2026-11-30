@@ -28,13 +28,22 @@ export interface ITankType {
   isCutTree: boolean;
   isClearMine: boolean;
   isDoubleShot: boolean;
+  isCrossBridge: boolean;
 }
-export interface IWallType {
-  img: string;
-  isPush: boolean;
+export interface IShotThrough {
   isShotThrough: boolean;
 }
-export type TankType = ITankType | IWallType;
+export interface IObjectType extends IShotThrough {
+  img: string;
+  isPush: boolean;
+}
+export interface IEffectType extends IShotThrough {
+  img: string;
+}
+export interface IBridge extends IEffectType {
+  moves: number;
+}
+export type TankType = ITankType | IObjectType | IEffectType | IBridge;
 export type TypeTanksMap = Record<string, TankType>;
 
 export interface ITank {
@@ -48,7 +57,7 @@ export interface IWall {
 }
 export interface ICell {
   object: ITank | IWall | null;
-  effect: IWall | null;
+  effect: ITank | IWall | null;
 }
 export type Cell = ICell;
 export type Board = Cell[][];
