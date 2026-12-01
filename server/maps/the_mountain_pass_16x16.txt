@@ -1,0 +1,18 @@
+[
+  ["bLM ", "    ", "    ", "    ", "bLTK", "    ", "bB  ", "    ", "wate", "wate", "wate", "    ", "    ", "bAM ", "    ", "bAM "],
+  ["    ", "lwal", "lwal", "    ", "    ", "    ", "    ", "    ", "    ", "    ", "    ", "bHB ", "    ", "    ", "    ", "    "],
+  ["bTT ", "    ", "bLT ", "    ", "    ", "bRT ", "hedg", "    ", "    ", "hedg", "wall", "    ", "    ", "bLT ", "    ", "    "],
+  ["    ", "    ", "wall", "wall", "wall", "    ", "hedg", "    ", "wate", "    ", "wall", "    ", "hedg", "wall", "wall", "    "],
+  ["    ", "wall", "wall", "    ", "    ", "    ", "lwal", "    ", "wate", "    ", "    ", "    ", "hedg", "    ", "wall", "wall"],
+  ["    ", "    ", "    ", "    ", "    ", "    ", "    ", "    ", "wate", "    ", "    ", "    ", "tree", "    ", "    ", "wall"],
+  ["tree", "    ", "    ", "    ", "wall", "wall", "    ", "    ", "wate", "hedg", "hedg", "wall", "    ", "    ", "tree", "    "],
+  ["    ", "    ", "hedg", "wall", "wall", "    ", "    ", "wate", "wate", "hedg", "    ", "wall", "wall", "    ", "    ", "    "],
+  ["    ", "    ", "    ", "wall", "wall", "    ", "hedg", "wate", "wate", "    ", "    ", "wall", "wall", "hedg", "    ", "    "],
+  ["    ", "tree", "    ", "    ", "wall", "hedg", "hedg", "wate", "    ", "    ", "wall", "wall", "    ", "    ", "    ", "tree"],
+  ["wall", "    ", "    ", "tree", "    ", "    ", "    ", "wate", "    ", "    ", "    ", "    ", "    ", "    ", "    ", "    "],
+  ["wall", "wall", "    ", "hedg", "    ", "    ", "    ", "wate", "    ", "lwal", "    ", "    ", "    ", "wall", "wall", "    "],
+  ["    ", "wall", "wall", "hedg", "    ", "wall", "    ", "wate", "    ", "hedg", "    ", "wall", "wall", "wall", "    ", "    "],
+  ["    ", "    ", "wLT ", "    ", "    ", "wall", "hedg", "    ", "    ", "hedg", "wRT ", "    ", "    ", "wLT ", "    ", "wTT "],
+  ["    ", "    ", "    ", "    ", "wHB ", "    ", "    ", "    ", "    ", "    ", "    ", "    ", "    ", "lwal", "lwal", "    "],
+  ["wAM ", "    ", "wAM ", "    ", "    ", "wate", "wate", "wate", "    ", "wB  ", "    ", "wLTK", "    ", "    ", "    ", "wLM "]
+]

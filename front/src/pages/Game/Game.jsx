@@ -36,19 +36,21 @@ export const Game = () => {
   //game
   if (!joined) {
     return (
-      <div className="d-flex justify-content-center mt-3 mx-3 mt-md-5 mx-md-5">
-        <InputGroup>
-          <Form.Control
-            type="text"
-            value={username}
-            onChange={(e) => setUsername(e.target.value)}
-            onKeyDown={(e) => e.key === "Enter" && onJoin()}
-            placeholder="Ваше имя"
-          />
-          <Button variant="outline-primary" onClick={onJoin}>
-            Войти
-          </Button>
-        </InputGroup>
+      <div className="d-flex justify-content-center align-items-center min-vh-100">
+        <div className="col-9 col-md-5">
+          <InputGroup>
+            <Form.Control
+              type="text"
+              value={username}
+              onChange={(e) => setUsername(e.target.value)}
+              onKeyDown={(e) => e.key === "Enter" && onJoin()}
+              placeholder="Ваше имя"
+            />
+            <Button variant="outline-primary" onClick={onJoin}>
+              Войти
+            </Button>
+          </InputGroup>
+        </div>
       </div>
     );
   } else if (game.start) {
@@ -64,31 +66,68 @@ export const Game = () => {
         <div>
           <div className="d-flex flex-column flex-md-row align-items-center">
             <div className="me-0 mb-3 d-flex mb-md-0 me-md-3 flex-md-column justify-content-center align-items-center">
-              <div>
+              <div className="me-3 mt-2 me-md-0 mt-md-0" style={{ minWidth: "20vh" }}>
                 <div>
-                  <h5>Параметры</h5>
+                  <h5 className="text-center">Параметры</h5>
                 </div>
-                <div>
-                  <span>
-                    <b>- Move: {game.move}</b>
-                  </span>
-                </div>
-                <div>
-                  <span>- Armor:</span>
-                  <div>
-                    <span>--- front {game.armor.front}</span>
+
+                <div
+                  className="list-group overflow-y-auto border rounded"
+                  style={{ maxHeight: "20vh" }}
+                >
+                  <div className="list-group-item py-1" hidden={!game.move}>
+                    <span>
+                      <b>- Move: {game.move}</b>
+                    </span>
                   </div>
-                  <div>
-                    <span>--- side {game.armor.side}</span>
+
+                  <div className="list-group-item py-1" hidden={!game.armor}>
+                    <span>- Armor:</span>
+                    <div className="ms-3">
+                      <div>--- front {game.armor.front}</div>
+                      <div>--- side {game.armor.side}</div>
+                      <div>--- back {game.armor.back}</div>
+                    </div>
                   </div>
-                  <div>
-                    <span>--- back {game.armor.back}</span>
+
+                  <div className="list-group-item py-1" hidden={!game.damage}>
+                    <span>
+                      <b>
+                        - Damage:{" "}
+                        {game.damage > 10
+                          ? `${Math.floor(game.damage / 10)}, ${game.damage % 10}`
+                          : game.damage}
+                      </b>
+                    </span>
                   </div>
-                </div>
-                <div>
-                  <span>
-                    <b>- Damage: {game.damage}</b>
-                  </span>
+
+                  <div className="list-group-item py-1" hidden={!game.isPush}>
+                    <span>- Толкается</span>
+                  </div>
+
+                  <div className="list-group-item py-1" hidden={!game.isCanPush}>
+                    <span>- Толкает</span>
+                  </div>
+
+                  <div className="list-group-item py-1" hidden={!game.isMoveWater}>
+                    <span>- Плавает</span>
+                  </div>
+
+                  <div className="list-group-item py-1" hidden={!game.isCutTree}>
+                    <span>- Лесоруб</span>
+                  </div>
+
+                  <div className="list-group-item py-1" hidden={!game.isClearMine}>
+                    <span>- Сапер</span>
+                  </div>
+
+                  <div className="list-group-item py-1" hidden={!game.isDoubleShot}>
+                    <span>- 2 Выстрела</span>
+                  </div>
+
+                  <div className="list-group-item py-1" hidden={!game.isCrossBridge}>
+                    <span>- Мостопереправа</span>
+                  </div>
                 </div>
               </div>
 
@@ -200,8 +239,8 @@ export const Game = () => {
     );
   } else {
     return (
-      <div className="d-flex justify-content-center mt-3 mx-3">
-        <div className="col-11 col-md-8">
+      <div className="d-flex justify-content-center align-items-center min-vh-100">
+        <div className="col-9 col-md-5">
           <div>
             <InputGroup>
               <Form.Control

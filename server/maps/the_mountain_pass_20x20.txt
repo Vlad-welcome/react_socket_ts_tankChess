@@ -1,0 +1,22 @@
+[
+  ["    ", "bRL ", "lwal", "lwal", "    ", "bLTK", "    ", "    ", "    ", "    ", "    ", "tree", "    ", "    ", "bLM ", "    ", "bAM ", "    ", "    ", "bAM "],
+  ["    ", "    ", "    ", "lwal", "    ", "    ", "    ", "    ", "    ", "bTH ", "    ", "    ", "bTH ", "    ", "    ", "    ", "    ", "wall", "wall", "    "],
+  ["bTT ", "    ", "bHB ", "    ", "    ", "wall", "wall", "bRT ", "    ", "    ", "    ", "    ", "    ", "wate", "bTT ", "wate", "    ", "bLT ", "wall", "bLT "],
+  ["    ", "    ", "    ", "wall", "wall", "wall", "    ", "    ", "tree", "    ", "    ", "wate", "hedg", "hedg", "    ", "wate", "wate", "    ", "    ", "    "],
+  ["    ", "    ", "    ", "    ", "    ", "    ", "    ", "    ", "    ", "    ", "    ", "    ", "    ", "    ", "    ", "    ", "    ", "    ", "    ", "    "],
+  ["    ", "    ", "    ", "    ", "    ", "    ", "    ", "    ", "    ", "    ", "    ", "wate", "    ", "    ", "    ", "wall", "    ", "    ", "wate", "wate"],
+  ["    ", "hedg", "hedg", "wall", "tree", "    ", "    ", "wall", "    ", "    ", "tree", "wate", "    ", "hedg", "    ", "wall", "wall", "    ", "    ", "tree"],
+  ["    ", "wall", "lwal", "    ", "tree", "    ", "    ", "wall", "    ", "    ", "hedg", "wate", "    ", "    ", "    ", "wall", "wall", "hedg", "    ", "    "],
+  ["wall", "wall", "    ", "    ", "    ", "tree", "lwal", "lwal", "    ", "hedg", "hedg", "wate", "    ", "    ", "    ", "wall", "    ", "    ", "    ", "    "],
+  ["wall", "    ", "    ", "    ", "    ", "wall", "    ", "    ", "    ", "wate", "wate", "wate", "    ", "    ", "wall", "wall", "    ", "    ", "tree", "    "],
+  ["    ", "tree", "    ", "    ", "wall", "wall", "    ", "    ", "wate", "wate", "wate", "    ", "    ", "    ", "wall", "    ", "    ", "    ", "    ", "wall"],
+  ["    ", "    ", "    ", "    ", "wall", "    ", "    ", "    ", "wate", "hedg", "hedg", "    ", "lwal", "lwal", "tree", "    ", "    ", "    ", "wall", "wall"],
+  ["    ", "    ", "hedg", "wall", "wall", "    ", "    ", "    ", "wate", "hedg", "    ", "    ", "wall", "    ", "    ", "tree", "    ", "lwal", "wall", "    "],
+  ["tree", "    ", "    ", "wall", "wall", "    ", "hedg", "    ", "wate", "tree", "    ", "    ", "wall", "    ", "    ", "tree", "wall", "hedg", "hedg", "    "],
+  ["wate", "wate", "    ", "    ", "wall", "    ", "    ", "    ", "wate", "    ", "    ", "    ", "    ", "    ", "    ", "    ", "    ", "    ", "    ", "    "],
+  ["    ", "    ", "    ", "    ", "    ", "    ", "    ", "    ", "    ", "    ", "    ", "    ", "    ", "    ", "    ", "    ", "    ", "    ", "    ", "    "],
+  ["    ", "    ", "    ", "wate", "wate", "    ", "hedg", "hedg", "wate", "    ", "    ", "tree", "    ", "    ", "wall", "wall", "wall", "    ", "    ", "    "],
+  ["wLT ", "wall", "wLT ", "    ", "wate", "wTT ", "wate", "    ", "    ", "    ", "    ", "    ", "wRT ", "wall", "wall", "    ", "    ", "wHB ", "    ", "wTT "],
+  ["    ", "wall", "wall", "    ", "    ", "    ", "    ", "wTH ", "    ", "    ", "wTH ", "    ", "    ", "    ", "    ", "    ", "lwal", "    ", "    ", "    "],
+  ["wAM ", "    ", "    ", "wAM ", "    ", "wLM ", "    ", "    ", "tree", "    ", "    ", "    ", "    ", "    ", "wLTK", "    ", "lwal", "lwal", "wRL ", "    "]
+]

@@ -59,6 +59,8 @@ const objects: Record<string, Cell> = {
   wMTK: { object: { type: "wMTK", player: 1, rotate: 0, isAlive: true }, effect: null },
   wHTK: { object: { type: "wHTK", player: 1, rotate: 0, isAlive: true }, effect: null },
   wRTK: { object: { type: "wRTK", player: 1, rotate: 0, isAlive: true }, effect: null },
+  wTHK: { object: { type: "wTHK", player: 1, rotate: 0, isAlive: true }, effect: null },
+  wTTK: { object: { type: "wTTK", player: 1, rotate: 0, isAlive: true }, effect: null },
   wLT: { object: { type: "wLT", player: 1, rotate: 0, isAlive: true }, effect: null },
   wMT: { object: { type: "wMT", player: 1, rotate: 0, isAlive: true }, effect: null },
   wHT: { object: { type: "wHT", player: 1, rotate: 0, isAlive: true }, effect: null },
@@ -82,6 +84,8 @@ const objects: Record<string, Cell> = {
   bMTK: { object: { type: "bMTK", player: 2, rotate: 180, isAlive: true }, effect: null },
   bHTK: { object: { type: "bHTK", player: 2, rotate: 180, isAlive: true }, effect: null },
   bRTK: { object: { type: "bRTK", player: 2, rotate: 180, isAlive: true }, effect: null },
+  bTHK: { object: { type: "bTHK", player: 2, rotate: 180, isAlive: true }, effect: null },
+  bTTK: { object: { type: "bTTK", player: 2, rotate: 180, isAlive: true }, effect: null },
   bLT: { object: { type: "bLT", player: 2, rotate: 180, isAlive: true }, effect: null },
   bMT: { object: { type: "bMT", player: 2, rotate: 180, isAlive: true }, effect: null },
   bHT: { object: { type: "bHT", player: 2, rotate: 180, isAlive: true }, effect: null },
@@ -101,6 +105,16 @@ const objects: Record<string, Cell> = {
   bMS: { object: { type: "bMS", player: 2, rotate: 180, isAlive: true }, effect: null },
   bB: { object: { type: "bB", player: 2, rotate: 180, isAlive: true }, effect: null },
   bR: { object: { type: "bR", player: 2, rotate: 180, isAlive: true }, effect: null },
+};
+const ROTATE_NSEW = {
+  0: "С",
+  45: "СВ",
+  90: "В",
+  135: "ЮВ",
+  180: "Ю",
+  225: "ЮЗ",
+  270: "З",
+  315: "СЗ",
 };
 
 let _typeTanks: TypeTanksMap;
@@ -152,6 +166,7 @@ function initTypeTanksMap(SIZE: number) {
       isPush: false,
       isShotThrough: false,
     },
+
     //white
     wLTK: {
       img: "/sprites/wLTK.png",
@@ -166,6 +181,8 @@ function initTypeTanksMap(SIZE: number) {
       isClearMine: false,
       isDoubleShot: false,
       isCrossBridge: true,
+      isFlag: true,
+      isCanPush: false,
     },
     wMTK: {
       img: "/sprites/wMTK.png",
@@ -180,6 +197,8 @@ function initTypeTanksMap(SIZE: number) {
       isClearMine: false,
       isDoubleShot: false,
       isCrossBridge: true,
+      isFlag: true,
+      isCanPush: false,
     },
     wHTK: {
       img: "/sprites/wHTK.png",
@@ -194,6 +213,8 @@ function initTypeTanksMap(SIZE: number) {
       isClearMine: false,
       isDoubleShot: false,
       isCrossBridge: true,
+      isFlag: true,
+      isCanPush: false,
     },
     wRTK: {
       img: "/sprites/wRTK.png",
@@ -208,6 +229,40 @@ function initTypeTanksMap(SIZE: number) {
       isClearMine: false,
       isDoubleShot: false,
       isCrossBridge: true,
+      isFlag: true,
+      isCanPush: false,
+    },
+    wTHK: {
+      img: "/sprites/wTHK.png",
+      armor: { front: 0, side: 0, back: 0 },
+      shot: { sides: 3, min: 2, max: SIZE, type: "tank" },
+      damage: 2,
+      moves: 5,
+      isPush: true,
+      isShotThrough: false,
+      isMoveWater: false,
+      isCutTree: false,
+      isClearMine: false,
+      isDoubleShot: false,
+      isCrossBridge: true,
+      isFlag: true,
+      isCanPush: false,
+    },
+    wTTK: {
+      img: "/sprites/wTTK.png",
+      armor: { front: 2, side: 1, back: 0 },
+      shot: { sides: 3, min: 2, max: SIZE, type: "tank" },
+      damage: 21,
+      moves: 4,
+      isPush: true,
+      isShotThrough: false,
+      isMoveWater: false,
+      isCutTree: false,
+      isClearMine: false,
+      isDoubleShot: true,
+      isCrossBridge: true,
+      isFlag: true,
+      isCanPush: false,
     },
     wLT: {
       img: "/sprites/wLT.png",
@@ -222,6 +277,8 @@ function initTypeTanksMap(SIZE: number) {
       isClearMine: false,
       isDoubleShot: false,
       isCrossBridge: true,
+      isFlag: false,
+      isCanPush: false,
     },
     wMT: {
       img: "/sprites/wMT.png",
@@ -236,6 +293,8 @@ function initTypeTanksMap(SIZE: number) {
       isClearMine: false,
       isDoubleShot: false,
       isCrossBridge: true,
+      isFlag: false,
+      isCanPush: false,
     },
     wHT: {
       img: "/sprites/wHT.png",
@@ -250,6 +309,8 @@ function initTypeTanksMap(SIZE: number) {
       isClearMine: false,
       isDoubleShot: false,
       isCrossBridge: true,
+      isFlag: false,
+      isCanPush: false,
     },
     wTD: {
       img: "/sprites/wTD.png",
@@ -264,6 +325,8 @@ function initTypeTanksMap(SIZE: number) {
       isClearMine: false,
       isDoubleShot: false,
       isCrossBridge: true,
+      isFlag: false,
+      isCanPush: false,
     },
     wHM: {
       img: "/sprites/wHM.png",
@@ -278,6 +341,8 @@ function initTypeTanksMap(SIZE: number) {
       isClearMine: false,
       isDoubleShot: false,
       isCrossBridge: true,
+      isFlag: false,
+      isCanPush: false,
     },
     wRT: {
       img: "/sprites/wRT.png",
@@ -292,6 +357,8 @@ function initTypeTanksMap(SIZE: number) {
       isClearMine: false,
       isDoubleShot: false,
       isCrossBridge: true,
+      isFlag: false,
+      isCanPush: false,
     },
     wHB: {
       img: "/sprites/wHB.png",
@@ -306,6 +373,8 @@ function initTypeTanksMap(SIZE: number) {
       isClearMine: false,
       isDoubleShot: false,
       isCrossBridge: true,
+      isFlag: false,
+      isCanPush: true,
     },
     wST: {
       img: "/sprites/wST.png",
@@ -320,6 +389,8 @@ function initTypeTanksMap(SIZE: number) {
       isClearMine: false,
       isDoubleShot: false,
       isCrossBridge: false,
+      isFlag: false,
+      isCanPush: false,
     },
     wLH: {
       img: "/sprites/wLH.png",
@@ -334,6 +405,8 @@ function initTypeTanksMap(SIZE: number) {
       isClearMine: false,
       isDoubleShot: false,
       isCrossBridge: true,
+      isFlag: false,
+      isCanPush: false,
     },
     wTT: {
       img: "/sprites/wTT.png",
@@ -348,6 +421,8 @@ function initTypeTanksMap(SIZE: number) {
       isClearMine: false,
       isDoubleShot: true,
       isCrossBridge: true,
+      isFlag: false,
+      isCanPush: false,
     },
     wTH: {
       img: "/sprites/wTH.png",
@@ -362,6 +437,8 @@ function initTypeTanksMap(SIZE: number) {
       isClearMine: false,
       isDoubleShot: false,
       isCrossBridge: true,
+      isFlag: false,
+      isCanPush: false,
     },
     wAG: {
       img: "/sprites/wAG.png",
@@ -376,6 +453,8 @@ function initTypeTanksMap(SIZE: number) {
       isClearMine: false,
       isDoubleShot: false,
       isCrossBridge: true,
+      isFlag: false,
+      isCanPush: false,
     },
     wLM: {
       img: "/sprites/wLM.png",
@@ -390,6 +469,8 @@ function initTypeTanksMap(SIZE: number) {
       isClearMine: false,
       isDoubleShot: false,
       isCrossBridge: true,
+      isFlag: false,
+      isCanPush: false,
     },
     wHH: {
       img: "/sprites/wHH.png",
@@ -404,6 +485,8 @@ function initTypeTanksMap(SIZE: number) {
       isClearMine: false,
       isDoubleShot: false,
       isCrossBridge: true,
+      isFlag: false,
+      isCanPush: false,
     },
     wRL: {
       img: "/sprites/wRL.png",
@@ -418,6 +501,8 @@ function initTypeTanksMap(SIZE: number) {
       isClearMine: false,
       isDoubleShot: true,
       isCrossBridge: true,
+      isFlag: false,
+      isCanPush: false,
     },
     wAM: {
       img: "/sprites/wAM.png",
@@ -432,6 +517,8 @@ function initTypeTanksMap(SIZE: number) {
       isClearMine: false,
       isDoubleShot: false,
       isCrossBridge: true,
+      isFlag: false,
+      isCanPush: false,
     },
     wMS: {
       img: "/sprites/wMS.png",
@@ -446,6 +533,8 @@ function initTypeTanksMap(SIZE: number) {
       isClearMine: true,
       isDoubleShot: false,
       isCrossBridge: true,
+      isFlag: false,
+      isCanPush: false,
     },
     wB: {
       img: "/sprites/wB.png",
@@ -460,6 +549,8 @@ function initTypeTanksMap(SIZE: number) {
       isClearMine: false,
       isDoubleShot: false,
       isCrossBridge: true,
+      isFlag: false,
+      isCanPush: false,
     },
     wR: {
       img: "/sprites/wR.png",
@@ -474,6 +565,8 @@ function initTypeTanksMap(SIZE: number) {
       isClearMine: false,
       isDoubleShot: false,
       isCrossBridge: true,
+      isFlag: false,
+      isCanPush: false,
     },
     //Black
     bLTK: {
@@ -489,6 +582,8 @@ function initTypeTanksMap(SIZE: number) {
       isClearMine: false,
       isDoubleShot: false,
       isCrossBridge: true,
+      isFlag: true,
+      isCanPush: false,
     },
     bMTK: {
       img: "/sprites/bMTK.png",
@@ -503,6 +598,8 @@ function initTypeTanksMap(SIZE: number) {
       isClearMine: false,
       isDoubleShot: false,
       isCrossBridge: true,
+      isFlag: true,
+      isCanPush: false,
     },
     bHTK: {
       img: "/sprites/bHTK.png",
@@ -517,6 +614,8 @@ function initTypeTanksMap(SIZE: number) {
       isClearMine: false,
       isDoubleShot: false,
       isCrossBridge: true,
+      isFlag: true,
+      isCanPush: false,
     },
     bRTK: {
       img: "/sprites/bRTK.png",
@@ -531,6 +630,40 @@ function initTypeTanksMap(SIZE: number) {
       isClearMine: false,
       isDoubleShot: false,
       isCrossBridge: true,
+      isFlag: true,
+      isCanPush: false,
+    },
+    bTHK: {
+      img: "/sprites/bTHK.png",
+      armor: { front: 0, side: 0, back: 0 },
+      shot: { sides: 3, min: 2, max: SIZE, type: "tank" },
+      damage: 2,
+      moves: 5,
+      isPush: true,
+      isShotThrough: false,
+      isMoveWater: false,
+      isCutTree: false,
+      isClearMine: false,
+      isDoubleShot: false,
+      isCrossBridge: true,
+      isFlag: true,
+      isCanPush: false,
+    },
+    bTTK: {
+      img: "/sprites/bTTK.png",
+      armor: { front: 2, side: 1, back: 0 },
+      shot: { sides: 3, min: 2, max: SIZE, type: "tank" },
+      damage: 21,
+      moves: 4,
+      isPush: true,
+      isShotThrough: false,
+      isMoveWater: false,
+      isCutTree: false,
+      isClearMine: false,
+      isDoubleShot: true,
+      isCrossBridge: true,
+      isFlag: true,
+      isCanPush: false,
     },
     bLT: {
       img: "/sprites/bLT.png",
@@ -545,6 +678,8 @@ function initTypeTanksMap(SIZE: number) {
       isClearMine: false,
       isDoubleShot: false,
       isCrossBridge: true,
+      isFlag: false,
+      isCanPush: false,
     },
     bMT: {
       img: "/sprites/bMT.png",
@@ -559,6 +694,8 @@ function initTypeTanksMap(SIZE: number) {
       isClearMine: false,
       isDoubleShot: false,
       isCrossBridge: true,
+      isFlag: false,
+      isCanPush: false,
     },
     bHT: {
       img: "/sprites/bHT.png",
@@ -573,6 +710,8 @@ function initTypeTanksMap(SIZE: number) {
       isClearMine: false,
       isDoubleShot: false,
       isCrossBridge: true,
+      isFlag: false,
+      isCanPush: false,
     },
     bTD: {
       img: "/sprites/bTD.png",
@@ -587,6 +726,8 @@ function initTypeTanksMap(SIZE: number) {
       isClearMine: false,
       isDoubleShot: false,
       isCrossBridge: true,
+      isFlag: false,
+      isCanPush: false,
     },
     bHM: {
       img: "/sprites/bHM.png",
@@ -601,6 +742,8 @@ function initTypeTanksMap(SIZE: number) {
       isClearMine: false,
       isDoubleShot: false,
       isCrossBridge: true,
+      isFlag: false,
+      isCanPush: false,
     },
     bRT: {
       img: "/sprites/bRT.png",
@@ -615,6 +758,8 @@ function initTypeTanksMap(SIZE: number) {
       isClearMine: false,
       isDoubleShot: false,
       isCrossBridge: true,
+      isFlag: false,
+      isCanPush: false,
     },
     bHB: {
       img: "/sprites/bHB.png",
@@ -629,6 +774,8 @@ function initTypeTanksMap(SIZE: number) {
       isClearMine: false,
       isDoubleShot: false,
       isCrossBridge: true,
+      isFlag: false,
+      isCanPush: true,
     },
     bST: {
       img: "/sprites/bST.png",
@@ -643,6 +790,8 @@ function initTypeTanksMap(SIZE: number) {
       isClearMine: false,
       isDoubleShot: false,
       isCrossBridge: false,
+      isFlag: false,
+      isCanPush: false,
     },
     bLH: {
       img: "/sprites/bLH.png",
@@ -657,6 +806,8 @@ function initTypeTanksMap(SIZE: number) {
       isClearMine: false,
       isDoubleShot: false,
       isCrossBridge: true,
+      isFlag: false,
+      isCanPush: false,
     },
     bTT: {
       img: "/sprites/bTT.png",
@@ -671,6 +822,8 @@ function initTypeTanksMap(SIZE: number) {
       isClearMine: false,
       isDoubleShot: true,
       isCrossBridge: true,
+      isFlag: false,
+      isCanPush: false,
     },
     bTH: {
       img: "/sprites/bTH.png",
@@ -685,6 +838,8 @@ function initTypeTanksMap(SIZE: number) {
       isClearMine: false,
       isDoubleShot: false,
       isCrossBridge: true,
+      isFlag: false,
+      isCanPush: false,
     },
     bAG: {
       img: "/sprites/bAG.png",
@@ -699,6 +854,8 @@ function initTypeTanksMap(SIZE: number) {
       isClearMine: false,
       isDoubleShot: false,
       isCrossBridge: true,
+      isFlag: false,
+      isCanPush: false,
     },
     bLM: {
       img: "/sprites/bLM.png",
@@ -713,6 +870,8 @@ function initTypeTanksMap(SIZE: number) {
       isClearMine: false,
       isDoubleShot: false,
       isCrossBridge: true,
+      isFlag: false,
+      isCanPush: false,
     },
     bHH: {
       img: "/sprites/bHH.png",
@@ -727,6 +886,8 @@ function initTypeTanksMap(SIZE: number) {
       isClearMine: false,
       isDoubleShot: false,
       isCrossBridge: true,
+      isFlag: false,
+      isCanPush: false,
     },
     bRL: {
       img: "/sprites/bRL.png",
@@ -741,6 +902,8 @@ function initTypeTanksMap(SIZE: number) {
       isClearMine: false,
       isDoubleShot: true,
       isCrossBridge: true,
+      isFlag: false,
+      isCanPush: false,
     },
     bAM: {
       img: "/sprites/bAM.png",
@@ -755,6 +918,8 @@ function initTypeTanksMap(SIZE: number) {
       isClearMine: false,
       isDoubleShot: false,
       isCrossBridge: true,
+      isFlag: false,
+      isCanPush: false,
     },
     bMS: {
       img: "/sprites/bMS.png",
@@ -769,6 +934,8 @@ function initTypeTanksMap(SIZE: number) {
       isClearMine: true,
       isDoubleShot: false,
       isCrossBridge: true,
+      isFlag: false,
+      isCanPush: false,
     },
     bB: {
       img: "/sprites/bB.png",
@@ -783,6 +950,8 @@ function initTypeTanksMap(SIZE: number) {
       isClearMine: false,
       isDoubleShot: false,
       isCrossBridge: true,
+      isFlag: false,
+      isCanPush: false,
     },
     bR: {
       img: "/sprites/bR.png",
@@ -797,6 +966,8 @@ function initTypeTanksMap(SIZE: number) {
       isClearMine: false,
       isDoubleShot: false,
       isCrossBridge: true,
+      isFlag: false,
+      isCanPush: false,
     },
   };
   return typeTanks;
@@ -824,7 +995,9 @@ function initBoard(map: string, gameSession: GameSession) {
       const cell: string = board[i][j].trim();
 
       if (cell) {
-        gameSession.board[i][j] = structuredClone(objects[cell]);
+        const object = structuredClone(objects[cell]);
+        if (!object) throw new Error("Объект не найден или некорректен");
+        gameSession.board[i][j] = object;
       }
     }
   }
@@ -1916,15 +2089,8 @@ export const gameController = (io: Server, socket: Socket): void => {
   }
 
   function checkWin(board: Board, shoted: Coord) {
-    const shotedTank = board[shoted!.row][shoted!.col]!.object as ITank;
-    if (
-      shotedTank.type === "wLTK" ||
-      shotedTank.type === "bLTK" ||
-      shotedTank.type === "wMTK" ||
-      shotedTank.type === "bMTK" ||
-      shotedTank.type === "wHTK" ||
-      shotedTank.type === "bHTK"
-    ) {
+    const flag = (_typeTanks[board[shoted!.row][shoted!.col]!.object!.type] as ITankType).isFlag;
+    if (flag) {
       return true;
     }
     return false;
@@ -1932,13 +2098,12 @@ export const gameController = (io: Server, socket: Socket): void => {
 
   function checkMoveWin(tank: ITank, newRow: number, size: number) {
     let res = false;
-    if ((tank.type === "wLTK" || tank.type === "wMTK" || tank.type === "wHTK") && newRow < 0) {
+    const side = tank.type[0];
+    const flag = (_typeTanks[tank.type] as ITankType).isFlag;
+    if (side === "w" && flag && newRow < 0) {
       console.log("white win");
       res = true;
-    } else if (
-      (tank.type === "bLTK" || tank.type === "bMTK" || tank.type === "bHTK") &&
-      newRow === size
-    ) {
+    } else if (side === "b" && flag && newRow === size) {
       console.log("black win");
       res = true;
     }
@@ -2057,19 +2222,27 @@ export const gameController = (io: Server, socket: Socket): void => {
     const startCoord = `${gameSession.letters[gameSession.prevSelected!.col]}${gameSession.prevSelected!.row + 1}`;
     const endCoord = `${gameSession.letters[gameSession.selected!.col]}${gameSession.selected!.row + 1}`;
     const rotate = gameSession.selected!.rotate;
+    const NSEW = ROTATE_NSEW[rotate as keyof typeof ROTATE_NSEW];
 
     if (shoted) {
       const enemy = `${gameSession.letters[shoted!.col]}${shoted!.row + 1}`;
-      gameSession.history.add(
-        `${number}-${turn}) ${startCoord} > ${endCoord}/${rotate} (${enemy})`,
-      );
-    } else {
-      gameSession.history.add(`${number}-${turn}) ${startCoord} > ${endCoord}/${rotate}`);
+
+      if (gameSession.wasShot) {
+        const lastElement = Array.from(gameSession.history).pop();
+        gameSession.history.delete(lastElement!);
+        gameSession.history.add(`${lastElement}, (${enemy})`);
+      } else {
+        gameSession.history.add(
+          `${number}-${turn}) ${startCoord} > ${endCoord}/${NSEW} (${enemy})`,
+        );
+      }
+    } else if (!gameSession.wasShot) {
+      gameSession.history.add(`${number}-${turn}) ${startCoord} > ${endCoord}/${NSEW}`);
     }
   }
 
   function checkPush(tank: ITank, board: Board, newCoord: Coord, vector: Coord, size: number) {
-    if (tank.type !== "wHB" && tank.type !== "bHB") return false;
+    if (!(_typeTanks[tank.type] as ITankType).isCanPush) return false;
 
     if (
       newCoord!.row < 0 ||

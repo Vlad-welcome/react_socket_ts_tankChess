@@ -29,6 +29,8 @@ export interface ITankType {
   isClearMine: boolean;
   isDoubleShot: boolean;
   isCrossBridge: boolean;
+  isFlag: boolean;
+  isCanPush: boolean;
 }
 export interface IShotThrough {
   isShotThrough: boolean;

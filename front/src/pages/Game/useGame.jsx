@@ -198,9 +198,7 @@ export function useGame(username) {
         setTurn(!response.success);
         setSelected(null);
         setHighlighted(null);
-        setMove("-");
-        setArmor("-");
-        setDamage("-");
+        setParams();
       }
     });
   };
@@ -239,9 +237,7 @@ export function useGame(username) {
       if (response.success) {
         if (turn !== response.turn) {
           setSelected(null);
-          setMove("-");
-          setArmor("-");
-          setDamage("-");
+          setParams();
         } else {
           setMove(response.move);
         }
@@ -273,9 +269,16 @@ export function useGame(username) {
   const [SIZE, setSIZE] = useState(-1);
   const [typeTanks, setTypeTanks] = useState(null);
 
-  const [move, setMove] = useState("-");
-  const [armor, setArmor] = useState("-");
-  const [damage, setDamage] = useState("-");
+  const [move, setMove] = useState("");
+  const [armor, setArmor] = useState("");
+  const [damage, setDamage] = useState("");
+  const [isPush, setIsPush] = useState("");
+  const [isMoveWater, setIsMoveWater] = useState("");
+  const [isCutTree, setIsCutTree] = useState("");
+  const [isClearMine, setIsClearMine] = useState("");
+  const [isDoubleShot, setIsDoubleShot] = useState("");
+  const [isCrossBridge, setIsCrossBridge] = useState("");
+  const [isCanPush, setIsCanPush] = useState("");
 
   const [history, setHistory] = useState();
 
@@ -407,18 +410,14 @@ export function useGame(username) {
             }
             setSelected(response.selected);
             if (!response.selected) {
-              setMove("-");
-              setArmor("-");
-              setDamage("-");
+              setParams();
             } else {
               let t = board[row][col].object;
               if (!t) {
                 t = board[row][col].effect;
               }
 
-              setMove(response.move);
-              setArmor(typeTanks[t.type]?.armor ?? "");
-              setDamage(typeTanks[t.type]?.damage ?? "");
+              setParams(t.type, response.move);
             }
             setHighlighted(new Set(response.highlighted));
             setHistory(response.history);
@@ -448,6 +447,32 @@ export function useGame(username) {
           }),
       ),
     );
+  }
+
+  function setParams(type = "", move = -1) {
+    if (!type) {
+      setMove("");
+      setArmor("");
+      setDamage("");
+      setIsPush("");
+      setIsMoveWater("");
+      setIsCutTree("");
+      setIsClearMine("");
+      setIsDoubleShot("");
+      setIsCrossBridge("");
+      setIsCanPush("");
+    } else {
+      setMove(move);
+      setArmor(typeTanks[type]?.armor ?? "");
+      setDamage(typeTanks[type]?.damage ?? "");
+      setIsPush(typeTanks[type]?.isPush ?? "");
+      setIsMoveWater(typeTanks[type]?.isMoveWater ?? "");
+      setIsCutTree(typeTanks[type]?.isCutTree ?? "");
+      setIsClearMine(typeTanks[type]?.isClearMine ?? "");
+      setIsDoubleShot(typeTanks[type]?.isDoubleShot ?? "");
+      setIsCrossBridge(typeTanks[type]?.isCrossBridge ?? "");
+      setIsCanPush(typeTanks[type]?.isCanPush ?? "");
+    }
   }
 
   const cells = [];
@@ -545,5 +570,12 @@ export function useGame(username) {
     selectedMap,
     isContinue,
     continueGame,
+    isPush,
+    isMoveWater,
+    isCutTree,
+    isClearMine,
+    isDoubleShot,
+    isCrossBridge,
+    isCanPush,
   };
 }
