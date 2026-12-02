@@ -82,7 +82,9 @@ export const Game = () => {
                   </div>
 
                   <div className="list-group-item py-1" hidden={!game.armor}>
-                    <span>- Armor:</span>
+                    <span>
+                      <b>- Armor:</b>
+                    </span>
                     <div className="ms-3">
                       <div>--- front {game.armor.front}</div>
                       <div>--- side {game.armor.side}</div>
@@ -98,6 +100,18 @@ export const Game = () => {
                           ? `${Math.floor(game.damage / 10)}, ${game.damage % 10}`
                           : game.damage}
                       </b>
+                    </span>
+                  </div>
+
+                  <div className="list-group-item py-1" hidden={!game.sidesShot}>
+                    <span>
+                      <b>- Sides: {game.sidesShot}</b>
+                    </span>
+                  </div>
+
+                  <div className="list-group-item py-1" hidden={!game.distanceShot}>
+                    <span>
+                      <b>- Distance: {game.distanceShot}</b>
                     </span>
                   </div>
 

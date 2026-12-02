@@ -151,7 +151,7 @@ export function useGame(username) {
           setMaps(response.maps);
           setSelectedMap(response?.maps?.length > 0 ? response?.maps[0] : null);
           setIsContinue(response.isContinue);
-          console.log(response.isContinue);
+          console.log("continue: ", response.isContinue);
         } else {
           s.disconnect();
           onResult(false);
@@ -279,6 +279,8 @@ export function useGame(username) {
   const [isDoubleShot, setIsDoubleShot] = useState("");
   const [isCrossBridge, setIsCrossBridge] = useState("");
   const [isCanPush, setIsCanPush] = useState("");
+  const [sidesShot, setSidesShot] = useState("");
+  const [distanceShot, setDistanceShot] = useState("");
 
   const [history, setHistory] = useState();
 
@@ -410,7 +412,15 @@ export function useGame(username) {
             }
             setSelected(response.selected);
             if (!response.selected) {
-              setParams();
+              if (response.paramSelected) {
+                let t = board[row][col].object;
+                if (!t) {
+                  t = board[row][col].effect;
+                }
+                setParams(t.type);
+              } else {
+                setParams();
+              }
             } else {
               let t = board[row][col].object;
               if (!t) {
@@ -449,7 +459,7 @@ export function useGame(username) {
     );
   }
 
-  function setParams(type = "", move = -1) {
+  function setParams(type = "", paramMove = -1) {
     if (!type) {
       setMove("");
       setArmor("");
@@ -461,8 +471,15 @@ export function useGame(username) {
       setIsDoubleShot("");
       setIsCrossBridge("");
       setIsCanPush("");
+      setSidesShot("");
+      setDistanceShot("");
     } else {
-      setMove(move);
+      console.log("type: ", type);
+      if (paramMove === -1) {
+        setMove(typeTanks[type]?.moves ?? "");
+      } else {
+        setMove(paramMove);
+      }
       setArmor(typeTanks[type]?.armor ?? "");
       setDamage(typeTanks[type]?.damage ?? "");
       setIsPush(typeTanks[type]?.isPush ?? "");
@@ -472,6 +489,12 @@ export function useGame(username) {
       setIsDoubleShot(typeTanks[type]?.isDoubleShot ?? "");
       setIsCrossBridge(typeTanks[type]?.isCrossBridge ?? "");
       setIsCanPush(typeTanks[type]?.isCanPush ?? "");
+      setSidesShot(typeTanks[type]?.shot?.sides ?? "");
+      setDistanceShot(
+        typeTanks[type]?.shot
+          ? `${typeTanks[type]?.shot?.min} - ${typeTanks[type]?.shot?.max}`
+          : "",
+      );
     }
   }
 
@@ -577,5 +600,7 @@ export function useGame(username) {
     isDoubleShot,
     isCrossBridge,
     isCanPush,
+    sidesShot,
+    distanceShot,
   };
 }

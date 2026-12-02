@@ -1423,6 +1423,7 @@ export const gameController = (io: Server, socket: Socket): void => {
         selected: Selected;
         move: number;
         history: string[];
+        paramSelected: Selected;
       }) => void,
     ) => {
       console.log("Server Events.LEFT_CLICK");
@@ -1434,6 +1435,11 @@ export const gameController = (io: Server, socket: Socket): void => {
       if (!tank && (gameSession!.board[select!.row][select!.col]?.effect as ITank)) {
         tank = gameSession!.board[select!.row][select!.col]!.effect as ITank;
       }
+
+      const paramSelected = tank
+        ? { row: select!.row, col: select!.col, rotate: tank.rotate }
+        : null;
+
       let board: Board = [];
       const turn =
         (player === 1 && gameSession!.isWhiteTurn) || (player !== 1 && !gameSession!.isWhiteTurn);
@@ -1484,6 +1490,7 @@ export const gameController = (io: Server, socket: Socket): void => {
         selected: gameSession!.selected,
         move: gameSession!.move,
         history: [...gameSession!.history],
+        paramSelected: paramSelected,
       });
     },
   );
