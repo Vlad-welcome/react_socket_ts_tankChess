@@ -281,6 +281,7 @@ export function useGame(username) {
   const [isCanPush, setIsCanPush] = useState("");
   const [sidesShot, setSidesShot] = useState("");
   const [distanceShot, setDistanceShot] = useState("");
+  const [shotType, setShotType] = useState("");
 
   const [history, setHistory] = useState();
 
@@ -473,6 +474,7 @@ export function useGame(username) {
       setIsCanPush("");
       setSidesShot("");
       setDistanceShot("");
+      setShotType("");
     } else {
       console.log("type: ", type);
       if (paramMove === -1) {
@@ -491,9 +493,18 @@ export function useGame(username) {
       setIsCanPush(typeTanks[type]?.isCanPush ?? "");
       setSidesShot(typeTanks[type]?.shot?.sides ?? "");
       setDistanceShot(
-        typeTanks[type]?.shot
+        typeTanks[type]?.shot?.max > 0
           ? `${typeTanks[type]?.shot?.min} - ${typeTanks[type]?.shot?.max}`
           : "",
+      );
+      setShotType(
+        typeTanks[type]?.shot?.type === "tank"
+          ? "прямо"
+          : typeTanks[type]?.shot?.type === "arta"
+            ? "навес"
+            : typeTanks[type]?.shot?.type === "repair"
+              ? "чинит"
+              : "",
       );
     }
   }
@@ -602,5 +613,6 @@ export function useGame(username) {
     isCanPush,
     sidesShot,
     distanceShot,
+    shotType,
   };
 }

@@ -142,6 +142,10 @@ export const Game = () => {
                   <div className="list-group-item py-1" hidden={!game.isCrossBridge}>
                     <span>- Мостопереправа</span>
                   </div>
+
+                  <div className="list-group-item py-1" hidden={!game.shotType}>
+                    <span>- Выстрел: {game.shotType}</span>
+                  </div>
                 </div>
               </div>
 
