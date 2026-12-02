@@ -289,6 +289,15 @@ export const Game = () => {
                 </option>
               ))}
             </select>
+
+            <img
+              hidden={!game.selectedMap}
+              src={`/maps/${game.selectedMap}.png`}
+              alt=""
+              className="img-fluid rounded w-100 object-fit-cover mt-1"
+              draggable={false}
+              loading="eager"
+            />
           </div>
 
           <div className="d-flex mt-2 justify-content-end">
