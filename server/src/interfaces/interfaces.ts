@@ -13,17 +13,27 @@ export interface ITankShot {
   sides: number;
   min: number;
   max: number;
-  type: "tank" | "arta" | "repair";
+  type: "tank" | "arta" | "repair" | "fire";
 }
 
-export interface ITankType {
+export interface ILowSilhouette {
+  isLowSilhouette: boolean;
+}
+
+export interface IShotThrough {
+  isShotThrough: boolean;
+}
+
+export interface IPush {
+  isPush: boolean;
+}
+
+export interface ITankType extends ILowSilhouette, IShotThrough, IPush {
   img: string;
   armor: ITankArmor;
   shot: ITankShot;
   damage: number;
   moves: number;
-  isPush: boolean;
-  isShotThrough: boolean;
   isMoveWater: boolean;
   isCutTree: boolean;
   isClearMine: boolean;
@@ -31,13 +41,12 @@ export interface ITankType {
   isCrossBridge: boolean;
   isFlag: boolean;
   isCanPush: boolean;
+  isCanBurn: boolean;
+  isMoveIce: boolean;
 }
-export interface IShotThrough {
-  isShotThrough: boolean;
-}
-export interface IObjectType extends IShotThrough {
+
+export interface IObjectType extends IShotThrough, ILowSilhouette, IPush {
   img: string;
-  isPush: boolean;
 }
 export interface IEffectType extends IShotThrough {
   img: string;
@@ -53,13 +62,17 @@ export interface ITank {
   rotate: number;
   player: number;
   isAlive: boolean;
+  isFire: boolean;
 }
 export interface IWall {
   type: string;
 }
+export interface IFire extends IWall {
+  isFire: boolean;
+}
 export interface ICell {
   object: ITank | IWall | null;
-  effect: ITank | IWall | null;
+  effect: ITank | IWall | IFire | null;
 }
 export type Cell = ICell;
 export type Board = Cell[][];

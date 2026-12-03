@@ -196,6 +196,7 @@ export function useGame(username) {
         document.title = !response.success ? "Ходите" : "Ожидайте";
         setHistory(response.history);
         setTurn(!response.success);
+        setBoard(response.board);
         setSelected(null);
         setHighlighted(null);
         setParams();
@@ -537,6 +538,8 @@ export function useGame(username) {
       const isEnemySelected =
         paramSelected && paramSelected.row === row && paramSelected.col === col;
 
+      const isFire = object && object?.isFire;
+
       cells.push(
         <div
           key={`${row}-${col}`}
@@ -564,7 +567,7 @@ export function useGame(username) {
             <img
               src={typeTanks[object.type].img}
               alt=""
-              className="overlay-img"
+              className={["overlay-img", isFire && "fire"].filter(Boolean).join(" ")}
               draggable={false}
               loading="eager"
               style={{
@@ -577,7 +580,7 @@ export function useGame(username) {
 
           {effect && typeTanks?.[effect.type]?.img && (
             <img
-              src={typeTanks[effect.type].img}
+              src={effect?.isFire ? "/sprites/hedg_fire.png" : typeTanks[effect.type].img}
               alt=""
               className="overlay-img effect"
               draggable={false}

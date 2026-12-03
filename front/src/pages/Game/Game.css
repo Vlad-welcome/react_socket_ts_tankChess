@@ -108,6 +108,9 @@
 .overlay-img.effect{
   z-index: 0;
 }
+.overlay-img.fire{
+   filter: sepia(1) hue-rotate(-50deg) saturate(5) brightness(0.9);
+}
 @media (min-width: 768px) {
   .overlay-img {
     width: var(--img-size); 
