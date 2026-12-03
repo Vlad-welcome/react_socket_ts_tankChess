@@ -262,6 +262,8 @@ export function useGame(username) {
   const [player, setPlayer] = useState(-1);
   const [turn, setTurn] = useState(false);
 
+  const [paramSelected, setParamSelected] = useState(null);
+
   const [selected, setSelected] = useState(null);
   const [board, setBoard] = useState(null);
   const [highlighted, setHighlighted] = useState(() => new Set());
@@ -418,7 +420,7 @@ export function useGame(username) {
                 if (!t) {
                   t = board[row][col].effect;
                 }
-                setParams(t.type);
+                setParams(t.type, response.paramSelected);
               } else {
                 setParams();
               }
@@ -460,7 +462,7 @@ export function useGame(username) {
     );
   }
 
-  function setParams(type = "", paramMove = -1) {
+  function setParams(type = "", enemyParams = null, paramMove = -1) {
     if (!type) {
       setMove("");
       setArmor("");
@@ -475,8 +477,16 @@ export function useGame(username) {
       setSidesShot("");
       setDistanceShot("");
       setShotType("");
+      setParamSelected(null);
     } else {
       console.log("type: ", type);
+
+      if (typeTanks[type]?.moves) {
+        setParamSelected(enemyParams);
+      } else {
+        setParamSelected(null);
+      }
+
       if (paramMove === -1) {
         setMove(typeTanks[type]?.moves ?? "");
       } else {
@@ -524,6 +534,8 @@ export function useGame(username) {
         object && object?.rotate >= 0 && !object?.isAlive && object?.player === player;
       const isDeadEnemy =
         object && object?.rotate >= 0 && !object?.isAlive && object?.player !== player;
+      const isEnemySelected =
+        paramSelected && paramSelected.row === row && paramSelected.col === col;
 
       cells.push(
         <div
@@ -532,6 +544,7 @@ export function useGame(username) {
             "cell",
             isLight ? "light" : "dark",
             isSelected && "selected",
+            isEnemySelected && "selected",
             isHighlighted && "highlight",
             isAlly && !isSelected && turn && "ally",
             isDeadAlly && "deadAlly",

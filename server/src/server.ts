@@ -56,7 +56,7 @@ function onListening(): void {
   console.log("Listening on", bind);
 }
 
-const port: Port = normalizePort(process.env.PORT);
+const port: Port = normalizePort(process.env.PORT ?? "3000");
 app.set("port", port);
 
 const server = http.createServer(app);
