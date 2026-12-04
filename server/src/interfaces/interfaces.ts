@@ -13,7 +13,7 @@ export interface ITankShot {
   sides: number;
   min: number;
   max: number;
-  type: "tank" | "arta" | "repair" | "fire";
+  type: "tank" | "arta" | "repair" | "fire" | "smoke" | "mine" | "boom" | "squad";
 }
 
 export interface ILowSilhouette {
@@ -43,6 +43,7 @@ export interface ITankType extends ILowSilhouette, IShotThrough, IPush {
   isCanPush: boolean;
   isCanBurn: boolean;
   isMoveIce: boolean;
+  isMoveGround: boolean;
 }
 
 export interface IObjectType extends IShotThrough, ILowSilhouette, IPush {
@@ -63,6 +64,7 @@ export interface ITank {
   player: number;
   isAlive: boolean;
   isFire: boolean;
+  isRoad: boolean;
 }
 export interface IWall {
   type: string;

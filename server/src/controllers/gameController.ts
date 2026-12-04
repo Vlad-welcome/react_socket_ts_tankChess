@@ -14,6 +14,7 @@ import type {
   IPush,
   ILowSilhouette,
   IFire,
+  ISelected,
 } from "../interfaces/interfaces.js";
 
 import fs from "fs";
@@ -44,6 +45,8 @@ const DIRS_ROTATE = {
 const OBJECTS: Record<string, Cell> = {
   mud: { object: null, effect: { type: "mud" } },
   ice: { object: null, effect: { type: "ice" } },
+  road: { object: null, effect: { type: "road" } },
+  smok: { object: null, effect: { type: "smok" } },
   hedg: { object: null, effect: { type: "hedg" } },
   fire: { object: null, effect: { type: "hedg", isFire: true } },
   wate: { object: null, effect: { type: "wate" } },
@@ -60,197 +63,315 @@ const OBJECTS: Record<string, Cell> = {
   b270: { object: null, effect: { type: "bridge", player: -1, rotate: 270, isAlive: true } },
   b315: { object: null, effect: { type: "bridge", player: -1, rotate: 315, isAlive: true } },
   wLTK: {
-    object: { type: "wLTK", player: 1, rotate: 0, isAlive: true, isFire: false },
+    object: { type: "wLTK", player: 1, rotate: 0, isAlive: true, isFire: false, isRoad: false },
     effect: null,
   },
   wMTK: {
-    object: { type: "wMTK", player: 1, rotate: 0, isAlive: true, isFire: false },
+    object: { type: "wMTK", player: 1, rotate: 0, isAlive: true, isFire: false, isRoad: false },
     effect: null,
   },
   wHTK: {
-    object: { type: "wHTK", player: 1, rotate: 0, isAlive: true, isFire: false },
+    object: { type: "wHTK", player: 1, rotate: 0, isAlive: true, isFire: false, isRoad: false },
     effect: null,
   },
   wRTK: {
-    object: { type: "wRTK", player: 1, rotate: 0, isAlive: true, isFire: false },
+    object: { type: "wRTK", player: 1, rotate: 0, isAlive: true, isFire: false, isRoad: false },
     effect: null,
   },
   wTHK: {
-    object: { type: "wTHK", player: 1, rotate: 0, isAlive: true, isFire: false },
+    object: { type: "wTHK", player: 1, rotate: 0, isAlive: true, isFire: false, isRoad: false },
     effect: null,
   },
   wTTK: {
-    object: { type: "wTTK", player: 1, rotate: 0, isAlive: true, isFire: false },
+    object: { type: "wTTK", player: 1, rotate: 0, isAlive: true, isFire: false, isRoad: false },
     effect: null,
   },
   wLT: {
-    object: { type: "wLT", player: 1, rotate: 0, isAlive: true, isFire: false },
+    object: { type: "wLT", player: 1, rotate: 0, isAlive: true, isFire: false, isRoad: false },
     effect: null,
   },
   wMT: {
-    object: { type: "wMT", player: 1, rotate: 0, isAlive: true, isFire: false },
+    object: { type: "wMT", player: 1, rotate: 0, isAlive: true, isFire: false, isRoad: false },
     effect: null,
   },
   wHT: {
-    object: { type: "wHT", player: 1, rotate: 0, isAlive: true, isFire: false },
+    object: { type: "wHT", player: 1, rotate: 0, isAlive: true, isFire: false, isRoad: false },
     effect: null,
   },
   wTD: {
-    object: { type: "wTD", player: 1, rotate: 0, isAlive: true, isFire: false },
+    object: { type: "wTD", player: 1, rotate: 0, isAlive: true, isFire: false, isRoad: false },
     effect: null,
   },
   wHM: {
-    object: { type: "wHM", player: 1, rotate: 0, isAlive: true, isFire: false },
+    object: { type: "wHM", player: 1, rotate: 0, isAlive: true, isFire: false, isRoad: false },
     effect: null,
   },
   wRT: {
-    object: { type: "wRT", player: 1, rotate: 0, isAlive: true, isFire: false },
+    object: { type: "wRT", player: 1, rotate: 0, isAlive: true, isFire: false, isRoad: false },
     effect: null,
   },
   wHB: {
-    object: { type: "wHB", player: 1, rotate: 0, isAlive: true, isFire: false },
+    object: { type: "wHB", player: 1, rotate: 0, isAlive: true, isFire: false, isRoad: false },
     effect: null,
   },
   wST: {
-    object: { type: "wST", player: 1, rotate: 0, isAlive: true, isFire: false },
+    object: { type: "wST", player: 1, rotate: 0, isAlive: true, isFire: false, isRoad: false },
     effect: null,
   },
   wLH: {
-    object: { type: "wLH", player: 1, rotate: 0, isAlive: true, isFire: false },
+    object: { type: "wLH", player: 1, rotate: 0, isAlive: true, isFire: false, isRoad: false },
     effect: null,
   },
   wTT: {
-    object: { type: "wTT", player: 1, rotate: 0, isAlive: true, isFire: false },
+    object: { type: "wTT", player: 1, rotate: 0, isAlive: true, isFire: false, isRoad: false },
     effect: null,
   },
   wTH: {
-    object: { type: "wTH", player: 1, rotate: 0, isAlive: true, isFire: false },
+    object: { type: "wTH", player: 1, rotate: 0, isAlive: true, isFire: false, isRoad: false },
     effect: null,
   },
   wAG: {
-    object: { type: "wAG", player: 1, rotate: 0, isAlive: true, isFire: false },
+    object: { type: "wAG", player: 1, rotate: 0, isAlive: true, isFire: false, isRoad: false },
     effect: null,
   },
   wLM: {
-    object: { type: "wLM", player: 1, rotate: 0, isAlive: true, isFire: false },
+    object: { type: "wLM", player: 1, rotate: 0, isAlive: true, isFire: false, isRoad: false },
     effect: null,
   },
   wHH: {
-    object: { type: "wHH", player: 1, rotate: 0, isAlive: true, isFire: false },
+    object: { type: "wHH", player: 1, rotate: 0, isAlive: true, isFire: false, isRoad: false },
     effect: null,
   },
   wRL: {
-    object: { type: "wRL", player: 1, rotate: 0, isAlive: true, isFire: false },
+    object: { type: "wRL", player: 1, rotate: 0, isAlive: true, isFire: false, isRoad: false },
     effect: null,
   },
   wAM: {
-    object: { type: "wAM", player: 1, rotate: 0, isAlive: true, isFire: false },
+    object: { type: "wAM", player: 1, rotate: 0, isAlive: true, isFire: false, isRoad: false },
     effect: null,
   },
   wMS: {
-    object: { type: "wMS", player: 1, rotate: 0, isAlive: true, isFire: false },
+    object: { type: "wMS", player: 1, rotate: 0, isAlive: true, isFire: false, isRoad: false },
     effect: null,
   },
-  wB: { object: { type: "wB", player: 1, rotate: 0, isAlive: true, isFire: false }, effect: null },
-  wR: { object: { type: "wR", player: 1, rotate: 0, isAlive: true, isFire: false }, effect: null },
+  wB: {
+    object: { type: "wB", player: 1, rotate: 0, isAlive: true, isFire: false, isRoad: false },
+    effect: null,
+  },
+  wR: {
+    object: { type: "wR", player: 1, rotate: 0, isAlive: true, isFire: false, isRoad: false },
+    effect: null,
+  },
+  wTK: {
+    object: { type: "wTK", player: 1, rotate: 0, isAlive: true, isFire: false, isRoad: false },
+    effect: null,
+  },
+  wIT: {
+    object: { type: "wIT", player: 1, rotate: 0, isAlive: true, isFire: false, isRoad: false },
+    effect: null,
+  },
+  wHD: {
+    object: { type: "wHD", player: 1, rotate: 0, isAlive: true, isFire: false, isRoad: false },
+    effect: null,
+  },
+  wAH: {
+    object: { type: "wAH", player: 1, rotate: 0, isAlive: true, isFire: false, isRoad: false },
+    effect: null,
+  },
+  wSL: {
+    object: { type: "wSL", player: 1, rotate: 0, isAlive: true, isFire: false, isRoad: false },
+    effect: null,
+  },
+  wFT: {
+    object: { type: "wFT", player: 1, rotate: 0, isAlive: true, isFire: false, isRoad: false },
+    effect: null,
+  },
+  wML: {
+    object: { type: "wML", player: 1, rotate: 0, isAlive: true, isFire: false, isRoad: false },
+    effect: null,
+  },
+  wAS: {
+    object: { type: "wAS", player: 1, rotate: 0, isAlive: true, isFire: false, isRoad: false },
+    effect: null,
+  },
+  wRB: {
+    object: { type: "wRB", player: 1, rotate: 0, isAlive: true, isFire: false, isRoad: false },
+    effect: null,
+  },
+  wFB: {
+    object: { type: "wFB", player: 1, rotate: 0, isAlive: true, isFire: false, isRoad: false },
+    effect: null,
+  },
+  wGB: {
+    object: { type: "wGB", player: 1, rotate: 0, isAlive: true, isFire: false, isRoad: false },
+    effect: null,
+  },
+  wLL: {
+    object: { type: "wLL", player: 1, rotate: 0, isAlive: true, isFire: false, isRoad: false },
+    effect: null,
+  },
+  wHL: {
+    object: { type: "wHL", player: 1, rotate: 0, isAlive: true, isFire: false, isRoad: false },
+    effect: null,
+  },
+  wP: {
+    object: { type: "wP", player: 1, rotate: 0, isAlive: true, isFire: false, isRoad: false },
+    effect: null,
+  },
   bLTK: {
-    object: { type: "bLTK", player: 2, rotate: 180, isAlive: true, isFire: false },
+    object: { type: "bLTK", player: 2, rotate: 180, isAlive: true, isFire: false, isRoad: false },
     effect: null,
   },
   bMTK: {
-    object: { type: "bMTK", player: 2, rotate: 180, isAlive: true, isFire: false },
+    object: { type: "bMTK", player: 2, rotate: 180, isAlive: true, isFire: false, isRoad: false },
     effect: null,
   },
   bHTK: {
-    object: { type: "bHTK", player: 2, rotate: 180, isAlive: true, isFire: false },
+    object: { type: "bHTK", player: 2, rotate: 180, isAlive: true, isFire: false, isRoad: false },
     effect: null,
   },
   bRTK: {
-    object: { type: "bRTK", player: 2, rotate: 180, isAlive: true, isFire: false },
+    object: { type: "bRTK", player: 2, rotate: 180, isAlive: true, isFire: false, isRoad: false },
     effect: null,
   },
   bTHK: {
-    object: { type: "bTHK", player: 2, rotate: 180, isAlive: true, isFire: false },
+    object: { type: "bTHK", player: 2, rotate: 180, isAlive: true, isFire: false, isRoad: false },
     effect: null,
   },
   bTTK: {
-    object: { type: "bTTK", player: 2, rotate: 180, isAlive: true, isFire: false },
+    object: { type: "bTTK", player: 2, rotate: 180, isAlive: true, isFire: false, isRoad: false },
     effect: null,
   },
   bLT: {
-    object: { type: "bLT", player: 2, rotate: 180, isAlive: true, isFire: false },
+    object: { type: "bLT", player: 2, rotate: 180, isAlive: true, isFire: false, isRoad: false },
     effect: null,
   },
   bMT: {
-    object: { type: "bMT", player: 2, rotate: 180, isAlive: true, isFire: false },
+    object: { type: "bMT", player: 2, rotate: 180, isAlive: true, isFire: false, isRoad: false },
     effect: null,
   },
   bHT: {
-    object: { type: "bHT", player: 2, rotate: 180, isAlive: true, isFire: false },
+    object: { type: "bHT", player: 2, rotate: 180, isAlive: true, isFire: false, isRoad: false },
     effect: null,
   },
   bTD: {
-    object: { type: "bTD", player: 2, rotate: 180, isAlive: true, isFire: false },
+    object: { type: "bTD", player: 2, rotate: 180, isAlive: true, isFire: false, isRoad: false },
     effect: null,
   },
   bHM: {
-    object: { type: "bHM", player: 2, rotate: 180, isAlive: true, isFire: false },
+    object: { type: "bHM", player: 2, rotate: 180, isAlive: true, isFire: false, isRoad: false },
     effect: null,
   },
   bRT: {
-    object: { type: "bRT", player: 2, rotate: 180, isAlive: true, isFire: false },
+    object: { type: "bRT", player: 2, rotate: 180, isAlive: true, isFire: false, isRoad: false },
     effect: null,
   },
   bHB: {
-    object: { type: "bHB", player: 2, rotate: 180, isAlive: true, isFire: false },
+    object: { type: "bHB", player: 2, rotate: 180, isAlive: true, isFire: false, isRoad: false },
     effect: null,
   },
   bST: {
-    object: { type: "bST", player: 2, rotate: 180, isAlive: true, isFire: false },
+    object: { type: "bST", player: 2, rotate: 180, isAlive: true, isFire: false, isRoad: false },
     effect: null,
   },
   bLH: {
-    object: { type: "bLH", player: 2, rotate: 180, isAlive: true, isFire: false },
+    object: { type: "bLH", player: 2, rotate: 180, isAlive: true, isFire: false, isRoad: false },
     effect: null,
   },
   bTT: {
-    object: { type: "bTT", player: 2, rotate: 180, isAlive: true, isFire: false },
+    object: { type: "bTT", player: 2, rotate: 180, isAlive: true, isFire: false, isRoad: false },
     effect: null,
   },
   bTH: {
-    object: { type: "bTH", player: 2, rotate: 180, isAlive: true, isFire: false },
+    object: { type: "bTH", player: 2, rotate: 180, isAlive: true, isFire: false, isRoad: false },
     effect: null,
   },
   bAG: {
-    object: { type: "bAG", player: 2, rotate: 180, isAlive: true, isFire: false },
+    object: { type: "bAG", player: 2, rotate: 180, isAlive: true, isFire: false, isRoad: false },
     effect: null,
   },
   bLM: {
-    object: { type: "bLM", player: 2, rotate: 180, isAlive: true, isFire: false },
+    object: { type: "bLM", player: 2, rotate: 180, isAlive: true, isFire: false, isRoad: false },
     effect: null,
   },
   bHH: {
-    object: { type: "bHH", player: 2, rotate: 180, isAlive: true, isFire: false },
+    object: { type: "bHH", player: 2, rotate: 180, isAlive: true, isFire: false, isRoad: false },
     effect: null,
   },
   bRL: {
-    object: { type: "bRL", player: 2, rotate: 180, isAlive: true, isFire: false },
+    object: { type: "bRL", player: 2, rotate: 180, isAlive: true, isFire: false, isRoad: false },
     effect: null,
   },
   bAM: {
-    object: { type: "bAM", player: 2, rotate: 180, isAlive: true, isFire: false },
+    object: { type: "bAM", player: 2, rotate: 180, isAlive: true, isFire: false, isRoad: false },
     effect: null,
   },
   bMS: {
-    object: { type: "bMS", player: 2, rotate: 180, isAlive: true, isFire: false },
+    object: { type: "bMS", player: 2, rotate: 180, isAlive: true, isFire: false, isRoad: false },
     effect: null,
   },
   bB: {
-    object: { type: "bB", player: 2, rotate: 180, isAlive: true, isFire: false },
+    object: { type: "bB", player: 2, rotate: 180, isAlive: true, isFire: false, isRoad: false },
     effect: null,
   },
   bR: {
-    object: { type: "bR", player: 2, rotate: 180, isAlive: true, isFire: false },
+    object: { type: "bR", player: 2, rotate: 180, isAlive: true, isFire: false, isRoad: false },
+    effect: null,
+  },
+  bTK: {
+    object: { type: "bTK", player: 2, rotate: 180, isAlive: true, isFire: false, isRoad: false },
+    effect: null,
+  },
+  bIT: {
+    object: { type: "bIT", player: 2, rotate: 180, isAlive: true, isFire: false, isRoad: false },
+    effect: null,
+  },
+  bHD: {
+    object: { type: "bHD", player: 2, rotate: 180, isAlive: true, isFire: false, isRoad: false },
+    effect: null,
+  },
+  bAH: {
+    object: { type: "bAH", player: 2, rotate: 180, isAlive: true, isFire: false, isRoad: false },
+    effect: null,
+  },
+  bSL: {
+    object: { type: "bSL", player: 2, rotate: 180, isAlive: true, isFire: false, isRoad: false },
+    effect: null,
+  },
+  bFT: {
+    object: { type: "bFT", player: 2, rotate: 180, isAlive: true, isFire: false, isRoad: false },
+    effect: null,
+  },
+  bML: {
+    object: { type: "bML", player: 2, rotate: 180, isAlive: true, isFire: false, isRoad: false },
+    effect: null,
+  },
+  bAS: {
+    object: { type: "bAS", player: 2, rotate: 180, isAlive: true, isFire: false, isRoad: false },
+    effect: null,
+  },
+  bRB: {
+    object: { type: "bRB", player: 2, rotate: 180, isAlive: true, isFire: false, isRoad: false },
+    effect: null,
+  },
+  bFB: {
+    object: { type: "bFB", player: 2, rotate: 180, isAlive: true, isFire: false, isRoad: false },
+    effect: null,
+  },
+  bGB: {
+    object: { type: "bGB", player: 2, rotate: 180, isAlive: true, isFire: false, isRoad: false },
+    effect: null,
+  },
+  bLL: {
+    object: { type: "bLL", player: 2, rotate: 180, isAlive: true, isFire: false, isRoad: false },
+    effect: null,
+  },
+  bHL: {
+    object: { type: "bHL", player: 2, rotate: 180, isAlive: true, isFire: false, isRoad: false },
+    effect: null,
+  },
+  bP: {
+    object: { type: "bP", player: 2, rotate: 180, isAlive: true, isFire: false, isRoad: false },
     effect: null,
   },
 };
@@ -275,6 +396,29 @@ function initTypeTanksMap(SIZE: number) {
   let typeTanks: TypeTanksMap = {
     //block
 
+    //check charts for fun set
+
+    //2 objects[], где 2 это boat. возможно нужно переменная isOnBoat
+
+    //isCrossBridge = false (ultra-heavy tank)
+
+    //isCanBurn = false (RT, LM, RL, TH, AS, ML, RB, (AU, AC, AO, UT))
+
+    //isMoveIce = true (LT, RT, TH, AM, LM, LH, TK, RB, AS, ML, AH, (AL, AU, FA, AO, AC, LD))
+    //boat and ship can't move through ice
+
+    //fire can destroy pillbox
+
+    //smoke smoke can't be placed to a (tank, obstacle, water, hedge, tree, fire-hedge)
+
+    //boom (ally and enemy) except pillbox. RB is removed from the board. if destroyd, or in fire - boom
+
+    //squad shot side is matter
+
+    //minelayer can't rotate at one place.
+
+    //boat
+
     //effect
     mud: {
       img: "/sprites/mud.png",
@@ -282,6 +426,14 @@ function initTypeTanksMap(SIZE: number) {
     },
     hedg: {
       img: "/sprites/hedg.png",
+      isShotThrough: false,
+    },
+    road: {
+      img: "/sprites/road.png",
+      isShotThrough: true,
+    },
+    smok: {
+      img: "/sprites/smok.png",
       isShotThrough: false,
     },
     wate: {
@@ -301,6 +453,21 @@ function initTypeTanksMap(SIZE: number) {
       isShotThrough: true,
       moves: 1,
     },
+    //
+    //кого можно перевозить на лодках
+    // wLL: {
+    //   img: "/sprites/wLL.png",
+    //   isShotThrough: false,
+    //   moves: 4,
+    //   armor: { front: 0, side: 1, back: 0 },
+    // },
+    // wHL: {
+    //   img: "/sprites/wHL.png",
+    //   isShotThrough: false,
+    //   moves: 3,
+    //   armor: { front: 0, side: 2, back: 0 },
+    // },
+    //
 
     //object
     tree: {
@@ -341,6 +508,7 @@ function initTypeTanksMap(SIZE: number) {
       isLowSilhouette: false,
       isCanBurn: true,
       isMoveIce: false,
+      isMoveGround: true,
     },
     wMTK: {
       img: "/sprites/wMTK.png",
@@ -360,6 +528,7 @@ function initTypeTanksMap(SIZE: number) {
       isLowSilhouette: false,
       isCanBurn: true,
       isMoveIce: false,
+      isMoveGround: true,
     },
     wHTK: {
       img: "/sprites/wHTK.png",
@@ -379,6 +548,7 @@ function initTypeTanksMap(SIZE: number) {
       isLowSilhouette: false,
       isCanBurn: true,
       isMoveIce: false,
+      isMoveGround: true,
     },
     wRTK: {
       img: "/sprites/wRTK.png",
@@ -398,6 +568,7 @@ function initTypeTanksMap(SIZE: number) {
       isLowSilhouette: false,
       isCanBurn: true,
       isMoveIce: false,
+      isMoveGround: true,
     },
     wTHK: {
       img: "/sprites/wTHK.png",
@@ -417,6 +588,7 @@ function initTypeTanksMap(SIZE: number) {
       isLowSilhouette: false,
       isCanBurn: true,
       isMoveIce: false,
+      isMoveGround: true,
     },
     wTTK: {
       img: "/sprites/wTTK.png",
@@ -436,6 +608,7 @@ function initTypeTanksMap(SIZE: number) {
       isLowSilhouette: false,
       isCanBurn: true,
       isMoveIce: false,
+      isMoveGround: true,
     },
     wLT: {
       img: "/sprites/wLT.png",
@@ -455,6 +628,7 @@ function initTypeTanksMap(SIZE: number) {
       isLowSilhouette: false,
       isCanBurn: true,
       isMoveIce: false,
+      isMoveGround: true,
     },
     wMT: {
       img: "/sprites/wMT.png",
@@ -474,6 +648,7 @@ function initTypeTanksMap(SIZE: number) {
       isLowSilhouette: false,
       isCanBurn: true,
       isMoveIce: false,
+      isMoveGround: true,
     },
     wHT: {
       img: "/sprites/wHT.png",
@@ -493,6 +668,7 @@ function initTypeTanksMap(SIZE: number) {
       isLowSilhouette: false,
       isCanBurn: true,
       isMoveIce: false,
+      isMoveGround: true,
     },
     wTD: {
       img: "/sprites/wTD.png",
@@ -512,6 +688,7 @@ function initTypeTanksMap(SIZE: number) {
       isLowSilhouette: false,
       isCanBurn: true,
       isMoveIce: false,
+      isMoveGround: true,
     },
     wHM: {
       img: "/sprites/wHM.png",
@@ -531,6 +708,7 @@ function initTypeTanksMap(SIZE: number) {
       isLowSilhouette: false,
       isCanBurn: true,
       isMoveIce: false,
+      isMoveGround: true,
     },
     wRT: {
       img: "/sprites/wRT.png",
@@ -550,6 +728,7 @@ function initTypeTanksMap(SIZE: number) {
       isLowSilhouette: false,
       isCanBurn: true,
       isMoveIce: false,
+      isMoveGround: true,
     },
     wHB: {
       img: "/sprites/wHB.png",
@@ -569,6 +748,7 @@ function initTypeTanksMap(SIZE: number) {
       isLowSilhouette: false,
       isCanBurn: true,
       isMoveIce: false,
+      isMoveGround: true,
     },
     wST: {
       img: "/sprites/wST.png",
@@ -588,6 +768,7 @@ function initTypeTanksMap(SIZE: number) {
       isLowSilhouette: false,
       isCanBurn: true,
       isMoveIce: false,
+      isMoveGround: true,
     },
     wLH: {
       img: "/sprites/wLH.png",
@@ -607,6 +788,7 @@ function initTypeTanksMap(SIZE: number) {
       isLowSilhouette: false,
       isCanBurn: true,
       isMoveIce: false,
+      isMoveGround: true,
     },
     wTT: {
       img: "/sprites/wTT.png",
@@ -626,6 +808,7 @@ function initTypeTanksMap(SIZE: number) {
       isLowSilhouette: false,
       isCanBurn: true,
       isMoveIce: false,
+      isMoveGround: true,
     },
     wTH: {
       img: "/sprites/wTH.png",
@@ -645,6 +828,7 @@ function initTypeTanksMap(SIZE: number) {
       isLowSilhouette: false,
       isCanBurn: true,
       isMoveIce: false,
+      isMoveGround: true,
     },
     wAG: {
       img: "/sprites/wAG.png",
@@ -664,6 +848,7 @@ function initTypeTanksMap(SIZE: number) {
       isLowSilhouette: false,
       isCanBurn: true,
       isMoveIce: false,
+      isMoveGround: true,
     },
     wLM: {
       img: "/sprites/wLM.png",
@@ -683,6 +868,7 @@ function initTypeTanksMap(SIZE: number) {
       isLowSilhouette: false,
       isCanBurn: true,
       isMoveIce: false,
+      isMoveGround: true,
     },
     wHH: {
       img: "/sprites/wHH.png",
@@ -702,6 +888,7 @@ function initTypeTanksMap(SIZE: number) {
       isLowSilhouette: false,
       isCanBurn: true,
       isMoveIce: false,
+      isMoveGround: true,
     },
     wRL: {
       img: "/sprites/wRL.png",
@@ -721,6 +908,7 @@ function initTypeTanksMap(SIZE: number) {
       isLowSilhouette: false,
       isCanBurn: true,
       isMoveIce: false,
+      isMoveGround: true,
     },
     wAM: {
       img: "/sprites/wAM.png",
@@ -740,6 +928,7 @@ function initTypeTanksMap(SIZE: number) {
       isLowSilhouette: false,
       isCanBurn: true,
       isMoveIce: false,
+      isMoveGround: true,
     },
     wMS: {
       img: "/sprites/wMS.png",
@@ -759,6 +948,7 @@ function initTypeTanksMap(SIZE: number) {
       isLowSilhouette: false,
       isCanBurn: true,
       isMoveIce: false,
+      isMoveGround: true,
     },
     wB: {
       img: "/sprites/wB.png",
@@ -778,6 +968,7 @@ function initTypeTanksMap(SIZE: number) {
       isLowSilhouette: false,
       isCanBurn: true,
       isMoveIce: false,
+      isMoveGround: true,
     },
     wR: {
       img: "/sprites/wR.png",
@@ -797,6 +988,248 @@ function initTypeTanksMap(SIZE: number) {
       isLowSilhouette: false,
       isCanBurn: true,
       isMoveIce: false,
+      isMoveGround: true,
+    },
+    //
+    wTK: {
+      img: "/sprites/wTK.png",
+      armor: { front: 1, side: 0, back: 0 },
+      shot: { sides: 1, min: 2, max: SIZE, type: "tank" },
+      damage: 1,
+      moves: 4,
+      isPush: true,
+      isShotThrough: true,
+      isMoveWater: false,
+      isCutTree: false,
+      isClearMine: false,
+      isDoubleShot: false,
+      isCrossBridge: true,
+      isFlag: false,
+      isCanPush: false,
+      isLowSilhouette: true,
+      isCanBurn: true,
+      isMoveIce: false,
+      isMoveGround: true,
+    },
+    wIT: {
+      img: "/sprites/wIT.png",
+      armor: { front: 2, side: 2, back: 2 },
+      shot: { sides: 3, min: 2, max: SIZE, type: "tank" },
+      damage: 1,
+      moves: 4,
+      isPush: true,
+      isShotThrough: false,
+      isMoveWater: false,
+      isCutTree: false,
+      isClearMine: false,
+      isDoubleShot: false,
+      isCrossBridge: true,
+      isFlag: false,
+      isCanPush: false,
+      isLowSilhouette: false,
+      isCanBurn: true,
+      isMoveIce: false,
+      isMoveGround: true,
+    },
+    wHD: {
+      img: "/sprites/wHD.png",
+      armor: { front: 3, side: 3, back: 1 },
+      shot: { sides: 1, min: 2, max: SIZE, type: "tank" },
+      damage: 5,
+      moves: 3,
+      isPush: false,
+      isShotThrough: false,
+      isMoveWater: false,
+      isCutTree: false,
+      isClearMine: false,
+      isDoubleShot: false,
+      isCrossBridge: true,
+      isFlag: false,
+      isCanPush: false,
+      isLowSilhouette: false,
+      isCanBurn: true,
+      isMoveIce: false,
+      isMoveGround: true,
+    },
+    wAH: {
+      img: "/sprites/wAH.png",
+      armor: { front: 0, side: 0, back: 0 },
+      shot: { sides: 1, min: 3, max: 6, type: "arta" },
+      damage: 3,
+      moves: 4,
+      isPush: true,
+      isShotThrough: false,
+      isMoveWater: true,
+      isCutTree: false,
+      isClearMine: false,
+      isDoubleShot: false,
+      isCrossBridge: true,
+      isFlag: false,
+      isCanPush: false,
+      isLowSilhouette: false,
+      isCanBurn: true,
+      isMoveIce: false,
+      isMoveGround: true,
+    },
+    wSL: {
+      img: "/sprites/wSL.png",
+      armor: { front: 2, side: 0, back: 0 },
+      shot: { sides: 3, min: 2, max: SIZE, type: "smoke" },
+      damage: 2,
+      moves: 4,
+      isPush: true,
+      isShotThrough: false,
+      isMoveWater: false,
+      isCutTree: false,
+      isClearMine: false,
+      isDoubleShot: false,
+      isCrossBridge: true,
+      isFlag: false,
+      isCanPush: false,
+      isLowSilhouette: false,
+      isCanBurn: true,
+      isMoveIce: false,
+      isMoveGround: true,
+    },
+    wFT: {
+      img: "/sprites/wFT.png",
+      armor: { front: 3, side: 2, back: 1 },
+      shot: { sides: 3, min: 2, max: 2, type: "fire" },
+      damage: 9,
+      moves: 3,
+      isPush: false,
+      isShotThrough: false,
+      isMoveWater: false,
+      isCutTree: false,
+      isClearMine: false,
+      isDoubleShot: false,
+      isCrossBridge: true,
+      isFlag: false,
+      isCanPush: false,
+      isLowSilhouette: false,
+      isCanBurn: true,
+      isMoveIce: false,
+      isMoveGround: true,
+    },
+    wML: {
+      img: "/sprites/wML.png",
+      armor: { front: 0, side: 0, back: 0 },
+      shot: { sides: 1, min: 1, max: 1, type: "mine" },
+      damage: 0,
+      moves: 6,
+      isPush: true,
+      isShotThrough: false,
+      isMoveWater: false,
+      isCutTree: false,
+      isClearMine: false,
+      isDoubleShot: false,
+      isCrossBridge: true,
+      isFlag: false,
+      isCanPush: false,
+      isLowSilhouette: false,
+      isCanBurn: true,
+      isMoveIce: false,
+      isMoveGround: true,
+    },
+    wAS: {
+      img: "/sprites/wAS.png",
+      armor: { front: 0, side: 0, back: 0 },
+      shot: { sides: 8, min: 1, max: 1, type: "squad" },
+      damage: 3,
+      moves: 4,
+      isPush: true,
+      isShotThrough: false,
+      isMoveWater: false,
+      isCutTree: false,
+      isClearMine: false,
+      isDoubleShot: false,
+      isCrossBridge: true,
+      isFlag: false,
+      isCanPush: false,
+      isLowSilhouette: false,
+      isCanBurn: true,
+      isMoveIce: false,
+      isMoveGround: true,
+    },
+    wRB: {
+      img: "/sprites/wRB.png",
+      armor: { front: 0, side: 0, back: 0 },
+      shot: { sides: 8, min: 1, max: 1, type: "boom" },
+      damage: 5,
+      moves: 5,
+      isPush: true,
+      isShotThrough: true,
+      isMoveWater: false,
+      isCutTree: false,
+      isClearMine: false,
+      isDoubleShot: false,
+      isCrossBridge: true,
+      isFlag: false,
+      isCanPush: false,
+      isLowSilhouette: true,
+      isCanBurn: true,
+      isMoveIce: false,
+      isMoveGround: true,
+    },
+    wFB: {
+      img: "/sprites/wFB.png",
+      armor: { front: 1, side: 0, back: 0 },
+      shot: { sides: 3, min: 2, max: SIZE, type: "tank" },
+      damage: 1,
+      moves: 5,
+      isPush: false,
+      isShotThrough: false,
+      isMoveWater: true,
+      isCutTree: false,
+      isClearMine: false,
+      isDoubleShot: false,
+      isCrossBridge: false,
+      isFlag: false,
+      isCanPush: false,
+      isLowSilhouette: false,
+      isCanBurn: true,
+      isMoveIce: false,
+      isMoveGround: false,
+    },
+    wGB: {
+      img: "/sprites/wGB.png",
+      armor: { front: 2, side: 1, back: 0 },
+      shot: { sides: 3, min: 2, max: SIZE, type: "tank" },
+      damage: 2,
+      moves: 4,
+      isPush: false,
+      isShotThrough: false,
+      isMoveWater: true,
+      isCutTree: false,
+      isClearMine: false,
+      isDoubleShot: false,
+      isCrossBridge: false,
+      isFlag: false,
+      isCanPush: false,
+      isLowSilhouette: false,
+      isCanBurn: true,
+      isMoveIce: false,
+      isMoveGround: false,
+    },
+    wP: {
+      img: "/sprites/wP.png",
+      armor: { front: 8, side: 8, back: 8 },
+      shot: { sides: 3, min: 1, max: SIZE, type: "tank" },
+      damage: 4,
+      moves: 0,
+      isPush: false,
+      isShotThrough: false,
+      isMoveWater: false,
+      isCutTree: false,
+      isClearMine: false,
+      isDoubleShot: false,
+      isCrossBridge: false,
+      isFlag: false,
+      isCanPush: false,
+      isLowSilhouette: false,
+      isCanBurn: false,
+      isMoveIce: false,
+      isMoveGround: false,
     },
     //Black
     bLTK: {
@@ -817,6 +1250,7 @@ function initTypeTanksMap(SIZE: number) {
       isLowSilhouette: false,
       isCanBurn: true,
       isMoveIce: false,
+      isMoveGround: true,
     },
     bMTK: {
       img: "/sprites/bMTK.png",
@@ -836,6 +1270,7 @@ function initTypeTanksMap(SIZE: number) {
       isLowSilhouette: false,
       isCanBurn: true,
       isMoveIce: false,
+      isMoveGround: true,
     },
     bHTK: {
       img: "/sprites/bHTK.png",
@@ -855,6 +1290,7 @@ function initTypeTanksMap(SIZE: number) {
       isLowSilhouette: false,
       isCanBurn: true,
       isMoveIce: false,
+      isMoveGround: true,
     },
     bRTK: {
       img: "/sprites/bRTK.png",
@@ -874,6 +1310,7 @@ function initTypeTanksMap(SIZE: number) {
       isLowSilhouette: false,
       isCanBurn: true,
       isMoveIce: false,
+      isMoveGround: true,
     },
     bTHK: {
       img: "/sprites/bTHK.png",
@@ -893,6 +1330,7 @@ function initTypeTanksMap(SIZE: number) {
       isLowSilhouette: false,
       isCanBurn: true,
       isMoveIce: false,
+      isMoveGround: true,
     },
     bTTK: {
       img: "/sprites/bTTK.png",
@@ -912,6 +1350,7 @@ function initTypeTanksMap(SIZE: number) {
       isLowSilhouette: false,
       isCanBurn: true,
       isMoveIce: false,
+      isMoveGround: true,
     },
     bLT: {
       img: "/sprites/bLT.png",
@@ -931,6 +1370,7 @@ function initTypeTanksMap(SIZE: number) {
       isLowSilhouette: false,
       isCanBurn: true,
       isMoveIce: false,
+      isMoveGround: true,
     },
     bMT: {
       img: "/sprites/bMT.png",
@@ -950,6 +1390,7 @@ function initTypeTanksMap(SIZE: number) {
       isLowSilhouette: false,
       isCanBurn: true,
       isMoveIce: false,
+      isMoveGround: true,
     },
     bHT: {
       img: "/sprites/bHT.png",
@@ -969,6 +1410,7 @@ function initTypeTanksMap(SIZE: number) {
       isLowSilhouette: false,
       isCanBurn: true,
       isMoveIce: false,
+      isMoveGround: true,
     },
     bTD: {
       img: "/sprites/bTD.png",
@@ -988,6 +1430,7 @@ function initTypeTanksMap(SIZE: number) {
       isLowSilhouette: false,
       isCanBurn: true,
       isMoveIce: false,
+      isMoveGround: true,
     },
     bHM: {
       img: "/sprites/bHM.png",
@@ -1007,6 +1450,7 @@ function initTypeTanksMap(SIZE: number) {
       isLowSilhouette: false,
       isCanBurn: true,
       isMoveIce: false,
+      isMoveGround: true,
     },
     bRT: {
       img: "/sprites/bRT.png",
@@ -1026,6 +1470,7 @@ function initTypeTanksMap(SIZE: number) {
       isLowSilhouette: false,
       isCanBurn: true,
       isMoveIce: false,
+      isMoveGround: true,
     },
     bHB: {
       img: "/sprites/bHB.png",
@@ -1045,6 +1490,7 @@ function initTypeTanksMap(SIZE: number) {
       isLowSilhouette: false,
       isCanBurn: true,
       isMoveIce: false,
+      isMoveGround: true,
     },
     bST: {
       img: "/sprites/bST.png",
@@ -1064,6 +1510,7 @@ function initTypeTanksMap(SIZE: number) {
       isLowSilhouette: false,
       isCanBurn: true,
       isMoveIce: false,
+      isMoveGround: true,
     },
     bLH: {
       img: "/sprites/bLH.png",
@@ -1083,6 +1530,7 @@ function initTypeTanksMap(SIZE: number) {
       isLowSilhouette: false,
       isCanBurn: true,
       isMoveIce: false,
+      isMoveGround: true,
     },
     bTT: {
       img: "/sprites/bTT.png",
@@ -1102,6 +1550,7 @@ function initTypeTanksMap(SIZE: number) {
       isLowSilhouette: false,
       isCanBurn: true,
       isMoveIce: false,
+      isMoveGround: true,
     },
     bTH: {
       img: "/sprites/bTH.png",
@@ -1121,6 +1570,7 @@ function initTypeTanksMap(SIZE: number) {
       isLowSilhouette: false,
       isCanBurn: true,
       isMoveIce: false,
+      isMoveGround: true,
     },
     bAG: {
       img: "/sprites/bAG.png",
@@ -1140,6 +1590,7 @@ function initTypeTanksMap(SIZE: number) {
       isLowSilhouette: false,
       isCanBurn: true,
       isMoveIce: false,
+      isMoveGround: true,
     },
     bLM: {
       img: "/sprites/bLM.png",
@@ -1159,6 +1610,7 @@ function initTypeTanksMap(SIZE: number) {
       isLowSilhouette: false,
       isCanBurn: true,
       isMoveIce: false,
+      isMoveGround: true,
     },
     bHH: {
       img: "/sprites/bHH.png",
@@ -1178,6 +1630,7 @@ function initTypeTanksMap(SIZE: number) {
       isLowSilhouette: false,
       isCanBurn: true,
       isMoveIce: false,
+      isMoveGround: true,
     },
     bRL: {
       img: "/sprites/bRL.png",
@@ -1197,6 +1650,7 @@ function initTypeTanksMap(SIZE: number) {
       isLowSilhouette: false,
       isCanBurn: true,
       isMoveIce: false,
+      isMoveGround: true,
     },
     bAM: {
       img: "/sprites/bAM.png",
@@ -1216,6 +1670,7 @@ function initTypeTanksMap(SIZE: number) {
       isLowSilhouette: false,
       isCanBurn: true,
       isMoveIce: false,
+      isMoveGround: true,
     },
     bMS: {
       img: "/sprites/bMS.png",
@@ -1235,6 +1690,7 @@ function initTypeTanksMap(SIZE: number) {
       isLowSilhouette: false,
       isCanBurn: true,
       isMoveIce: false,
+      isMoveGround: true,
     },
     bB: {
       img: "/sprites/bB.png",
@@ -1254,6 +1710,7 @@ function initTypeTanksMap(SIZE: number) {
       isLowSilhouette: false,
       isCanBurn: true,
       isMoveIce: false,
+      isMoveGround: true,
     },
     bR: {
       img: "/sprites/bR.png",
@@ -1273,6 +1730,7 @@ function initTypeTanksMap(SIZE: number) {
       isLowSilhouette: false,
       isCanBurn: true,
       isMoveIce: false,
+      isMoveGround: true,
     },
   };
   return typeTanks;
@@ -1503,33 +1961,51 @@ export const gameController = (io: Server, socket: Socket): void => {
       const idSession = playersGame.get(user!.username);
       const gameSession = gamesSession.get(idSession!);
 
-      if (checkEndMove(gameSession!)) {
-        addHistory(gameSession!);
-        gameSession!.isWhiteTurn = !gameSession!.isWhiteTurn;
-        gameSession!.prevBoard = structuredClone(gameSession!.board);
-        gameSession!.selected = null;
-        gameSession!.highlighted = new Set();
-        gameSession!.wasShot = false;
+      const curUser = userService.getBySocket(socket.id);
+      let player;
+      if (gameSession!.whitePlayer === curUser!.username) {
+        player = 1;
+      }
+      if (gameSession!.blackPlayer === curUser!.username) {
+        player = 2;
+      }
 
-        let player;
-        if (gameSession!.whitePlayer === enemyPlayer) {
-          player = 1;
-        }
-        if (gameSession!.blackPlayer === enemyPlayer) {
-          player = 2;
-        }
+      const turn =
+        (player === 1 && gameSession!.isWhiteTurn) || (player !== 1 && !gameSession!.isWhiteTurn);
 
-        const payload = {
-          board: gameSession!.board,
-          history: [...gameSession!.history],
-          turn:
-            (player === 1 && gameSession!.isWhiteTurn) ||
-            (player !== 1 && !gameSession!.isWhiteTurn),
-        };
-        io.to(user!.socketId).emit(Events.NEXT_TURNED, payload);
-        callback({ success: true, history: [...gameSession!.history], board: gameSession!.board });
-      } else {
-        callback({ success: false, history: [], board: [] });
+      if (turn) {
+        if (checkEndMove(gameSession!)) {
+          addHistory(gameSession!);
+          gameSession!.isWhiteTurn = !gameSession!.isWhiteTurn;
+          gameSession!.prevBoard = structuredClone(gameSession!.board);
+          gameSession!.selected = null;
+          gameSession!.highlighted = new Set();
+          gameSession!.wasShot = false;
+
+          let player;
+          if (gameSession!.whitePlayer === enemyPlayer) {
+            player = 1;
+          }
+          if (gameSession!.blackPlayer === enemyPlayer) {
+            player = 2;
+          }
+
+          const payload = {
+            board: gameSession!.board,
+            history: [...gameSession!.history],
+            turn:
+              (player === 1 && gameSession!.isWhiteTurn) ||
+              (player !== 1 && !gameSession!.isWhiteTurn),
+          };
+          io.to(user!.socketId).emit(Events.NEXT_TURNED, payload);
+          callback({
+            success: true,
+            history: [...gameSession!.history],
+            board: gameSession!.board,
+          });
+        } else {
+          callback({ success: false, history: [], board: [] });
+        }
       }
     },
   );
@@ -1586,105 +2062,6 @@ export const gameController = (io: Server, socket: Socket): void => {
       const idSession = playersGame.get(enemyPlayer);
       const gameSession = gamesSession.get(idSession!);
 
-      const tank = gameSession!.board[gameSession!.selected!.row][gameSession!.selected!.col]!
-        .object as ITank;
-
-      const isEndMove = checkEndMove(gameSession!);
-
-      if (!isEndMove && (_typeTanks[tank.type] as ITankType).shot.type !== "repair") {
-        console.log("no end move");
-        callback({
-          success: false,
-          board: gameSession!.board,
-          win: false,
-          history: [],
-          turn: false,
-          highlighted: [],
-          move: -1,
-        });
-        return;
-      }
-
-      let win = false;
-      let isShoot = checkShoot(
-        gameSession!,
-        gameSession!.board,
-        _typeTanks,
-        gameSession!.selected,
-        shoted,
-      );
-      if (isShoot) {
-        console.log("shoted tank");
-
-        if ((_typeTanks[tank.type] as ITankType).shot.type === "repair") {
-          (gameSession!.board[shoted!.row][shoted!.col]?.object as ITank).isAlive = true;
-          (gameSession!.board[shoted!.row][shoted!.col]?.object as ITank).player = tank.player;
-
-          let newType = "";
-          const type = gameSession!.board[shoted!.row][shoted!.col]!.object!.type;
-          newType = type.slice(1);
-          if (tank.player === 1) {
-            newType = "w" + newType;
-          } else {
-            newType = "b" + newType;
-          }
-          gameSession!.board[shoted!.row][shoted!.col]!.object!.type = newType;
-          console.log(`repaired tank: ${newType}`);
-        } else {
-          if (checkWin(gameSession!.board, shoted)) {
-            console.log("Kill Kinght");
-            win = true;
-          }
-
-          (gameSession!.board[shoted!.row][shoted!.col]?.object as ITank).isAlive = false;
-
-          if (gameSession!.board[shoted!.row][shoted!.col]?.effect?.type === "wate") {
-            if (gameSession!.board[shoted!.row][shoted!.col]?.object) {
-              gameSession!.board[shoted!.row][shoted!.col]!.object = null;
-            }
-          }
-        }
-      }
-
-      if (!isEndMove && !isShoot) {
-        console.log("no repair");
-        callback({
-          success: false,
-          board: gameSession!.board,
-          win: false,
-          history: [],
-          turn: false,
-          highlighted: [],
-          move: -1,
-        });
-        return;
-      }
-
-      if (isShoot) {
-        addHistory(gameSession!, shoted);
-      } else {
-        addHistory(gameSession!);
-      }
-
-      if (
-        (
-          _typeTanks[
-            gameSession!.board[gameSession!.selected!.row][gameSession!.selected!.col]!.object!.type
-          ] as ITankType
-        ).isDoubleShot &&
-        !gameSession!.wasShot
-      ) {
-        gameSession!.highlighted = setHighlighted(gameSession!);
-        gameSession!.wasShot = true;
-      } else {
-        gameSession!.isWhiteTurn = !gameSession!.isWhiteTurn;
-        gameSession!.prevBoard = structuredClone(gameSession!.board);
-        gameSession!.selected = null;
-        gameSession!.highlighted = new Set();
-        gameSession!.wasShot = false;
-      }
-      gameSession!.move = 0;
-
       const curUser = userService.getBySocket(socket.id);
       let player;
       if (gameSession!.whitePlayer === curUser!.username) {
@@ -1694,27 +2071,133 @@ export const gameController = (io: Server, socket: Socket): void => {
         player = 2;
       }
 
-      const user = userService.getByName(enemyPlayer);
-      const payload = {
-        board: gameSession!.board,
-        win,
-        history: [...gameSession!.history],
-        turn: !(
-          (player === 1 && gameSession!.isWhiteTurn) ||
-          (player !== 1 && !gameSession!.isWhiteTurn)
-        ),
-      };
-      io.to(user!.socketId).emit(Events.SHOTED, payload);
-      callback({
-        success: true,
-        board: gameSession!.board,
-        highlighted: [...gameSession!.highlighted],
-        win,
-        history: [...gameSession!.history],
-        move: gameSession!.move,
-        turn:
-          (player === 1 && gameSession!.isWhiteTurn) || (player !== 1 && !gameSession!.isWhiteTurn),
-      });
+      const turn =
+        (player === 1 && gameSession!.isWhiteTurn) || (player !== 1 && !gameSession!.isWhiteTurn);
+
+      if (turn) {
+        const isEndMove = checkEndMove(gameSession!);
+
+        const tank = gameSession!.board[gameSession!.selected!.row][gameSession!.selected!.col]!
+          .object as ITank;
+
+        if (!isEndMove && (_typeTanks[tank.type] as ITankType).shot.type !== "repair") {
+          console.log("no end move");
+          callback({
+            success: false,
+            board: gameSession!.board,
+            win: false,
+            history: [],
+            turn: false,
+            highlighted: [],
+            move: -1,
+          });
+          return;
+        }
+
+        let win = false;
+        let isShoot = checkShoot(
+          gameSession!,
+          gameSession!.board,
+          _typeTanks,
+          gameSession!.selected,
+          shoted,
+        );
+        if (isShoot) {
+          console.log("shoted tank");
+
+          if ((_typeTanks[tank.type] as ITankType).shot.type === "repair") {
+            (gameSession!.board[shoted!.row][shoted!.col]?.object as ITank).isAlive = true;
+            (gameSession!.board[shoted!.row][shoted!.col]?.object as ITank).player = tank.player;
+
+            let newType = "";
+            const type = gameSession!.board[shoted!.row][shoted!.col]!.object!.type;
+            newType = type.slice(1);
+            if (tank.player === 1) {
+              newType = "w" + newType;
+            } else {
+              newType = "b" + newType;
+            }
+            gameSession!.board[shoted!.row][shoted!.col]!.object!.type = newType;
+            console.log(`repaired tank: ${newType}`);
+          } else {
+            if (checkWin(gameSession!.board, shoted)) {
+              console.log("Kill Kinght");
+              win = true;
+            }
+
+            (gameSession!.board[shoted!.row][shoted!.col]?.object as ITank).isAlive = false;
+
+            if (gameSession!.board[shoted!.row][shoted!.col]?.effect?.type === "wate") {
+              if (gameSession!.board[shoted!.row][shoted!.col]?.object) {
+                gameSession!.board[shoted!.row][shoted!.col]!.object = null;
+              }
+            }
+          }
+        }
+
+        if (!isEndMove && !isShoot) {
+          console.log("no repair");
+          callback({
+            success: false,
+            board: gameSession!.board,
+            win: false,
+            history: [],
+            turn: false,
+            highlighted: [],
+            move: -1,
+          });
+          return;
+        }
+
+        if (isShoot) {
+          addHistory(gameSession!, shoted);
+        } else {
+          addHistory(gameSession!);
+        }
+
+        if (
+          (
+            _typeTanks[
+              gameSession!.board[gameSession!.selected!.row][gameSession!.selected!.col]!.object!
+                .type
+            ] as ITankType
+          ).isDoubleShot &&
+          !gameSession!.wasShot
+        ) {
+          gameSession!.highlighted = setHighlighted(gameSession!, gameSession!.selected!);
+          gameSession!.wasShot = true;
+        } else {
+          gameSession!.isWhiteTurn = !gameSession!.isWhiteTurn;
+          gameSession!.prevBoard = structuredClone(gameSession!.board);
+          gameSession!.selected = null;
+          gameSession!.highlighted = new Set();
+          gameSession!.wasShot = false;
+        }
+        gameSession!.move = 0;
+
+        const user = userService.getByName(enemyPlayer);
+        const payload = {
+          board: gameSession!.board,
+          win,
+          history: [...gameSession!.history],
+          turn: !(
+            (player === 1 && gameSession!.isWhiteTurn) ||
+            (player !== 1 && !gameSession!.isWhiteTurn)
+          ),
+        };
+        io.to(user!.socketId).emit(Events.SHOTED, payload);
+        callback({
+          success: true,
+          board: gameSession!.board,
+          highlighted: [...gameSession!.highlighted],
+          win,
+          history: [...gameSession!.history],
+          move: gameSession!.move,
+          turn:
+            (player === 1 && gameSession!.isWhiteTurn) ||
+            (player !== 1 && !gameSession!.isWhiteTurn),
+        });
+      }
     },
   );
 
@@ -1752,54 +2235,74 @@ export const gameController = (io: Server, socket: Socket): void => {
       const turn =
         (player === 1 && gameSession!.isWhiteTurn) || (player !== 1 && !gameSession!.isWhiteTurn);
 
-      if (!(tank && turn && tank.player === player && tank.isAlive)) {
-        console.log("click empty");
-        gameSession!.board = structuredClone(gameSession!.prevBoard);
-        board = gameSession!.board;
-
-        gameSession!.selected = null;
-        gameSession!.prevSelected = null;
-        gameSession!.highlighted = new Set<string>();
-        if (gameSession!.wasShot) {
-          let arr = Array.from(gameSession!.history);
-          arr.pop();
-          gameSession!.history = new Set(arr);
-        }
-        gameSession!.wasShot = false;
-      } else {
-        console.log("click tank");
-        if (gameSession!.selected) {
-          console.log("click another tank");
+      if (turn) {
+        if (!(tank && tank.player === player && tank.isAlive)) {
+          console.log("click empty");
           gameSession!.board = structuredClone(gameSession!.prevBoard);
           board = gameSession!.board;
-        }
-        gameSession!.selected = { row: select!.row, col: select!.col, rotate: tank.rotate };
-        gameSession!.prevSelected = structuredClone(gameSession!.selected);
-        if (
-          gameSession!.board[gameSession!.selected.row][gameSession!.selected.col]?.effect?.type ===
-          "mud"
-        ) {
-          gameSession!.move = 1;
+
+          gameSession!.selected = null;
+          gameSession!.prevSelected = null;
+          gameSession!.highlighted = new Set<string>();
+          if (gameSession!.wasShot) {
+            let arr = Array.from(gameSession!.history);
+            arr.pop();
+            gameSession!.history = new Set(arr);
+          }
+          gameSession!.wasShot = false;
         } else {
-          gameSession!.move = (_typeTanks[tank.type] as ITankType).moves;
+          console.log("click tank");
+          if (gameSession!.selected) {
+            console.log("click another tank");
+            gameSession!.board = structuredClone(gameSession!.prevBoard);
+            board = gameSession!.board;
+          }
+          gameSession!.selected = { row: select!.row, col: select!.col, rotate: tank.rotate };
+          gameSession!.prevSelected = structuredClone(gameSession!.selected);
+          if (
+            gameSession!.board[gameSession!.selected.row][gameSession!.selected.col]?.effect
+              ?.type === "mud"
+          ) {
+            gameSession!.move = 1;
+          } else if (
+            gameSession!.board[gameSession!.selected.row][gameSession!.selected.col]?.effect
+              ?.type === "road"
+          ) {
+            tank.isRoad = true;
+            gameSession!.move = (_typeTanks[tank.type] as ITankType).moves + 1;
+          } else {
+            gameSession!.move = (_typeTanks[tank.type] as ITankType).moves;
+          }
+          gameSession!.highlighted = setHighlighted(gameSession!, gameSession!.selected);
         }
-        gameSession!.highlighted = setHighlighted(gameSession!);
       }
 
-      const user = userService.getByName(enemyPlayer);
+      if (turn) {
+        const user = userService.getByName(enemyPlayer);
 
-      const payload = { board: gameSession!.board, history: [...gameSession!.history] };
-      io.to(user!.socketId).emit(Events.ENEMY_MOVED, payload);
+        const payload = { board: gameSession!.board, history: [...gameSession!.history] };
+        io.to(user!.socketId).emit(Events.ENEMY_MOVED, payload);
 
-      callback({
-        success: true,
-        board: board,
-        highlighted: [...gameSession!.highlighted],
-        selected: gameSession!.selected,
-        move: gameSession!.move,
-        history: [...gameSession!.history],
-        paramSelected: paramSelected,
-      });
+        callback({
+          success: true,
+          board: board,
+          highlighted: [...setHighlighted(gameSession!, paramSelected!)],
+          selected: gameSession!.selected,
+          move: gameSession!.move,
+          history: [...gameSession!.history],
+          paramSelected: paramSelected,
+        });
+      } else {
+        callback({
+          success: true,
+          board: board,
+          highlighted: [...setHighlighted(gameSession!, paramSelected!)],
+          selected: null,
+          move: -1,
+          history: [...gameSession!.history],
+          paramSelected: paramSelected,
+        });
+      }
     },
   );
 
@@ -1929,7 +2432,8 @@ export const gameController = (io: Server, socket: Socket): void => {
             gameSession!.board[newRow][newCol]?.object!.type !== "tree") ||
           (gameSession!.board[newRow][newCol]?.object?.type === "tree" &&
             !(_typeTanks[tank.type] as ITankType).isCutTree) ||
-          isBridge
+          isBridge ||
+          (!isWater && !(_typeTanks[tank.type] as ITankType).isMoveGround)
         ) {
           callback({
             success: false,
@@ -1949,6 +2453,7 @@ export const gameController = (io: Server, socket: Socket): void => {
         gameSession!.board[gameSession!.selected.row][gameSession!.selected.col]!.object = tank;
 
         let isFireHedg = false;
+        let isMoveRoad = false;
         if (
           gameSession!.board[gameSession!.selected.row][gameSession!.selected.col]?.effect?.type ===
           "mine"
@@ -1958,7 +2463,7 @@ export const gameController = (io: Server, socket: Socket): void => {
             console.log("clear mine");
             tank.isAlive = true;
             gameSession!.move -= 1;
-            gameSession!.highlighted = setHighlighted(gameSession!);
+            gameSession!.highlighted = setHighlighted(gameSession!, gameSession!.selected);
           } else {
             console.log("boom mine");
             tank.isAlive = false;
@@ -1972,7 +2477,7 @@ export const gameController = (io: Server, socket: Socket): void => {
         ) {
           console.log("mud or tree");
           gameSession!.move = 0;
-          gameSession!.highlighted = setHighlighted(gameSession!);
+          gameSession!.highlighted = setHighlighted(gameSession!, gameSession!.selected);
         } else if (isWater) {
           if (tank.type === "bB" || tank.type === "wB") {
             console.log("build the bridge");
@@ -2040,16 +2545,46 @@ export const gameController = (io: Server, socket: Socket): void => {
             gameSession!.highlighted = new Set();
           } else {
             gameSession!.move -= 1;
-            gameSession!.highlighted = setHighlighted(gameSession!);
+            gameSession!.highlighted = setHighlighted(gameSession!, gameSession!.selected);
           }
+        } else if (
+          gameSession!.board[gameSession!.selected.row][gameSession!.selected.col]?.effect?.type ===
+          "smok"
+        ) {
+          console.log("move smok");
+          gameSession!.board[gameSession!.selected.row][gameSession!.selected.col]!.effect = null;
+
+          gameSession!.move -= 1;
+          gameSession!.highlighted = setHighlighted(gameSession!, gameSession!.selected);
+        } else if (
+          gameSession!.board[gameSession!.selected.row][gameSession!.selected.col]?.effect?.type ===
+          "road"
+        ) {
+          console.log("move road");
+          isMoveRoad = true;
+
+          gameSession!.move -= 1;
+          gameSession!.highlighted = setHighlighted(gameSession!, gameSession!.selected);
         } else {
           console.log("standart move");
           gameSession!.move -= 1;
-          gameSession!.highlighted = setHighlighted(gameSession!);
+          gameSession!.highlighted = setHighlighted(gameSession!, gameSession!.selected);
         }
 
         if (!isFireHedg && tank.isAlive) {
           tank.isFire = false;
+        }
+
+        if (!isMoveRoad && tank.isRoad) {
+          gameSession!.move -= 1;
+          tank.isRoad = false;
+
+          if (gameSession!.move < 0) {
+            gameSession!.board = structuredClone(gameSession!.prevBoard);
+            gameSession!.selected = null;
+            gameSession!.prevSelected = null;
+            gameSession!.highlighted = new Set<string>();
+          }
         }
       }
 
@@ -2119,7 +2654,8 @@ export const gameController = (io: Server, socket: Socket): void => {
 
       if (
         !(
-          gameSession!.move === (_typeTanks[tank.type] as ITankType).moves ||
+          (tank.isRoad && gameSession!.move > (_typeTanks[tank.type] as ITankType).moves) ||
+          (!tank.isRoad && gameSession!.move === (_typeTanks[tank.type] as ITankType).moves) ||
           gameSession!.board[row][col]?.effect?.type === "mud"
         )
       ) {
@@ -2188,7 +2724,8 @@ export const gameController = (io: Server, socket: Socket): void => {
             gameSession!.board[newRow][newCol]?.object!.type != "tree") ||
           (gameSession!.board[newRow][newCol]?.object?.type === "tree" &&
             !(_typeTanks[tank.type] as ITankType).isCutTree) ||
-          isBridge
+          isBridge ||
+          (!isWater && !(_typeTanks[tank.type] as ITankType).isMoveGround)
         ) {
           callback({
             success: false,
@@ -2206,6 +2743,7 @@ export const gameController = (io: Server, socket: Socket): void => {
         gameSession!.board[gameSession!.selected.row][gameSession!.selected.col]!.object = tank;
         gameSession!.move = 0;
 
+        let isMoveRoad = false;
         if (
           gameSession!.board[gameSession!.selected.row][gameSession!.selected.col]?.effect?.type ===
           "mine"
@@ -2213,7 +2751,7 @@ export const gameController = (io: Server, socket: Socket): void => {
           gameSession!.board[gameSession!.selected.row][gameSession!.selected.col]!.effect = null;
           if ((_typeTanks[tank.type] as ITankType).isClearMine) {
             tank.isAlive = true;
-            gameSession!.highlighted = setHighlighted(gameSession!);
+            gameSession!.highlighted = setHighlighted(gameSession!, gameSession!.selected);
           } else {
             tank.isAlive = false;
             gameSession!.highlighted = new Set();
@@ -2263,8 +2801,27 @@ export const gameController = (io: Server, socket: Socket): void => {
             tank.isFire = true;
             gameSession!.highlighted = new Set();
           }
+        } else if (
+          gameSession!.board[gameSession!.selected.row][gameSession!.selected.col]?.effect?.type ===
+          "smok"
+        ) {
+          console.log("smok");
+          gameSession!.board[gameSession!.selected.row][gameSession!.selected.col]!.effect = null;
+          gameSession!.highlighted = setHighlighted(gameSession!, gameSession!.selected);
+        } else if (
+          gameSession!.board[gameSession!.selected.row][gameSession!.selected.col]?.effect?.type ===
+          "road"
+        ) {
+          console.log("move road");
+          isMoveRoad = true;
+
+          gameSession!.highlighted = setHighlighted(gameSession!, gameSession!.selected);
         } else {
-          gameSession!.highlighted = setHighlighted(gameSession!);
+          gameSession!.highlighted = setHighlighted(gameSession!, gameSession!.selected);
+        }
+
+        if (!isMoveRoad && tank.isRoad) {
+          tank.isRoad = false;
         }
       }
 
@@ -2345,7 +2902,7 @@ export const gameController = (io: Server, socket: Socket): void => {
         }
       } else {
         gameSession!.move -= 1;
-        gameSession!.highlighted = setHighlighted(gameSession!);
+        gameSession!.highlighted = setHighlighted(gameSession!, gameSession!.selected);
       }
 
       const user = userService.getByName(enemyPlayer);
@@ -2602,16 +3159,19 @@ export const gameController = (io: Server, socket: Socket): void => {
         if (r < 0 || r >= size || c < 0 || c >= size) break;
         set.add(`${r},${c}`);
       }
-    } else if (typeShot === "repair" && move === typeTank.moves) {
-      const rs = startRow + dr;
-      const cs = startCol + dc;
-      if (rs < 0 || rs >= size || cs < 0 || cs >= size) return;
+    } else if (typeShot === "repair") {
+      const t = board[startRow][startCol].object as ITank;
+      if ((t.isRoad && move > typeTank.moves) || (!t.isRoad && move === typeTank.moves)) {
+        const rs = startRow + dr;
+        const cs = startCol + dc;
+        if (rs < 0 || rs >= size || cs < 0 || cs >= size) return;
 
-      for (let d = startDist; d <= endDist; d++) {
-        const r = startRow + dr * d;
-        const c = startCol + dc * d;
-        if (r < 0 || r >= size || c < 0 || c >= size) break;
-        set.add(`${r},${c}`);
+        for (let d = startDist; d <= endDist; d++) {
+          const r = startRow + dr * d;
+          const c = startCol + dc * d;
+          if (r < 0 || r >= size || c < 0 || c >= size) break;
+          set.add(`${r},${c}`);
+        }
       }
     } else if (typeShot === "fire") {
       const rs = startRow + dr;
@@ -2671,11 +3231,11 @@ export const gameController = (io: Server, socket: Socket): void => {
     }
   }
 
-  function setHighlighted(gameSession: GameSession) {
+  function setHighlighted(gameSession: GameSession, selected: ISelected) {
     const set = new Set<string>();
-    if (!gameSession.selected) return set;
+    if (!selected || selected.rotate === undefined) return set;
 
-    const { row, col } = gameSession.selected;
+    const { row, col } = selected;
     const tank = gameSession.board?.[row]?.[col]?.object as ITank;
     if (!tank) return set;
 

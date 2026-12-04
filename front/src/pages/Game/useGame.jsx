@@ -336,6 +336,10 @@ export function useGame(username) {
         setHighlighted(new Set(response.highlighted));
         setMove(response.move);
 
+        if (response.move < 0) {
+          setParams();
+        }
+
         if (response.win) {
           console.log("Win");
           socket.emit(Events.EXIT, enemyPlayer, "Поражение");
@@ -400,44 +404,44 @@ export function useGame(username) {
 
   // клик по танку — выбрать; клик по пустой клетке — снять выбор
   const handleCellClick = (row, col) => {
-    if (turn) {
-      console.log("LEFT_CLICK");
-      if (
-        selected &&
-        board[row][col]?.object?.player !== player &&
-        highlighted.has(`${row},${col}`)
-      ) {
+    console.log("LEFT_CLICK");
+    if (
+      selected &&
+      board[row][col]?.object?.player !== player &&
+      highlighted.has(`${row},${col}`)
+    ) {
+      if (turn) {
         shot({ row, col });
-      } else {
-        socket.emit(Events.LEFT_CLICK, { row, col }, player, enemyPlayer, (response) => {
-          if (response.success) {
-            if (response.board?.length > 0) {
-              setBoard(response.board);
-            }
-            setSelected(response.selected);
-            if (!response.selected) {
-              if (response.paramSelected) {
-                let t = board[row][col].object;
-                if (!t) {
-                  t = board[row][col].effect;
-                }
-                setParams(t.type, response.paramSelected);
-              } else {
-                setParams();
-              }
-            } else {
+      }
+    } else {
+      socket.emit(Events.LEFT_CLICK, { row, col }, player, enemyPlayer, (response) => {
+        if (response.success) {
+          if (response.board?.length > 0) {
+            setBoard(response.board);
+          }
+          setSelected(response.selected);
+          if (!response.selected) {
+            if (response.paramSelected) {
               let t = board[row][col].object;
               if (!t) {
                 t = board[row][col].effect;
               }
-
-              setParams(t.type, response.move);
+              setParams(t, t.type, response.paramSelected);
+            } else {
+              setParams();
             }
-            setHighlighted(new Set(response.highlighted));
-            setHistory(response.history);
+          } else {
+            let t = board[row][col].object;
+            if (!t) {
+              t = board[row][col].effect;
+            }
+
+            setParams(t, t.type, null, response.move);
           }
-        });
-      }
+          setHighlighted(new Set(response.highlighted));
+          setHistory(response.history);
+        }
+      });
     }
   };
 
@@ -463,7 +467,7 @@ export function useGame(username) {
     );
   }
 
-  function setParams(type = "", enemyParams = null, paramMove = -1) {
+  function setParams(tank, type = "", enemyParams = null, paramMove = -1) {
     if (!type) {
       setMove("");
       setArmor("");
@@ -489,7 +493,11 @@ export function useGame(username) {
       }
 
       if (paramMove === -1) {
-        setMove(typeTanks[type]?.moves ?? "");
+        if (tank.isRoad) {
+          setMove(typeTanks[type]?.moves ? typeTanks[type]?.moves + 1 : "");
+        } else {
+          setMove(typeTanks[type]?.moves ?? "");
+        }
       } else {
         setMove(paramMove);
       }
