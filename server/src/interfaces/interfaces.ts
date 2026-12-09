@@ -29,6 +29,7 @@ export interface IPush {
 }
 
 export interface ITankType extends ILowSilhouette, IShotThrough, IPush {
+  typeMove: "track" | "wheel";
   img: string;
   armor: ITankArmor;
   shot: ITankShot;
@@ -44,10 +45,13 @@ export interface ITankType extends ILowSilhouette, IShotThrough, IPush {
   isCanBurn: boolean;
   isMoveIce: boolean;
   isMoveGround: boolean;
+  isLandLightBoat: boolean;
+  isLandHeavyBoat: boolean;
 }
 
 export interface IObjectType extends IShotThrough, ILowSilhouette, IPush {
   img: string;
+  isCanMoveThrough: boolean;
 }
 export interface IEffectType extends IShotThrough {
   img: string;
@@ -65,6 +69,7 @@ export interface ITank {
   isAlive: boolean;
   isFire: boolean;
   isRoad: boolean;
+  isCanTurn: boolean;
 }
 export interface IWall {
   type: string;

@@ -89,17 +89,33 @@ export function useGame(username) {
       setHistory(response.history);
       document.title = response.turn ? "Ходите" : "Ожидайте";
 
-      if (response.win) {
-        console.log("defeated");
-        await ConfirmFunc("Поражение", "Ок", false);
+      if (response.end) {
+        if (response.win) {
+          console.log("win");
+          await ConfirmFunc("Победа", "Ок", false);
+        } else {
+          console.log("Defeat");
+          await ConfirmFunc("Поражение", "Ок", false);
+        }
         endGame();
       }
     };
-    const onEnemyMoved = (response) => {
+    const onEnemyMoved = async (response) => {
       console.log("ENEMY_MOVED");
       if (response.board?.length > 0) {
         setBoard(response.board);
         setHistory(response.history);
+
+        if (response.end) {
+          if (response.win) {
+            console.log("win");
+            await ConfirmFunc("Победа", "Ок", false);
+          } else {
+            console.log("Defeat");
+            await ConfirmFunc("Поражение", "Ок", false);
+          }
+          endGame();
+        }
       }
     };
 
@@ -250,9 +266,14 @@ export function useGame(username) {
         setHistory(response.history);
         setHighlighted(new Set(response.highlighted));
 
-        if (response.win) {
-          console.log("Win");
-          await ConfirmFunc("Победа", "Ок", false);
+        if (response.end) {
+          if (response.win) {
+            console.log("Win");
+            await ConfirmFunc("Победа", "Ок", false);
+          } else {
+            console.log("Defeat");
+            await ConfirmFunc("Поражение", "Ок", false);
+          }
           endGame();
         }
       }
@@ -340,10 +361,14 @@ export function useGame(username) {
           setParams();
         }
 
-        if (response.win) {
-          console.log("Win");
-          socket.emit(Events.EXIT, enemyPlayer, "Поражение");
-          await ConfirmFunc("Победа", "Ок", false);
+        if (response.end) {
+          if (response.win) {
+            console.log("win");
+            await ConfirmFunc("Победа", "Ок", false);
+          } else {
+            console.log("Defeat");
+            await ConfirmFunc("Поражение", "Ок", false);
+          }
           endGame();
         }
       }
@@ -364,10 +389,14 @@ export function useGame(username) {
         setHighlighted(new Set(response.highlighted));
         setMove(response.move);
 
-        if (response.win) {
-          console.log("Win");
-          socket.emit(Events.EXIT, enemyPlayer, "Поражение");
-          await ConfirmFunc("Победа", "Ок", false);
+        if (response.end) {
+          if (response.win) {
+            console.log("win");
+            await ConfirmFunc("Победа", "Ок", false);
+          } else {
+            console.log("Defeat");
+            await ConfirmFunc("Поражение", "Ок", false);
+          }
           endGame();
         }
       }
