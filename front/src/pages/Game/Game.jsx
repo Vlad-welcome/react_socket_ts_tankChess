@@ -127,6 +127,14 @@ export const Game = () => {
                     <span>- Плавает</span>
                   </div>
 
+                  <div className="list-group-item py-1" hidden={!game.isMoveGround}>
+                    <span>- Землеход</span>
+                  </div>
+
+                  <div className="list-group-item py-1" hidden={!game.typeMove}>
+                    <span>- {game.typeMove}</span>
+                  </div>
+
                   <div className="list-group-item py-1" hidden={!game.isCutTree}>
                     <span>- Лесоруб</span>
                   </div>
@@ -145,6 +153,26 @@ export const Game = () => {
 
                   <div className="list-group-item py-1" hidden={!game.shotType}>
                     <span>- Выстрел: {game.shotType}</span>
+                  </div>
+
+                  <div className="list-group-item py-1" hidden={!game.isLowSilhouette}>
+                    <span>- Маленький</span>
+                  </div>
+
+                  <div className="list-group-item py-1" hidden={!game.isCanBurn}>
+                    <span>- Горит</span>
+                  </div>
+
+                  <div className="list-group-item py-1" hidden={!game.isMoveIce}>
+                    <span>- Ледоход</span>
+                  </div>
+
+                  <div className="list-group-item py-1" hidden={!game.isLandLightBoat}>
+                    <span>- Лодка мл</span>
+                  </div>
+
+                  <div className="list-group-item py-1" hidden={!game.isLandHeavyBoat}>
+                    <span>- Лодка ср</span>
                   </div>
                 </div>
               </div>

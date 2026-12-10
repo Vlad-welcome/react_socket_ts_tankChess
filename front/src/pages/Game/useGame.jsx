@@ -5,6 +5,10 @@ import { useMemo } from "react";
 import { ConfirmFunc } from "../../components/index.js";
 import { io } from "socket.io-client";
 
+//params
+//move противник когда на boat
+//защита когда на лодке
+
 export function useGame(username) {
   const [connected, setConnected] = useState(false);
   const [isContinue, setIsContinue] = useState(false);
@@ -201,6 +205,7 @@ export function useGame(username) {
   };
 
   const nextTurn = () => {
+    if (!selected) return;
     if (!turn) return;
     console.log("nextTurn");
 
@@ -306,6 +311,13 @@ export function useGame(username) {
   const [sidesShot, setSidesShot] = useState("");
   const [distanceShot, setDistanceShot] = useState("");
   const [shotType, setShotType] = useState("");
+  const [isLowSilhouette, setIsLowSilhouette] = useState("");
+  const [isCanBurn, setIsCanBurn] = useState("");
+  const [isMoveIce, setIsMoveIce] = useState("");
+  const [isMoveGround, setIsMoveGround] = useState("");
+  const [typeMove, setTypeMove] = useState("");
+  const [isLandLightBoat, setIsLandLightBoat] = useState("");
+  const [isLandHeavyBoat, setIsLandHeavyBoat] = useState("");
 
   const [history, setHistory] = useState();
 
@@ -403,7 +415,7 @@ export function useGame(username) {
     });
   }, [selected, board, move]);
 
-  // A / D / W / S
+  // A / D / W / S / Enter
   useEffect(() => {
     if (!selected) return;
     if (!turn) return;
@@ -452,20 +464,31 @@ export function useGame(username) {
           if (!response.selected) {
             if (response.paramSelected) {
               let t = board[row][col].object;
-              if (!t) {
+              if (!(t?.[0] || t?.[1])) {
                 t = board[row][col].effect;
+                setParams(t, t.type, response.paramSelected);
+              } else {
+                if (t?.[0]) {
+                  setParams(t[0], t[1], t[0].type, response.paramSelected);
+                } else {
+                  setParams(t[1], t[1].type, response.paramSelected);
+                }
               }
-              setParams(t, t.type, response.paramSelected);
             } else {
               setParams();
             }
           } else {
             let t = board[row][col].object;
-            if (!t) {
+            if (!(t?.[0] || t?.[1])) {
               t = board[row][col].effect;
+              setParams(t, t.type, null, response.move);
+            } else {
+              if (t?.[0]) {
+                setParams(t[0], t[1], t[0].type, null, response.move);
+              } else {
+                setParams(t[1], t[1].type, null, response.move);
+              }
             }
-
-            setParams(t, t.type, null, response.move);
           }
           setHighlighted(new Set(response.highlighted));
           setHistory(response.history);
@@ -496,7 +519,7 @@ export function useGame(username) {
     );
   }
 
-  function setParams(tank, type = "", enemyParams = null, paramMove = -1) {
+  function setParams(tank, boat = null, type = "", enemyParams = null, paramMove = -1) {
     if (!type) {
       setMove("");
       setArmor("");
@@ -511,6 +534,13 @@ export function useGame(username) {
       setSidesShot("");
       setDistanceShot("");
       setShotType("");
+      setIsLowSilhouette("");
+      setIsCanBurn("");
+      setIsMoveIce("");
+      setIsMoveGround("");
+      setTypeMove("");
+      setIsLandLightBoat("");
+      setIsLandHeavyBoat("");
       setParamSelected(null);
     } else {
       console.log("type: ", type);
@@ -530,7 +560,12 @@ export function useGame(username) {
       } else {
         setMove(paramMove);
       }
-      setArmor(typeTanks[type]?.armor ?? "");
+
+      if (boat) {
+        setArmor(typeTanks[boat.type]?.armor ?? "");
+      } else {
+        setArmor(typeTanks[type]?.armor ?? "");
+      }
       setDamage(typeTanks[type]?.damage ?? "");
       setIsPush(typeTanks[type]?.isPush ?? "");
       setIsMoveWater(typeTanks[type]?.isMoveWater ?? "");
@@ -545,6 +580,7 @@ export function useGame(username) {
           ? `${typeTanks[type]?.shot?.min} - ${typeTanks[type]?.shot?.max}`
           : "",
       );
+
       setShotType(
         typeTanks[type]?.shot?.type === "tank"
           ? "прямо"
@@ -552,8 +588,31 @@ export function useGame(username) {
             ? "навес"
             : typeTanks[type]?.shot?.type === "repair"
               ? "чинит"
-              : "",
+              : typeTanks[type]?.shot?.type === "fire"
+                ? "огонь"
+                : typeTanks[type]?.shot?.type === "smoke"
+                  ? "дым"
+                  : typeTanks[type]?.shot?.type === "mine"
+                    ? "мина"
+                    : typeTanks[type]?.shot?.type === "boom"
+                      ? "взрыв"
+                      : typeTanks[type]?.shot?.type === "squad"
+                        ? "круговая"
+                        : "",
       );
+      setIsLowSilhouette(typeTanks[type]?.isLowSilhouette ?? "");
+      setIsCanBurn(typeTanks[type]?.isCanBurn ?? "");
+      setIsMoveIce(typeTanks[type]?.isMoveIce ?? "");
+      setIsMoveGround(typeTanks[type]?.isMoveGround ?? "");
+      setTypeMove(
+        typeTanks[type]?.typeMove === "track"
+          ? "Гусеничный"
+          : typeTanks[type]?.typeMove === "wheel"
+            ? "Колесный"
+            : "",
+      );
+      setIsLandLightBoat(typeTanks[type]?.isLandLightBoat ?? "");
+      setIsLandHeavyBoat(typeTanks[type]?.isLandHeavyBoat ?? "");
     }
   }
 
@@ -561,7 +620,9 @@ export function useGame(username) {
   for (let row = 0; row < SIZE; row++) {
     for (let col = 0; col < SIZE; col++) {
       const isLight = (row + col) % 2 === 0;
-      const object = board?.[row]?.[col]?.object ?? null;
+      const objects = board?.[row]?.[col]?.object ?? null;
+      const object = objects ? objects[0] : null;
+
       const effect = board?.[row]?.[col]?.effect ?? null;
       const isSelected = selected && selected.row === row && selected.col === col;
       const isHighlighted = highlighted?.has(`${row},${col}`);
@@ -577,6 +638,12 @@ export function useGame(username) {
 
       const isFire = object && object?.isFire;
 
+      const object2 = objects ? objects[1] : null;
+      const isAlly2 = object2?.player === player && object2?.isAlive;
+      const isDeadAlly2 =
+        object2 && object2?.rotate >= 0 && !object2?.isAlive && object2?.player === player;
+      const isDeadEnemy2 =
+        object2 && object2?.rotate >= 0 && !object2?.isAlive && object2?.player !== player;
       cells.push(
         <div
           key={`${row}-${col}`}
@@ -587,8 +654,11 @@ export function useGame(username) {
             isEnemySelected && "selected",
             isHighlighted && "highlight",
             isAlly && !isSelected && turn && "ally",
+            isAlly2 && !isSelected && turn && "ally",
             isDeadAlly && "deadAlly",
             isDeadEnemy && "deadEnemy",
+            isDeadAlly2 && "deadAlly",
+            isDeadEnemy2 && "deadEnemy",
           ]
             .filter(Boolean)
             .join(" ")}
@@ -609,6 +679,21 @@ export function useGame(username) {
               loading="eager"
               style={{
                 transform: `rotate(${object?.rotate || 0}deg)`,
+                "--img-size":
+                  SIZE === 12 ? "7.1vh" : SIZE === 16 ? "5.4vh" : SIZE === 20 ? "4.4vh" : "3.6vh",
+              }}
+            />
+          )}
+
+          {object2 && typeTanks?.[object2.type]?.img && (
+            <img
+              src={typeTanks[object2.type].img}
+              alt=""
+              className="overlay-img boat"
+              draggable={false}
+              loading="eager"
+              style={{
+                transform: `rotate(${object2?.rotate || 0}deg)`,
                 "--img-size":
                   SIZE === 12 ? "7.1vh" : SIZE === 16 ? "5.4vh" : SIZE === 20 ? "4.4vh" : "3.6vh",
               }}
@@ -667,5 +752,12 @@ export function useGame(username) {
     sidesShot,
     distanceShot,
     shotType,
+    isLowSilhouette,
+    isCanBurn,
+    isMoveIce,
+    isMoveGround,
+    typeMove,
+    isLandLightBoat,
+    isLandHeavyBoat,
   };
 }

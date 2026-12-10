@@ -78,7 +78,7 @@ export interface IFire extends IWall {
   isFire: boolean;
 }
 export interface ICell {
-  object: ITank | IWall | null;
+  object: [ITank | IWall | null, ITank | IWall | null];
   effect: ITank | IWall | IFire | null;
 }
 export type Cell = ICell;
