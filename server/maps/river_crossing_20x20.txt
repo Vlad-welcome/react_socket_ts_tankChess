@@ -1,0 +1,22 @@
+[
+  ["bMT ", "    ", "    ", "bHD ", "    ", "bMT ", "    ", "    ", "    ", "    ", "bAHK", "    ", "    ", "    ", "    ", "bHT ", "    ", "bMT ", "    ", "bHT "],
+  ["    ", "    ", "    ", "    ", "    ", "    ", "    ", "    ", "    ", "    ", "    ", "    ", "    ", "    ", "    ", "    ", "    ", "    ", "    ", "    "],
+  ["    ", "    ", "    ", "    ", "    ", "    ", "    ", "    ", "    ", "    ", "wall", "    ", "    ", "    ", "wall", "    ", "    ", "    ", "    ", "    "],
+  ["bLL ", "wate", "wate", "bHL ", "wate", "bLL ", "wate", "bGB ", "wate", "bFB ", "wate", "bGB ", "    ", "    ", "wall", "    ", "    ", "    ", "    ", "    "],
+  ["wate", "wate", "wate", "wate", "wate", "wate", "wate", "wate", "wate", "wate", "    ", "wate", "    ", "    ", "wall", "wall", "    ", "    ", "wall", "    "],
+  ["wate", "wall", "wall", "wate", "wate", "wate", "wate", "wall", "wall", "wate", "wate", "wate", "wall", "    ", "    ", "wall", "    ", "    ", "    ", "    "],
+  ["wate", "wate", "wate", "wate", "wate", "wate", "wate", "wate", "wall", "wate", "wate", "wate", "wall", "    ", "    ", "    ", "    ", "    ", "    ", "    "],
+  ["    ", "    ", "    ", "    ", "    ", "    ", "wate", "wate", "wate", "wate", "wate", "wate", "wate", "wate", "    ", "    ", "wall", "    ", "    ", "    "],
+  ["wall", "    ", "    ", "    ", "wall", "    ", "wate", "wate", "wate", "wate", "wall", "wate", "    ", "wate", "    ", "    ", "wall", "wall", "    ", "    "],
+  ["wall", "wall", "    ", "    ", "wall", "    ", "wate", "    ", "wate", "wall", "wall", "wate", "    ", "wate", "    ", "    ", "    ", "    ", "    ", "    "],
+  ["    ", "    ", "    ", "    ", "    ", "    ", "wate", "    ", "wate", "wall", "wall", "wate", "    ", "wate", "    ", "wall", "    ", "    ", "wall", "wall"],
+  ["    ", "    ", "wall", "wall", "    ", "    ", "wate", "    ", "wate", "wall", "wate", "wate", "wate", "wate", "    ", "wall", "    ", "    ", "    ", "wall"],
+  ["    ", "    ", "    ", "wall", "    ", "    ", "wate", "wate", "wate", "wate", "wate", "wate", "wate", "wate", "    ", "    ", "    ", "    ", "    ", "    "],
+  ["    ", "    ", "    ", "    ", "    ", "    ", "    ", "wall", "wate", "wate", "wate", "wall", "wate", "wate", "wate", "wate", "wate", "wate", "wate", "wate"],
+  ["    ", "    ", "    ", "    ", "wall", "    ", "    ", "wall", "wate", "wate", "wate", "wall", "wall", "wate", "wate", "wate", "wate", "wall", "wall", "wate"],
+  ["    ", "wall", "    ", "    ", "wall", "wall", "    ", "    ", "wate", "    ", "wate", "wate", "wate", "wate", "wate", "wate", "wate", "wate", "wate", "wate"],
+  ["    ", "    ", "    ", "    ", "    ", "wall", "    ", "    ", "wGB ", "wate", "wFB ", "wate", "wGB ", "wate", "wLL ", "wate", "wHL ", "wate", "wate", "wLL "],
+  ["    ", "    ", "    ", "    ", "    ", "wall", "    ", "    ", "    ", "wall", "    ", "    ", "    ", "    ", "    ", "    ", "    ", "    ", "    ", "    "],
+  ["    ", "    ", "    ", "    ", "    ", "    ", "    ", "    ", "    ", "    ", "    ", "    ", "    ", "    ", "    ", "    ", "    ", "    ", "    ", "    "],
+  ["wHT ", "    ", "wMT ", "    ", "wHT ", "    ", "    ", "    ", "    ", "wAHK", "    ", "    ", "    ", "    ", "wMT ", "    ", "wHD ", "    ", "    ", "wMT "]
+]

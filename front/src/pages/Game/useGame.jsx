@@ -369,8 +369,20 @@ export function useGame(username) {
         setHighlighted(new Set(response.highlighted));
         setMove(response.move);
 
-        if (response.move < 0) {
+        if (response.move < 0 || !response.selected) {
           setParams();
+        } else {
+          const row = response.selected.row;
+          const col = response.selected.col;
+
+          let t = response.board[row][col].object;
+          if (t?.[0] || t?.[1]) {
+            if (t?.[0]) {
+              setParams(t[0], t[1], t[0].type, null, response.move);
+            } else {
+              setParams(t[1], null, t[1].type, null, response.move);
+            }
+          }
         }
 
         if (response.end) {
@@ -400,6 +412,22 @@ export function useGame(username) {
         setSelected(response.selected);
         setHighlighted(new Set(response.highlighted));
         setMove(response.move);
+
+        if (response.move < 0 || !response.selected) {
+          setParams();
+        } else {
+          const row = response.selected.row;
+          const col = response.selected.col;
+
+          let t = response.board[row][col].object;
+          if (t?.[0] || t?.[1]) {
+            if (t?.[0]) {
+              setParams(t[0], t[1], t[0].type, null, response.move);
+            } else {
+              setParams(t[1], null, t[1].type, null, response.move);
+            }
+          }
+        }
 
         if (response.end) {
           if (response.win) {
@@ -466,12 +494,12 @@ export function useGame(username) {
               let t = board[row][col].object;
               if (!(t?.[0] || t?.[1])) {
                 t = board[row][col].effect;
-                setParams(t, t.type, response.paramSelected);
+                setParams(t, null, t.type, response.paramSelected);
               } else {
                 if (t?.[0]) {
                   setParams(t[0], t[1], t[0].type, response.paramSelected);
                 } else {
-                  setParams(t[1], t[1].type, response.paramSelected);
+                  setParams(t[1], null, t[1].type, response.paramSelected);
                 }
               }
             } else {
@@ -481,12 +509,12 @@ export function useGame(username) {
             let t = board[row][col].object;
             if (!(t?.[0] || t?.[1])) {
               t = board[row][col].effect;
-              setParams(t, t.type, null, response.move);
+              setParams(t, null, t.type, null, response.move);
             } else {
               if (t?.[0]) {
                 setParams(t[0], t[1], t[0].type, null, response.move);
               } else {
-                setParams(t[1], t[1].type, null, response.move);
+                setParams(t[1], null, t[1].type, null, response.move);
               }
             }
           }
@@ -552,10 +580,14 @@ export function useGame(username) {
       }
 
       if (paramMove === -1) {
-        if (tank.isRoad) {
-          setMove(typeTanks[type]?.moves ? typeTanks[type]?.moves + 1 : "");
+        if (boat) {
+          setMove(typeTanks[boat.type]?.moves ?? "");
         } else {
-          setMove(typeTanks[type]?.moves ?? "");
+          if (tank.isRoad) {
+            setMove(typeTanks[type]?.moves ? typeTanks[type]?.moves + 1 : "");
+          } else {
+            setMove(typeTanks[type]?.moves ?? "");
+          }
         }
       } else {
         setMove(paramMove);
@@ -640,10 +672,6 @@ export function useGame(username) {
 
       const object2 = objects ? objects[1] : null;
       const isAlly2 = object2?.player === player && object2?.isAlive;
-      const isDeadAlly2 =
-        object2 && object2?.rotate >= 0 && !object2?.isAlive && object2?.player === player;
-      const isDeadEnemy2 =
-        object2 && object2?.rotate >= 0 && !object2?.isAlive && object2?.player !== player;
       cells.push(
         <div
           key={`${row}-${col}`}
@@ -657,8 +685,6 @@ export function useGame(username) {
             isAlly2 && !isSelected && turn && "ally",
             isDeadAlly && "deadAlly",
             isDeadEnemy && "deadEnemy",
-            isDeadAlly2 && "deadAlly",
-            isDeadEnemy2 && "deadEnemy",
           ]
             .filter(Boolean)
             .join(" ")}

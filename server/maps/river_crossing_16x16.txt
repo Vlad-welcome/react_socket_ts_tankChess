@@ -1,0 +1,18 @@
+[
+  ["bTD ", "    ", "bMT ", "    ", "bTD ", "    ", "    ", "    ", "bAHK", "    ", "    ", "bHT ", "    ", "bMT ", "    ", "bHT "],
+  ["    ", "    ", "    ", "    ", "    ", "    ", "    ", "    ", "    ", "    ", "    ", "    ", "    ", "    ", "    ", "    "],
+  ["    ", "    ", "    ", "    ", "    ", "    ", "wall", "wall", "    ", "    ", "    ", "    ", "    ", "    ", "    ", "    "],
+  ["bLL ", "wate", "wate", "wate", "    ", "    ", "    ", "    ", "    ", "    ", "wall", "wall", "    ", "    ", "    ", "    "],
+  ["wate", "wate", "    ", "wate", "bLL ", "wate", "wate", "bFB ", "    ", "    ", "    ", "    ", "    ", "    ", "wall", "    "],
+  ["wate", "wate", "    ", "wate", "wate", "wate", "    ", "wate", "wall", "wate", "wate", "wate", "    ", "wall", "wall", "    "],
+  ["wall", "wate", "    ", "wate", "wall", "wate", "wate", "wate", "wate", "wate", "wate", "wate", "    ", "    ", "    ", "    "],
+  ["wate", "wate", "wate", "wate", "wall", "wate", "wall", "wall", "wall", "wate", "wate", "wate", "wate", "wate", "wate", "wate"],
+  ["wate", "wate", "wate", "wate", "wate", "wate", "wate", "wall", "wall", "wall", "wate", "wall", "wate", "wate", "wate", "wate"],
+  ["    ", "    ", "    ", "    ", "wate", "wate", "wate", "wate", "wate", "wate", "wate", "wall", "wate", "    ", "wate", "wall"],
+  ["    ", "wall", "wall", "    ", "wate", "wate", "wate", "wall", "wate", "    ", "wate", "wate", "wate", "    ", "wate", "wate"],
+  ["    ", "wall", "    ", "    ", "    ", "    ", "    ", "    ", "wFB ", "wate", "wate", "wLL ", "wate", "    ", "wate", "wate"],
+  ["    ", "    ", "    ", "    ", "wall", "wall", "    ", "    ", "    ", "    ", "    ", "    ", "wate", "wate", "wate", "wLL "],
+  ["    ", "    ", "    ", "    ", "    ", "    ", "    ", "    ", "wall", "wall", "    ", "    ", "    ", "    ", "    ", "    "],
+  ["    ", "    ", "    ", "    ", "    ", "    ", "    ", "    ", "    ", "    ", "    ", "    ", "    ", "    ", "    ", "    "],
+  ["wHT ", "    ", "wMT ", "    ", "wHT ", "    ", "    ", "wAHK", "    ", "    ", "    ", "wTD ", "    ", "wMT ", "    ", "wTD "]
+]

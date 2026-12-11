@@ -1,5 +1,12 @@
 import "dotenv/config";
 
+import { PlugPlayLogger } from "@craftycodesmith/plug-and-play-logger";
+PlugPlayLogger.init({
+  dir: "./logs",
+  filename: "app.log",
+  intercept: true, // Автоматически перехватывать console.log и console.error
+});
+
 import express, { type Application } from "express";
 import cookieParser from "cookie-parser";
 import logger from "morgan";
