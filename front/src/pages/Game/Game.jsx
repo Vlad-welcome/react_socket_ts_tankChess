@@ -153,14 +153,18 @@ export const Game = () => {
 
                   <div className="list-group-item py-1" hidden={!game.shotType}>
                     <span>- Выстрел: {game.shotType}</span>
+                    <span hidden={game.shotType !== "дым"}> 1-3</span>
                   </div>
 
                   <div className="list-group-item py-1" hidden={!game.isLowSilhouette}>
                     <span>- Маленький</span>
                   </div>
 
-                  <div className="list-group-item py-1" hidden={!game.isCanBurn}>
-                    <span>- Горит</span>
+                  <div
+                    className="list-group-item py-1"
+                    hidden={game.isCanBurn === "" || game.isCanBurn}
+                  >
+                    <span>- Сгорает</span>
                   </div>
 
                   <div className="list-group-item py-1" hidden={!game.isMoveIce}>

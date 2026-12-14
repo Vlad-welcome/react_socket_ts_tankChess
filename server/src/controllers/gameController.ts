@@ -213,6 +213,51 @@ const OBJECTS: Record<string, Cell> = {
     ],
     effect: null,
   },
+  wAMK: {
+    object: [
+      {
+        type: "wAMK",
+        player: 1,
+        rotate: 0,
+        isAlive: true,
+        isFire: false,
+        isRoad: false,
+        isCanTurn: true,
+      },
+      null,
+    ],
+    effect: null,
+  },
+  wITK: {
+    object: [
+      {
+        type: "wITK",
+        player: 1,
+        rotate: 0,
+        isAlive: true,
+        isFire: false,
+        isRoad: false,
+        isCanTurn: true,
+      },
+      null,
+    ],
+    effect: null,
+  },
+  wHDK: {
+    object: [
+      {
+        type: "wHDK",
+        player: 1,
+        rotate: 0,
+        isAlive: true,
+        isFire: false,
+        isRoad: false,
+        isCanTurn: true,
+      },
+      null,
+    ],
+    effect: null,
+  },
   wLT: {
     object: [
       {
@@ -892,6 +937,51 @@ const OBJECTS: Record<string, Cell> = {
     object: [
       {
         type: "bAHK",
+        player: 2,
+        rotate: 180,
+        isAlive: true,
+        isFire: false,
+        isRoad: false,
+        isCanTurn: true,
+      },
+      null,
+    ],
+    effect: null,
+  },
+  bAMK: {
+    object: [
+      {
+        type: "bAMK",
+        player: 2,
+        rotate: 180,
+        isAlive: true,
+        isFire: false,
+        isRoad: false,
+        isCanTurn: true,
+      },
+      null,
+    ],
+    effect: null,
+  },
+  bITK: {
+    object: [
+      {
+        type: "bITK",
+        player: 2,
+        rotate: 180,
+        isAlive: true,
+        isFire: false,
+        isRoad: false,
+        isCanTurn: true,
+      },
+      null,
+    ],
+    effect: null,
+  },
+  bHDK: {
+    object: [
+      {
+        type: "bHDK",
         player: 2,
         rotate: 180,
         isAlive: true,
@@ -1754,6 +1844,75 @@ function initTypeTanksMap(SIZE: number) {
       isMoveGround: true,
       typeMove: "track",
       isLandLightBoat: true,
+      isLandHeavyBoat: true,
+    },
+    wAMK: {
+      img: "/sprites/wAMK.png",
+      armor: { front: 0, side: 0, back: 0 },
+      shot: { sides: 3, min: 2, max: SIZE, type: "tank" },
+      damage: 1,
+      moves: 5,
+      isPush: true,
+      isShotThrough: false,
+      isMoveWater: true,
+      isCutTree: false,
+      isClearMine: false,
+      isDoubleShot: false,
+      isCrossBridge: true,
+      isFlag: true,
+      isCanPush: false,
+      isLowSilhouette: false,
+      isCanBurn: true,
+      isMoveIce: true,
+      isMoveGround: true,
+      typeMove: "track",
+      isLandLightBoat: true,
+      isLandHeavyBoat: true,
+    },
+    wITK: {
+      img: "/sprites/wITK.png",
+      armor: { front: 2, side: 2, back: 2 },
+      shot: { sides: 3, min: 2, max: SIZE, type: "tank" },
+      damage: 1,
+      moves: 4,
+      isPush: true,
+      isShotThrough: false,
+      isMoveWater: false,
+      isCutTree: false,
+      isClearMine: false,
+      isDoubleShot: false,
+      isCrossBridge: true,
+      isFlag: true,
+      isCanPush: false,
+      isLowSilhouette: false,
+      isCanBurn: true,
+      isMoveIce: false,
+      isMoveGround: true,
+      typeMove: "track",
+      isLandLightBoat: true,
+      isLandHeavyBoat: true,
+    },
+    wHDK: {
+      img: "/sprites/wHDK.png",
+      armor: { front: 3, side: 3, back: 1 },
+      shot: { sides: 1, min: 2, max: SIZE, type: "tank" },
+      damage: 5,
+      moves: 3,
+      isPush: false,
+      isShotThrough: false,
+      isMoveWater: false,
+      isCutTree: false,
+      isClearMine: false,
+      isDoubleShot: false,
+      isCrossBridge: true,
+      isFlag: true,
+      isCanPush: false,
+      isLowSilhouette: false,
+      isCanBurn: true,
+      isMoveIce: false,
+      isMoveGround: true,
+      typeMove: "track",
+      isLandLightBoat: false,
       isLandHeavyBoat: true,
     },
     wLT: {
@@ -2724,6 +2883,75 @@ function initTypeTanksMap(SIZE: number) {
       isLandLightBoat: true,
       isLandHeavyBoat: true,
     },
+    bAMK: {
+      img: "/sprites/bAMK.png",
+      armor: { front: 0, side: 0, back: 0 },
+      shot: { sides: 3, min: 2, max: SIZE, type: "tank" },
+      damage: 1,
+      moves: 5,
+      isPush: true,
+      isShotThrough: false,
+      isMoveWater: true,
+      isCutTree: false,
+      isClearMine: false,
+      isDoubleShot: false,
+      isCrossBridge: true,
+      isFlag: true,
+      isCanPush: false,
+      isLowSilhouette: false,
+      isCanBurn: true,
+      isMoveIce: true,
+      isMoveGround: true,
+      typeMove: "track",
+      isLandLightBoat: true,
+      isLandHeavyBoat: true,
+    },
+    bITK: {
+      img: "/sprites/bITK.png",
+      armor: { front: 2, side: 2, back: 2 },
+      shot: { sides: 3, min: 2, max: SIZE, type: "tank" },
+      damage: 1,
+      moves: 4,
+      isPush: true,
+      isShotThrough: false,
+      isMoveWater: false,
+      isCutTree: false,
+      isClearMine: false,
+      isDoubleShot: false,
+      isCrossBridge: true,
+      isFlag: true,
+      isCanPush: false,
+      isLowSilhouette: false,
+      isCanBurn: true,
+      isMoveIce: false,
+      isMoveGround: true,
+      typeMove: "track",
+      isLandLightBoat: true,
+      isLandHeavyBoat: true,
+    },
+    bHDK: {
+      img: "/sprites/bHDK.png",
+      armor: { front: 3, side: 3, back: 1 },
+      shot: { sides: 1, min: 2, max: SIZE, type: "tank" },
+      damage: 5,
+      moves: 3,
+      isPush: false,
+      isShotThrough: false,
+      isMoveWater: false,
+      isCutTree: false,
+      isClearMine: false,
+      isDoubleShot: false,
+      isCrossBridge: true,
+      isFlag: true,
+      isCanPush: false,
+      isLowSilhouette: false,
+      isCanBurn: true,
+      isMoveIce: false,
+      isMoveGround: true,
+      typeMove: "track",
+      isLandLightBoat: false,
+      isLandHeavyBoat: true,
+    },
     bLT: {
       img: "/sprites/bLT.png",
       armor: { front: 1, side: 0, back: 0 },
@@ -3520,6 +3748,65 @@ function initBoard(map: string, gameSession: GameSession) {
             const effect = structuredClone(OBJECTS["wate"]);
             gameSession.board[i][j].effect = effect.effect;
           }
+          //map
+          if (map === "winding_road_12x12") {
+            if (
+              (i === 0 && j === 11) ||
+              (i === 0 && j === 9) ||
+              (i === 1 && j === 7) ||
+              (i === 11 && j === 0) ||
+              (i === 11 && j === 2) ||
+              (i === 10 && j === 4)
+            ) {
+              const effect = structuredClone(OBJECTS["road"]);
+              gameSession.board[i][j].effect = effect.effect;
+            }
+          } else if (map === "winding_road_16x16") {
+            if (
+              (i === 0 && j === 10) ||
+              (i === 2 && j === 11) ||
+              (i === 15 && j === 5) ||
+              (i === 13 && j === 4)
+            ) {
+              const effect = structuredClone(OBJECTS["road"]);
+              gameSession.board[i][j].effect = effect.effect;
+            }
+          } else if (map === "winding_road_20x20") {
+            if (
+              (i === 0 && j === 13) ||
+              (i === 2 && j === 14) ||
+              (i === 19 && j === 6) ||
+              (i === 17 && j === 5)
+            ) {
+              const effect = structuredClone(OBJECTS["road"]);
+              gameSession.board[i][j].effect = effect.effect;
+            }
+          } else if (map === "winding_road_24x24") {
+            if (
+              (i === 0 && j === 17) ||
+              (i === 2 && j === 18) ||
+              (i === 23 && j === 6) ||
+              (i === 21 && j === 5)
+            ) {
+              const effect = structuredClone(OBJECTS["road"]);
+              gameSession.board[i][j].effect = effect.effect;
+            }
+          }
+        } else if (map === "countryside_lake_16x16") {
+          if ((i === 0 && j === 11) || (i === 2 && j === 12) || (i === 15 && j === 13)) {
+            const effect = structuredClone(OBJECTS["road"]);
+            gameSession.board[i][j].effect = effect.effect;
+          }
+        } else if (map === "countryside_lake_20x20") {
+          if ((i === 0 && j === 13) || (i === 19 && j === 14)) {
+            const effect = structuredClone(OBJECTS["road"]);
+            gameSession.board[i][j].effect = effect.effect;
+          }
+        } else if (map === "countryside_lake_24x24") {
+          if ((i === 0 && j === 14) || (i === 23 && j === 18)) {
+            const effect = structuredClone(OBJECTS["road"]);
+            gameSession.board[i][j].effect = effect.effect;
+          }
         } else if (object?.object?.[1]) {
           let type = object?.object[1]?.type.slice(1);
           if (
@@ -3731,7 +4018,12 @@ export const gameController = (io: Server, socket: Socket): void => {
 
       const user = userService.getByName(enemyPlayer);
 
-      const idSession = playersGame.get(user!.username);
+      if (!user) {
+        callback({ success: false, history: [], board: [] });
+        return;
+      }
+
+      const idSession = playersGame.get(user.username);
       const gameSession = gamesSession.get(idSession!);
 
       const curUser = userService.getBySocket(socket.id);
@@ -3811,6 +4103,8 @@ export const gameController = (io: Server, socket: Socket): void => {
     ) => {
       console.log("Server Events.SHOT");
 
+      const user = userService.getByName(enemyPlayer);
+
       const idSession = playersGame.get(enemyPlayer);
       const gameSession = gamesSession.get(idSession!);
 
@@ -3833,10 +4127,11 @@ export const gameController = (io: Server, socket: Socket): void => {
           .object![0] as ITank;
 
         if (
-          !isEndMove &&
-          (_typeTanks[tank.type] as ITankType).shot.type !== "repair" &&
-          tank.type !== "wP" &&
-          tank.type !== "bP"
+          !user ||
+          (!isEndMove &&
+            (_typeTanks[tank.type] as ITankType).shot.type !== "repair" &&
+            tank.type !== "wP" &&
+            tank.type !== "bP")
         ) {
           console.log("no end move");
           callback({
@@ -3907,7 +4202,7 @@ export const gameController = (io: Server, socket: Socket): void => {
                   col <= 3 &&
                   !gameSession!.board[shoted!.row][shoted!.col]?.object?.[0] &&
                   gameSession!.board[shoted!.row][shoted!.col]?.effect?.type !== "wate" &&
-                  gameSession!.board[shoted!.row][shoted!.col]?.effect?.type !== "hedge"
+                  gameSession!.board[shoted!.row][shoted!.col]?.effect?.type !== "hedg"
                 ) {
                   launchSmoke = true;
                   const cellSmoke = structuredClone(OBJECTS["smok"]);
@@ -4022,7 +4317,6 @@ export const gameController = (io: Server, socket: Socket): void => {
           win = !win;
         }
 
-        const user = userService.getByName(enemyPlayer);
         const payload = {
           board: gameSession!.board,
           end,
@@ -4125,7 +4419,9 @@ export const gameController = (io: Server, socket: Socket): void => {
         const user = userService.getByName(enemyPlayer);
 
         const payload = { board: gameSession!.board, history: [...gameSession!.history] };
-        io.to(user!.socketId).emit(Events.ENEMY_MOVED, payload);
+        if (user) {
+          io.to(user!.socketId).emit(Events.ENEMY_MOVED, payload);
+        }
 
         callback({
           success: true,
@@ -4558,7 +4854,9 @@ export const gameController = (io: Server, socket: Socket): void => {
         end: end,
         win: win,
       };
-      io.to(user!.socketId).emit(Events.ENEMY_MOVED, payload);
+      if (user) {
+        io.to(user!.socketId).emit(Events.ENEMY_MOVED, payload);
+      }
 
       if (end) {
         clearSession(enemyPlayer);
@@ -4888,7 +5186,9 @@ export const gameController = (io: Server, socket: Socket): void => {
         end: end,
         win: win,
       };
-      io.to(user!.socketId).emit(Events.ENEMY_MOVED, payload);
+      if (user) {
+        io.to(user!.socketId).emit(Events.ENEMY_MOVED, payload);
+      }
 
       if (end) {
         clearSession(enemyPlayer);
@@ -4987,7 +5287,9 @@ export const gameController = (io: Server, socket: Socket): void => {
       const user = userService.getByName(enemyPlayer);
 
       const payload = { board: gameSession!.board, history: [...gameSession!.history] };
-      io.to(user!.socketId).emit(Events.ENEMY_MOVED, payload);
+      if (user) {
+        io.to(user!.socketId).emit(Events.ENEMY_MOVED, payload);
+      }
 
       callback({
         success: true,
@@ -5046,7 +5348,7 @@ export const gameController = (io: Server, socket: Socket): void => {
         col <= 3 &&
         !board[shoted!.row][shoted!.col]?.object?.[0] &&
         board[shoted!.row][shoted!.col]?.effect?.type !== "wate" &&
-        board[shoted!.row][shoted!.col]?.effect?.type !== "hedge"
+        board[shoted!.row][shoted!.col]?.effect?.type !== "hedg"
       ) {
         console.log("launch smoke");
         return true;

@@ -1,0 +1,18 @@
+[
+  ["bLM ", "    ", "bAS ", "    ", "bLM ", "    ", "    ", "bRTK", "    ", "bHM ", "road", "bHB ", "    ", "    ", "bTH ", "    "],
+  ["    ", "    ", "    ", "    ", "    ", "    ", "    ", "    ", "    ", "    ", "road", "road", "road", "road", "    ", "    "],
+  ["    ", "bHD ", "    ", "    ", "wall", "wall", "bAM ", "    ", "bAM ", "    ", "road", "road", "bHB ", "road", "tree", "bIT "],
+  ["    ", "    ", "    ", "hedg", "    ", "hedg", "hedg", "    ", "    ", "    ", "    ", "    ", "road", "road", "    ", "    "],
+  ["    ", "    ", "    ", "wate", "wate", "wate", "wate", "    ", "hedg", "    ", "    ", "tree", "road", "road", "    ", "    "],
+  ["    ", "wall", "hedg", "wate", "wate", "wate", "wate", "hedg", "hedg", "wall", "wall", "    ", "road", "road", "    ", "tree"],
+  ["    ", "    ", "    ", "wate", "    ", "tree", "wate", "wate", "wate", "wate", "wate", "    ", "road", "road", "    ", "    "],
+  ["    ", "    ", "wall", "wate", "    ", "    ", "wate", "wate", "    ", "wate", "wate", "    ", "road", "road", "    ", "    "],
+  ["    ", "    ", "wall", "wate", "wate", "wate", "wate", "wate", "tree", "    ", "wate", "tree", "road", "road", "tree", "    "],
+  ["wall", "    ", "    ", "wate", "wate", "wate", "wate", "wate", "    ", "hedg", "wate", "    ", "road", "road", "    ", "tree"],
+  ["wall", "    ", "    ", "wall", "wall", "hedg", "hedg", "wall", "wate", "    ", "wate", "wall", "road", "road", "    ", "    "],
+  ["    ", "    ", "    ", "    ", "    ", "    ", "    ", "wate", "wate", "wate", "wate", "hedg", "road", "road", "tree", "    "],
+  ["hedg", "hedg", "    ", "    ", "wall", "    ", "    ", "hedg", "    ", "    ", "hedg", "hedg", "road", "road", "    ", "    "],
+  ["    ", "wST ", "    ", "    ", "    ", "    ", "wAM ", "hedg", "wAM ", "    ", "    ", "wHB ", "road", "road", "wAG ", "tree"],
+  ["    ", "    ", "    ", "    ", "    ", "    ", "    ", "    ", "    ", "    ", "    ", "    ", "road", "road", "    ", "    "],
+  ["wLH ", "    ", "wAS ", "    ", "    ", "wAH ", "    ", "wAMK", "    ", "    ", "wSL ", "    ", "road", "wHB ", "    ", "wIT "]
+]

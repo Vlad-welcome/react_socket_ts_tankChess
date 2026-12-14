@@ -1,0 +1,22 @@
+[
+  ["bLH ", "    ", "bTH ", "    ", "    ", "bLT ", "    ", "bAMK", "    ", "    ", "bFT ", "    ", "    ", "bTT ", "    ", "    ", "    ", "bTH ", "    ", "bLH "],
+  ["    ", "    ", "    ", "    ", "wall", "    ", "    ", "    ", "    ", "    ", "    ", "    ", "    ", "    ", "    ", "    ", "    ", "hedg", "    ", "    "],
+  ["    ", "bAM ", "    ", "    ", "wall", "    ", "bRT ", "    ", "bAH ", "wall", "    ", "    ", "bTT ", "    ", "    ", "bLT ", "    ", "    ", "bAM ", "    "],
+  ["    ", "hedg", "    ", "    ", "    ", "    ", "    ", "    ", "    ", "    ", "    ", "    ", "    ", "    ", "    ", "    ", "    ", "    ", "hedg", "hedg"],
+  ["wate", "wate", "wall", "wall", "wate", "ice ", "wall", "wall", "wate", "wate", "wate", "wate", "    ", "    ", "wate", "wate", "ice ", "wate", "wate", "wate"],
+  ["wate", "    ", "wate", "wate", "wate", "ice ", "wate", "wate", "wate", "wate", "wate", "wate", "    ", "    ", "wall", "wall", "ice ", "wate", "wate", "wate"],
+  ["wate", "wate", "wate", "wate", "ice ", "ice ", "wate", "wate", "wate", "wate", "wate", "wall", "    ", "    ", "wall", "wate", "ice ", "wate", "wate", "wate"],
+  ["wate", "wate", "wate", "ice ", "ice ", "wate", "wate", "wate", "wate", "wate", "wate", "wate", "    ", "    ", "wate", "wate", "ice ", "wate", "wate", "wate"],
+  ["    ", "    ", "    ", "    ", "    ", "hedg", "hedg", "wall", "wall", "    ", "hedg", "hedg", "    ", "    ", "    ", "    ", "    ", "hedg", "    ", "    "],
+  ["wall", "wall", "    ", "    ", "    ", "    ", "    ", "    ", "wall", "    ", "    ", "hedg", "    ", "wall", "wall", "wall", "hedg", "hedg", "    ", "wall"],
+  ["wall", "    ", "hedg", "hedg", "wall", "wall", "wall", "    ", "hedg", "    ", "    ", "wall", "    ", "    ", "    ", "    ", "    ", "    ", "wall", "wall"],
+  ["    ", "    ", "hedg", "    ", "    ", "    ", "    ", "    ", "hedg", "hedg", "    ", "wall", "wall", "hedg", "hedg", "    ", "    ", "    ", "    ", "    "],
+  ["wate", "wate", "wate", "ice ", "wate", "wate", "    ", "    ", "wate", "wate", "wate", "wate", "wate", "wate", "wate", "ice ", "ice ", "wate", "wate", "wate"],
+  ["wate", "wate", "wate", "ice ", "wate", "wall", "    ", "    ", "wall", "wate", "wate", "wate", "wate", "wate", "ice ", "ice ", "wate", "wate", "wate", "wate"],
+  ["wate", "wate", "wate", "ice ", "wall", "wall", "    ", "    ", "wate", "wate", "wate", "wate", "wate", "wate", "ice ", "wate", "wate", "wate", "    ", "wate"],
+  ["wate", "wate", "wate", "ice ", "wate", "wate", "    ", "    ", "wate", "wate", "wate", "wate", "wall", "wall", "ice ", "wate", "wall", "wall", "wate", "wate"],
+  ["hedg", "hedg", "    ", "    ", "    ", "    ", "    ", "    ", "    ", "    ", "    ", "    ", "    ", "    ", "    ", "    ", "    ", "    ", "hedg", "    "],
+  ["    ", "wAM ", "    ", "    ", "wLT ", "    ", "    ", "wTT ", "    ", "    ", "wall", "wAH ", "    ", "wRT ", "    ", "wall", "    ", "    ", "wAM ", "    "],
+  ["    ", "    ", "hedg", "    ", "    ", "    ", "    ", "    ", "    ", "    ", "    ", "    ", "    ", "    ", "    ", "wall", "    ", "    ", "    ", "    "],
+  ["wLH ", "    ", "wTH ", "    ", "    ", "    ", "wTT ", "    ", "    ", "wFT ", "    ", "    ", "wAMK", "    ", "wLT ", "    ", "    ", "wTH ", "    ", "wLH "]
+]

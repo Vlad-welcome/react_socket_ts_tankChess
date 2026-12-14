@@ -1,0 +1,22 @@
+[
+  ["    ", "bTH ", "    ", "bTH ", "    ", "    ", "bAS ", "    ", "bHH ", "    ", "bR  ", "    ", "    ", "bHTK", "road", "    ", "bTD ", "    ", "bTD ", "    "],
+  ["    ", "    ", "    ", "    ", "    ", "    ", "    ", "    ", "    ", "    ", "    ", "    ", "    ", "road", "road", "    ", "    ", "    ", "    ", "    "],
+  ["bHB ", "    ", "bFT ", "    ", "bHB ", "    ", "    ", "bHM ", "    ", "bHM ", "    ", "    ", "hedg", "road", "bST ", "    ", "    ", "bHD ", "    ", "    "],
+  ["    ", "    ", "    ", "    ", "    ", "    ", "    ", "    ", "    ", "    ", "    ", "hedg", "    ", "road", "road", "    ", "    ", "    ", "    ", "    "],
+  ["    ", "    ", "    ", "wall", "    ", "    ", "hedg", "hedg", "    ", "    ", "    ", "hedg", "mud ", "road", "road", "    ", "    ", "    ", "    ", "    "],
+  ["hedg", "    ", "wall", "wall", "    ", "    ", "hedg", "wall", "    ", "    ", "hedg", "    ", "mud ", "road", "road", "mud ", "wall", "    ", "    ", "    "],
+  ["hedg", "hedg", "wall", "wall", "    ", "    ", "wall", "wall", "    ", "    ", "    ", "    ", "wall", "road", "road", "    ", "    ", "    ", "    ", "    "],
+  ["    ", "    ", "    ", "    ", "    ", "    ", "    ", "    ", "    ", "    ", "    ", "wall", "wall", "road", "road", "    ", "    ", "    ", "wall", "wall"],
+  ["    ", "    ", "    ", "    ", "wall", "wall", "    ", "    ", "wall", "wall", "    ", "wall", "wall", "road", "road", "mud ", "    ", "    ", "    ", "    "],
+  ["    ", "hedg", "hedg", "    ", "wall", "road", "road", "road", "road", "road", "road", "road", "road", "road", "road", "mud ", "    ", "    ", "    ", "    "],
+  ["    ", "    ", "    ", "    ", "mud ", "road", "road", "road", "road", "road", "road", "road", "road", "road", "road", "wall", "    ", "hedg", "hedg", "    "],
+  ["    ", "    ", "    ", "    ", "mud ", "road", "road", "wall", "wall", "    ", "wall", "wall", "    ", "    ", "wall", "wall", "    ", "    ", "    ", "    "],
+  ["wall", "wall", "    ", "    ", "    ", "road", "road", "wall", "wall", "    ", "    ", "    ", "    ", "    ", "    ", "    ", "    ", "    ", "    ", "    "],
+  ["    ", "    ", "    ", "    ", "    ", "road", "road", "wall", "    ", "    ", "    ", "    ", "wall", "wall", "    ", "    ", "wall", "wall", "hedg", "hedg"],
+  ["    ", "    ", "    ", "wall", "mud ", "road", "road", "mud ", "    ", "hedg", "    ", "    ", "wall", "hedg", "    ", "    ", "wall", "wall", "    ", "hedg"],
+  ["    ", "    ", "    ", "    ", "    ", "road", "road", "mud ", "hedg", "    ", "    ", "    ", "hedg", "hedg", "    ", "    ", "wall", "    ", "    ", "    "],
+  ["    ", "    ", "    ", "    ", "    ", "road", "road", "    ", "hedg", "    ", "    ", "    ", "    ", "    ", "    ", "    ", "    ", "    ", "    ", "    "],
+  ["    ", "    ", "wHD ", "    ", "    ", "wST ", "road", "hedg", "    ", "    ", "wHM ", "    ", "wHM ", "    ", "    ", "wHB ", "    ", "wFT ", "    ", "wHB "],
+  ["    ", "    ", "    ", "    ", "    ", "road", "road", "    ", "    ", "    ", "    ", "    ", "    ", "    ", "    ", "    ", "    ", "    ", "    ", "    "],
+  ["    ", "wTD ", "    ", "wTD ", "    ", "road", "wHTK", "    ", "    ", "wR  ", "    ", "wHH ", "    ", "wAS ", "    ", "    ", "wTH ", "    ", "wTH ", "    "]
+]
