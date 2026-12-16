@@ -1,9 +1,11 @@
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, useMemo } from "react";
 
 import "./Game.css";
 import { useGame } from "./useGame.jsx";
 
 import { Button, Form, InputGroup } from "react-bootstrap";
+
+import Select from "react-select";
 
 export const Game = () => {
   const [username, setUsername] = useState("");
@@ -32,6 +34,14 @@ export const Game = () => {
     if (!el) return;
     el.scrollTop = el.scrollHeight;
   }, [game.history]);
+
+  const mapOptions = useMemo(
+    () =>
+      game?.maps
+        ?.filter((name) => name.includes(`_${game.sorterMap}`))
+        ?.map((name) => ({ value: name, label: name })),
+    [game.maps, game.sorterMap],
+  );
 
   //game
   if (!joined) {
@@ -66,7 +76,8 @@ export const Game = () => {
         <div>
           <div className="d-flex flex-column flex-md-row align-items-center">
             <div className="me-0 mb-3 d-flex mb-md-0 me-md-3 flex-md-column justify-content-center align-items-center">
-              <div className="me-3 mt-2 me-md-0 mt-md-0" style={{ minWidth: "20vh" }}>
+              {/* параметры */}
+              <div className="me-3 mt-2 me-md-0 mt-md-0" style={{ minWidth: "21vh" }}>
                 <div>
                   <h5 className="text-center">Параметры</h5>
                 </div>
@@ -75,6 +86,12 @@ export const Game = () => {
                   className="list-group overflow-y-auto border rounded"
                   style={{ maxHeight: "20vh" }}
                 >
+                  <div className="list-group-item py-1" hidden={!game.typeObject}>
+                    <span>
+                      <b>- Type: {game.typeObject}</b>
+                    </span>
+                  </div>
+
                   <div className="list-group-item py-1" hidden={!game.move}>
                     <span>
                       <b>- Move: {game.move}</b>
@@ -181,6 +198,7 @@ export const Game = () => {
                 </div>
               </div>
 
+              {/* управление */}
               <div className="d-flex mt-2 mt-md-4">
                 <div>
                   <div className="d-flex justify-content-center gap-1 mb-1">
@@ -191,15 +209,8 @@ export const Game = () => {
                     >
                       W
                     </Button>
-                    <Button
-                      variant="outline-primary"
-                      onPointerDown={(e) => e.preventDefault()}
-                      onClick={game.nextTurn}
-                    >
-                      Enter
-                    </Button>
                   </div>
-                  <div className="d-flex gap-1">
+                  <div className="d-flex gap-1 mb-2">
                     <Button
                       variant="outline-primary"
                       onPointerDown={(e) => e.preventDefault()}
@@ -222,6 +233,15 @@ export const Game = () => {
                       D
                     </Button>
                   </div>
+                  <div className="d-flex justify-content-center">
+                    <Button
+                      variant="outline-primary"
+                      onPointerDown={(e) => e.preventDefault()}
+                      onClick={game.nextTurn}
+                    >
+                      Enter
+                    </Button>
+                  </div>
                 </div>
               </div>
             </div>
@@ -232,7 +252,12 @@ export const Game = () => {
                   <h3 className="mb-0">{game.selectedMap}</h3>
                 </div>
                 <div className="d-flex justify-content-center align-items-center">
-                  <h3 className="mb-0">{!game.turn ? "Ожидайте" : "Ходите"}</h3>
+                  {game.isEnemyOnline ? (
+                    <h3 className="mb-0 text-success">Онлайн</h3>
+                  ) : (
+                    <h3 className="mb-0 text-danger">Офлайн</h3>
+                  )}
+                  <h3 className="ms-3 mb-0">{!game.turn ? "Ожидайте" : "Ходите"}</h3>
                   <div className="d-flex justify-content-center ms-3">
                     <Button variant="danger" onClick={onExit}>
                       Выйти
@@ -257,7 +282,14 @@ export const Game = () => {
                   ))}
                 </div>
 
-                <div className="chess-board">{game.cells}</div>
+                <div
+                  className="chess-board"
+                  style={{
+                    transform: !game.isWhite ? "rotate(180deg)" : "",
+                  }}
+                >
+                  {game.cells}
+                </div>
 
                 <div className="labels labels-row">
                   {numbers.map((n) => (
@@ -276,7 +308,11 @@ export const Game = () => {
               </div>
             </div>
 
-            <div ref={listRef} className="ms-0 mt-2 ms-md-3 history-list">
+            <div
+              ref={listRef}
+              className="ms-0 mt-2 ms-md-3 history-list"
+              hidden={game?.history?.length <= 0}
+            >
               {game.history?.map((item, index) => (
                 <div key={index} className="history-item">
                   {item}
@@ -290,37 +326,101 @@ export const Game = () => {
   } else {
     return (
       <div className="d-flex justify-content-center align-items-center min-vh-100">
-        <div className="col-9 col-md-5">
-          <div>
-            <InputGroup>
-              <Form.Control
-                type="text"
-                value={invitePlayer}
-                onChange={(e) => setInvitePlayer(e.target.value)}
-                onKeyDown={(e) => e.key === "Enter" && onInvite()}
-                placeholder="Имя игрока"
-              />
-              <Button variant="outline-primary" onClick={onInvite}>
-                Пригласить
-              </Button>
-            </InputGroup>
+        <div className="col-9 col-md-4">
+          <div className="d-flex flex-column flex-md-row align-items-center justify-content-center">
+            <div className="me-0 mb-2 me-md-3 mb-md-0">
+              <div>
+                <h4 className="text-center">Онлайн</h4>
+              </div>
+
+              <div
+                className="list-group overflow-y-auto border rounded"
+                hidden={!game.names}
+                style={{ maxHeight: "10vh" }}
+              >
+                {game?.names?.map((name, i) => (
+                  <div key={i} className="list-group-item py-0">
+                    <span>
+                      <b>{name}</b>
+                    </span>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            <div className="flex-grow-1 w-100">
+              <InputGroup>
+                <Form.Control
+                  type="text"
+                  value={invitePlayer}
+                  onChange={(e) => setInvitePlayer(e.target.value)}
+                  onKeyDown={(e) => e.key === "Enter" && onInvite()}
+                  placeholder="Имя игрока"
+                />
+                <Button variant="outline-primary" onClick={onInvite}>
+                  Пригласить
+                </Button>
+              </InputGroup>
+
+              <InputGroup className="mt-2 d-flex justify-content-center align-items-center">
+                <h5 className="me-3 mb-0">Сторона:</h5>
+                <select
+                  className="form-select"
+                  value={game.isWhite}
+                  onChange={(e) => game.setIsWhite(e.target.value === "true")}
+                >
+                  <option value="" disabled>
+                    Выберите...
+                  </option>
+                  <option key="white" value={true}>
+                    Белая
+                  </option>
+                  <option key="black" value={false}>
+                    Черная
+                  </option>
+                </select>
+              </InputGroup>
+            </div>
           </div>
 
           <div className="mt-2">
-            <select
-              className="form-select"
-              value={game.selectedMap ?? ""}
-              onChange={(e) => game.setSelectedMap(e.target.value)}
-            >
-              <option value="" disabled>
-                Выберите...
-              </option>
-              {game.maps.map((item) => (
-                <option key={item} value={item}>
-                  {item}
+            <div className="d-flex">
+              <Select
+                className="me-2 flex-grow-1"
+                options={mapOptions}
+                value={
+                  game.selectedMap ? { value: game.selectedMap, label: game.selectedMap } : null
+                }
+                onChange={(opt) => game.setSelectedMap(opt?.value ?? null)}
+                placeholder="Выберите..."
+                isSearchable
+                maxMenuHeight={370}
+                menuPlacement="auto"
+                noOptionsMessage={() => "Нет карт"}
+              />
+
+              <select
+                className="form-select w-auto"
+                value={game.sorterMap ?? ""}
+                onChange={(e) => game.setSorterMap(e.target.value)}
+              >
+                <option key="all" value="">
+                  Все
                 </option>
-              ))}
-            </select>
+                <option key="12" value="12">
+                  12
+                </option>
+                <option key="16" value="16">
+                  16
+                </option>
+                <option key="20" value="20">
+                  20
+                </option>
+                <option key="24" value="24">
+                  24
+                </option>
+              </select>
+            </div>
 
             <img
               hidden={!game.selectedMap}

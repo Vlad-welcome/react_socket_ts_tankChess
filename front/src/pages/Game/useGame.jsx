@@ -1,13 +1,7 @@
 import { Events } from "../../socketEvents.js";
 import { useState, useEffect, useCallback } from "react";
-import { flushSync } from "react-dom";
-import { useMemo } from "react";
 import { ConfirmFunc } from "../../components/index.js";
 import { io } from "socket.io-client";
-
-//params
-//move противник когда на boat
-//защита когда на лодке
 
 export function useGame(username) {
   const [connected, setConnected] = useState(false);
@@ -15,6 +9,7 @@ export function useGame(username) {
   const [enemyPlayer, setEnemyPlayer] = useState(-1);
   const [start, setStart] = useState(false);
   const [socket, setSocket] = useState(null);
+  const [names, setNames] = useState(null);
 
   useEffect(() => {
     if (!socket) return;
@@ -43,14 +38,17 @@ export function useGame(username) {
         setPlayer(response.player);
         setEnemyPlayer(response.enemyPlayer);
         setTurn(response.turn);
+        setIsWhite(response.isWhite);
 
-        socket.emit(Events.GAME_START, response.enemyPlayer, response.map);
+        socket.emit(Events.GAME_START, response.enemyPlayer, response.map, !response.isWhite);
         setStart(true);
         setSIZE(response.size);
         setTypeTanks(response.typeTanks);
         setBoard(response.board);
         setHistory(response.history);
         setSelectedMap(response.map);
+
+        setIsEnemyOnline(true);
       }
     };
     const onGameStarted = async (response) => {
@@ -62,6 +60,7 @@ export function useGame(username) {
       document.title = response.turn ? "Ходите" : "Ожидайте";
       setPlayer(response.player);
       setTurn(response.turn);
+      setIsWhite(response.isWhite);
 
       console.log(`started: ${response.enemyPlayer}`);
       setStart(true);
@@ -71,13 +70,26 @@ export function useGame(username) {
       setBoard(response.board);
       setHistory(response.history);
       setSelectedMap(response.map);
+
+      setIsEnemyOnline(true);
     };
-    const onNextTurned = (response) => {
+    const onNextTurned = async (response) => {
       console.log("turned");
       setTurn(response.turn);
       setBoard(response.board);
       setHistory(response.history);
       document.title = response.turn ? "Ходите" : "Ожидайте";
+
+      if (response.end) {
+        if (response.win) {
+          console.log("win");
+          await ConfirmFunc("Победа", "Ок", false);
+        } else {
+          console.log("Defeat");
+          await ConfirmFunc("Поражение", "Ок", false);
+        }
+        endGame();
+      }
     };
     const onExited = async (response) => {
       if (response.text) {
@@ -122,6 +134,16 @@ export function useGame(username) {
         }
       }
     };
+    const onUsered = async (response) => {
+      console.log("usered");
+      setNames(response.names);
+    };
+    const onPlayerDisconnected = () => {
+      setIsEnemyOnline(false);
+    };
+    const onPlayerConnected = () => {
+      setIsEnemyOnline(true);
+    };
 
     socket.on("connect", onConnect);
     socket.on("disconnect", onDisconnect);
@@ -131,6 +153,9 @@ export function useGame(username) {
     socket.on(Events.EXITED, onExited);
     socket.on(Events.SHOTED, onShoted);
     socket.on(Events.ENEMY_MOVED, onEnemyMoved);
+    socket.on(Events.USERED, onUsered);
+    socket.on(Events.PLAYER_DISCONNECTED, onPlayerDisconnected);
+    socket.on(Events.PLAYER_CONNECTED, onPlayerConnected);
 
     return () => {
       socket.off("connect", onConnect);
@@ -141,6 +166,9 @@ export function useGame(username) {
       socket.off(Events.EXITED, onExited);
       socket.off(Events.SHOTED, onShoted);
       socket.off(Events.ENEMY_MOVED, onEnemyMoved);
+      socket.off(Events.USERED, onUsered);
+      socket.off(Events.PLAYER_DISCONNECTED, onPlayerDisconnected);
+      socket.off(Events.PLAYER_CONNECTED, onPlayerConnected);
     };
   }, [socket]);
 
@@ -189,7 +217,7 @@ export function useGame(username) {
       await ConfirmFunc("Пользователь не в сети", "Ок", false);
       return;
     }
-    socket.emit(Events.INVITE, name, selectedMap, async (response) => {
+    socket.emit(Events.INVITE, name, selectedMap, isWhite, async (response) => {
       if (!response.success) {
         await ConfirmFunc("Пользователь не в сети", "Ок", false);
       } else {
@@ -209,7 +237,7 @@ export function useGame(username) {
     if (!turn) return;
     console.log("nextTurn");
 
-    socket.emit(Events.NEXT_TURN, enemyPlayer, (response) => {
+    socket.emit(Events.NEXT_TURN, enemyPlayer, async (response) => {
       if (!response.success) {
         setTurn(!response.success);
         document.title = !response.success ? "Ходите" : "Ожидайте";
@@ -221,6 +249,17 @@ export function useGame(username) {
         setSelected(null);
         setHighlighted(null);
         setParams();
+
+        if (response.end) {
+          if (response.win) {
+            console.log("win");
+            await ConfirmFunc("Победа", "Ок", false);
+          } else {
+            console.log("Defeat");
+            await ConfirmFunc("Поражение", "Ок", false);
+          }
+          endGame();
+        }
       }
     });
   };
@@ -249,6 +288,8 @@ export function useGame(username) {
     setHighlighted(new Set());
     setBoard(null);
     setIsContinue(false);
+
+    setSorterMap("");
   };
 
   const shot = (shoted) => {
@@ -286,8 +327,11 @@ export function useGame(username) {
   };
 
   //GAME
+  const [isEnemyOnline, setIsEnemyOnline] = useState(false);
+
   const [player, setPlayer] = useState(-1);
   const [turn, setTurn] = useState(false);
+  const [isWhite, setIsWhite] = useState(true);
 
   const [paramSelected, setParamSelected] = useState(null);
 
@@ -298,6 +342,7 @@ export function useGame(username) {
   const [SIZE, setSIZE] = useState(-1);
   const [typeTanks, setTypeTanks] = useState(null);
 
+  const [typeObject, setTypeObject] = useState("");
   const [move, setMove] = useState("");
   const [armor, setArmor] = useState("");
   const [damage, setDamage] = useState("");
@@ -323,6 +368,7 @@ export function useGame(username) {
 
   const [maps, setMaps] = useState(null);
   const [selectedMap, setSelectedMap] = useState(null);
+  const [sorterMap, setSorterMap] = useState("");
 
   //Поворот на 45
   const rotateSelectedLeft = useCallback(async () => {
@@ -330,12 +376,23 @@ export function useGame(username) {
     if (!selected || move <= 0) return;
     console.log("rotateSelected");
 
-    socket.emit(Events.TANK_ROTATE, enemyPlayer, -1, (response) => {
+    socket.emit(Events.TANK_ROTATE, enemyPlayer, -1, async (response) => {
       if (response.success) {
         setBoard(response.board);
         setSelected(response.selected);
         setHighlighted(new Set(response.highlighted));
         setMove(response.move);
+
+        if (response.end) {
+          if (response.win) {
+            console.log("win");
+            await ConfirmFunc("Победа", "Ок", false);
+          } else {
+            console.log("Defeat");
+            await ConfirmFunc("Поражение", "Ок", false);
+          }
+          endGame();
+        }
       }
     });
   }, [selected, board, move]);
@@ -346,12 +403,23 @@ export function useGame(username) {
 
     console.log("rotateSelected");
 
-    socket.emit(Events.TANK_ROTATE, enemyPlayer, 1, (response) => {
+    socket.emit(Events.TANK_ROTATE, enemyPlayer, 1, async (response) => {
       if (response.success) {
         setBoard(response.board);
         setSelected(response.selected);
         setHighlighted(new Set(response.highlighted));
         setMove(response.move);
+
+        if (response.end) {
+          if (response.win) {
+            console.log("win");
+            await ConfirmFunc("Победа", "Ок", false);
+          } else {
+            console.log("Defeat");
+            await ConfirmFunc("Поражение", "Ок", false);
+          }
+          endGame();
+        }
       }
     });
   }, [selected, board, move]);
@@ -549,6 +617,7 @@ export function useGame(username) {
 
   function setParams(tank, boat = null, type = "", enemyParams = null, paramMove = -1) {
     if (!type) {
+      setTypeObject("");
       setMove("");
       setArmor("");
       setDamage("");
@@ -573,10 +642,12 @@ export function useGame(username) {
     } else {
       console.log("type: ", type);
 
-      if (typeTanks[type]?.moves) {
+      if (typeTanks[type]?.moves || typeTanks[type]?.damage) {
         setParamSelected(enemyParams);
+        setTypeObject(type.slice(1));
       } else {
         setParamSelected(null);
+        setTypeObject("");
       }
 
       if (paramMove === -1) {
@@ -669,9 +740,13 @@ export function useGame(username) {
         paramSelected && paramSelected.row === row && paramSelected.col === col;
 
       const isFire = object && object?.isFire;
+      const isWhite = object && object?.player === 1;
+      const isBlack = object && object?.player === 2;
 
       const object2 = objects ? objects[1] : null;
       const isAlly2 = object2?.player === player && object2?.isAlive;
+      const isWhite2 = object2 && object2?.player === 1;
+      const isBlack2 = object2 && object2?.player === 2;
       cells.push(
         <div
           key={`${row}-${col}`}
@@ -700,7 +775,14 @@ export function useGame(username) {
             <img
               src={typeTanks[object.type].img}
               alt=""
-              className={["overlay-img", isFire && "fire"].filter(Boolean).join(" ")}
+              className={[
+                "overlay-img",
+                isFire && "fire",
+                !isFire && isWhite && "white",
+                !isFire && isBlack && "black",
+              ]
+                .filter(Boolean)
+                .join(" ")}
               draggable={false}
               loading="eager"
               style={{
@@ -715,7 +797,9 @@ export function useGame(username) {
             <img
               src={typeTanks[object2.type].img}
               alt=""
-              className="overlay-img boat"
+              className={["overlay-img boat", isWhite2 && "white", isBlack2 && "black"]
+                .filter(Boolean)
+                .join(" ")}
               draggable={false}
               loading="eager"
               style={{
@@ -785,5 +869,12 @@ export function useGame(username) {
     typeMove,
     isLandLightBoat,
     isLandHeavyBoat,
+    names,
+    typeObject,
+    setIsWhite,
+    isWhite,
+    isEnemyOnline,
+    sorterMap,
+    setSorterMap,
   };
 }

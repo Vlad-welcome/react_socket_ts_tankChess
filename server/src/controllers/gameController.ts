@@ -16,6 +16,7 @@ import type {
   IFire,
   ISelected,
   IObjectType,
+  IGameSession,
 } from "../interfaces/interfaces.js";
 
 import fs from "fs";
@@ -3849,14 +3850,19 @@ export const gameController = (io: Server, socket: Socket): void => {
 
   socket.on(
     Events.INVITE,
-    (name: string, map: string, callback: (res: { success: boolean }) => void) => {
+    (
+      name: string,
+      map: string,
+      isWhite: boolean,
+      callback: (res: { success: boolean }) => void,
+    ) => {
       console.log("Server Events.INVITE");
       const user = userService.getByName(name);
       const curUser = userService.getBySocket(socket.id);
 
       if (user && curUser && map) {
         console.log(map);
-        const gameSession: GameSession = {
+        const gameSession: IGameSession = {
           board: [],
           prevBoard: [],
           selected: null,
@@ -3868,12 +3874,12 @@ export const gameController = (io: Server, socket: Socket): void => {
           highlighted: new Set(),
           isWhiteTurn: true,
           map: "",
-          whitePlayer: curUser.username,
-          blackPlayer: user.username,
+          whitePlayer: isWhite ? curUser.username : user.username,
+          blackPlayer: isWhite ? user.username : curUser.username,
           wasShot: false,
         };
-        initBoard(map, gameSession);
 
+        initBoard(map, gameSession);
         const idGameSession = `${curUser.username},${user.username}`;
 
         let player1;
@@ -3903,12 +3909,13 @@ export const gameController = (io: Server, socket: Socket): void => {
         console.log(`gamesSession ${gamesSession.size}`);
 
         let player;
-        if (gameSession.whitePlayer === user.username) {
+        if (gameSession!.whitePlayer === user.username) {
           player = 1;
         }
-        if (gameSession.blackPlayer === user.username) {
+        if (gameSession!.blackPlayer === user.username) {
           player = 2;
         }
+
         // Пуш приглашённому игроку
         const payload = {
           enemyPlayer: curUser.username,
@@ -3920,6 +3927,7 @@ export const gameController = (io: Server, socket: Socket): void => {
           turn:
             (gameSession.isWhiteTurn && player === 1) || (!gameSession.isWhiteTurn && player !== 1),
           history: gameSession?.history ? [...gameSession.history] : null,
+          isWhite: !isWhite,
         };
         io.to(user.socketId).emit(Events.INVITED, payload);
 
@@ -3965,6 +3973,7 @@ export const gameController = (io: Server, socket: Socket): void => {
         turn:
           (gameSession!.isWhiteTurn && player === 1) || (!gameSession!.isWhiteTurn && player !== 1),
         history: gameSession?.history ? [...gameSession.history] : null,
+        isWhite: player === 1,
       };
       io.to(user.socketId).emit(Events.INVITED, payload);
 
@@ -3975,7 +3984,7 @@ export const gameController = (io: Server, socket: Socket): void => {
     callback({ success: false });
   });
 
-  socket.on(Events.GAME_START, (enemyPlayer: string, map: string) => {
+  socket.on(Events.GAME_START, (enemyPlayer: string, map: string, isWhite: boolean) => {
     console.log("Server Events.GAME_START");
 
     const user = userService.getByName(enemyPlayer);
@@ -4003,6 +4012,7 @@ export const gameController = (io: Server, socket: Socket): void => {
         turn:
           (gameSession!.isWhiteTurn && player === 1) || (!gameSession!.isWhiteTurn && player !== 1),
         history: gameSession?.history ? [...gameSession.history] : null,
+        isWhite: isWhite,
       };
       io.to(user.socketId).emit(Events.GAME_STARTED, payload);
     }
@@ -4012,19 +4022,29 @@ export const gameController = (io: Server, socket: Socket): void => {
     Events.NEXT_TURN,
     (
       enemyPlayer: string,
-      callback: (res: { success: boolean; history: string[]; board: Board }) => void,
+      callback: (res: {
+        success: boolean;
+        history: string[];
+        board: Board;
+        end: boolean;
+        win: boolean;
+      }) => void,
     ) => {
       console.log("Server Events.NEXT_TURN");
 
       const user = userService.getByName(enemyPlayer);
 
       if (!user) {
-        callback({ success: false, history: [], board: [] });
+        callback({ success: false, history: [], board: [], end: false, win: false });
         return;
       }
 
       const idSession = playersGame.get(user.username);
       const gameSession = gamesSession.get(idSession!);
+
+      let win = false;
+      let end = false;
+      let res = -1;
 
       const curUser = userService.getBySocket(socket.id);
       let player;
@@ -4040,6 +4060,23 @@ export const gameController = (io: Server, socket: Socket): void => {
 
       if (turn) {
         if (checkEndMove(gameSession!)) {
+          if (
+            !(
+              gameSession!.board[gameSession!.selected!.row][gameSession!.selected!.col]
+                .object?.[0] as ITank
+            )?.isAlive
+          ) {
+            res = checkWin(gameSession!.board, gameSession!.selected);
+            if (res > 0) {
+              console.log("Kill Kinght");
+              end = true;
+              if (res === player) {
+                win = false;
+              } else {
+                win = true;
+              }
+            }
+          }
           addHistory(gameSession!);
           gameSession!.isWhiteTurn = !gameSession!.isWhiteTurn;
           gameSession!.prevBoard = structuredClone(gameSession!.board);
@@ -4047,12 +4084,23 @@ export const gameController = (io: Server, socket: Socket): void => {
           gameSession!.highlighted = new Set();
           gameSession!.wasShot = false;
 
-          let player;
           if (gameSession!.whitePlayer === enemyPlayer) {
             player = 1;
           }
           if (gameSession!.blackPlayer === enemyPlayer) {
             player = 2;
+          }
+
+          callback({
+            success: true,
+            history: [...gameSession!.history],
+            board: gameSession!.board,
+            end: end,
+            win: win,
+          });
+
+          if (res <= 2) {
+            win = !win;
           }
 
           const payload = {
@@ -4061,15 +4109,16 @@ export const gameController = (io: Server, socket: Socket): void => {
             turn:
               (player === 1 && gameSession!.isWhiteTurn) ||
               (player !== 1 && !gameSession!.isWhiteTurn),
+            end: end,
+            win: win,
           };
           io.to(user!.socketId).emit(Events.NEXT_TURNED, payload);
-          callback({
-            success: true,
-            history: [...gameSession!.history],
-            board: gameSession!.board,
-          });
+
+          if (end) {
+            clearSession(enemyPlayer);
+          }
         } else {
-          callback({ success: false, history: [], board: [] });
+          callback({ success: false, history: [], board: [], end: false, win: false });
         }
       }
     },
@@ -4181,6 +4230,34 @@ export const gameController = (io: Server, socket: Socket): void => {
           } else if (tank && (_typeTanks[tank.type] as ITankType).shot.type === "mine") {
             const cellMine = structuredClone(OBJECTS["mine"]);
             gameSession!.board[shoted!.row][shoted!.col]!.object = cellMine.object;
+          } else if (
+            (tank &&
+              (_typeTanks[tank.type] as ITankType).shot.type === "fire" &&
+              gameSession!.board[shoted!.row][shoted!.col].effect?.type === "hedg") ||
+            ((_typeTanks[tank.type] as ITankType).shot.type === "fire" &&
+              gameSession!.board[shoted!.row][shoted!.col].effect?.type === "ice")
+          ) {
+            if (gameSession!.board[shoted!.row][shoted!.col].effect?.type === "hedg") {
+              console.log("Burn hedges");
+              const result = burnHedge(gameSession!.board, shoted, gameSession!.size, player);
+              console.log(result);
+              win = result.win;
+              end = result.end;
+              res = result.res;
+            } else if (gameSession!.board[shoted!.row][shoted!.col].effect?.type === "ice") {
+              res = checkWin(gameSession!.board, shoted);
+              if (res > 0) {
+                console.log("Kill Kinght");
+                end = true;
+                if (res === player) {
+                  win = false;
+                } else {
+                  win = true;
+                }
+              }
+
+              meltedIce(gameSession!.board, shoted);
+            }
           } else {
             if ((_typeTanks[tank.type] as ITankType).shot.type === "boom") {
               const result = boomBoom(
@@ -4276,7 +4353,18 @@ export const gameController = (io: Server, socket: Socket): void => {
             addHistory(gameSession!, shoted);
           }
         } else {
-          addHistory(gameSession!);
+          console.log("no shoted");
+          callback({
+            success: false,
+            board: gameSession!.board,
+            end: false,
+            win: false,
+            history: [],
+            turn: false,
+            highlighted: [],
+            move: -1,
+          });
+          return;
         }
 
         if (
@@ -4700,11 +4788,24 @@ export const gameController = (io: Server, socket: Socket): void => {
             } else {
               if (!isOnBoat) {
                 console.log("tank sank");
+
+                res = checkWin(gameSession!.board, gameSession!.selected);
+                if (res > 0) {
+                  console.log("Kill Kinght");
+                  end = true;
+                  if (res === player) {
+                    win = false;
+                  } else {
+                    win = true;
+                  }
+                }
+
                 gameSession!.board[gameSession!.selected.row][gameSession!.selected.col]!.object = [
                   null,
                   null,
                 ];
                 gameSession!.move = 0;
+                gameSession!.selected = null;
                 gameSession!.highlighted = new Set();
               } else {
                 console.log("move on boat");
@@ -4746,6 +4847,18 @@ export const gameController = (io: Server, socket: Socket): void => {
 
           if (tank.isFire || !(_typeTanks[tank.type] as ITankType).isCanBurn) {
             console.log("dead fire");
+
+            res = checkWin(gameSession!.board, gameSession!.selected);
+            if (res > 0) {
+              console.log("Kill Kinght");
+              end = true;
+              if (res === player) {
+                win = false;
+              } else {
+                win = true;
+              }
+            }
+
             tank.isAlive = false;
             gameSession!.move = 0;
             gameSession!.highlighted = new Set();
@@ -4775,6 +4888,17 @@ export const gameController = (io: Server, socket: Socket): void => {
         ) {
           console.log("move ice");
           if (!(_typeTanks[tank.type] as ITankType).isMoveIce) {
+            res = checkWin(gameSession!.board, gameSession!.selected);
+            if (res > 0) {
+              console.log("Kill Kinght");
+              end = true;
+              if (res === player) {
+                win = false;
+              } else {
+                win = true;
+              }
+            }
+
             gameSession!.board[gameSession!.selected.row][gameSession!.selected.col] =
               structuredClone(OBJECTS["wate"]);
             gameSession!.selected = null;
@@ -5077,6 +5201,18 @@ export const gameController = (io: Server, socket: Socket): void => {
           } else if (!(_typeTanks[tank.type] as ITankType).isMoveWater) {
             if (!isOnBoat) {
               console.log("tank sank");
+
+              res = checkWin(gameSession!.board, gameSession!.selected);
+              if (res > 0) {
+                console.log("Kill Kinght");
+                end = true;
+                if (res === player) {
+                  win = false;
+                } else {
+                  win = true;
+                }
+              }
+
               gameSession!.board[gameSession!.selected.row][gameSession!.selected.col]!.object = [
                 null,
                 null,
@@ -5149,6 +5285,31 @@ export const gameController = (io: Server, socket: Socket): void => {
           isMoveRoad = true;
 
           gameSession!.highlighted = setHighlighted(gameSession!, gameSession!.selected);
+        } else if (
+          gameSession!.board[gameSession!.selected.row][gameSession!.selected.col]?.effect?.type ===
+          "ice"
+        ) {
+          console.log("move ice");
+
+          if (!(_typeTanks[tank.type] as ITankType).isMoveIce) {
+            res = checkWin(gameSession!.board, gameSession!.selected);
+            if (res > 0) {
+              console.log("Kill Kinght");
+              end = true;
+              if (res === player) {
+                win = false;
+              } else {
+                win = true;
+              }
+            }
+
+            gameSession!.board[gameSession!.selected.row][gameSession!.selected.col] =
+              structuredClone(OBJECTS["wate"]);
+            gameSession!.selected = null;
+            gameSession!.highlighted = new Set();
+          } else {
+            gameSession!.highlighted = setHighlighted(gameSession!, gameSession!.selected);
+          }
         } else {
           if (isOnBoat) {
             console.log("land from boat to ground");
@@ -5207,6 +5368,8 @@ export const gameController = (io: Server, socket: Socket): void => {
         selected: Selected;
         highlighted: string[];
         move: number;
+        end: boolean;
+        win: boolean;
       }) => void,
     ) => {
       console.log("Server Events.TANK_ROTATE");
@@ -5221,6 +5384,8 @@ export const gameController = (io: Server, socket: Socket): void => {
           selected: null,
           highlighted: [],
           move: -1,
+          end: false,
+          win: false,
         });
         return;
       }
@@ -5250,6 +5415,8 @@ export const gameController = (io: Server, socket: Socket): void => {
           selected: null,
           highlighted: [],
           move: -1,
+          end: false,
+          win: false,
         });
         return;
       }
@@ -5267,6 +5434,19 @@ export const gameController = (io: Server, socket: Socket): void => {
         (gameSession!.board[row][col]!.object![1] as ITank).rotate = tank.rotate;
       }
 
+      let win = false;
+      let end = false;
+      let res = -1;
+
+      const curUser = userService.getBySocket(socket.id);
+      let player = -1;
+      if (gameSession!.whitePlayer === curUser!.username) {
+        player = 1;
+      }
+      if (gameSession!.blackPlayer === curUser!.username) {
+        player = 2;
+      }
+
       if (
         gameSession!.board[gameSession!.selected.row][gameSession!.selected.col]?.effect?.type ===
           "hedg" &&
@@ -5275,6 +5455,18 @@ export const gameController = (io: Server, socket: Socket): void => {
       ) {
         if (tank.isFire || !(_typeTanks[tank.type] as ITankType).isCanBurn) {
           console.log("dead fire");
+
+          res = checkWin(gameSession!.board, gameSession!.selected);
+          if (res > 0) {
+            console.log("Kill Kinght");
+            end = true;
+            if (res === player) {
+              win = false;
+            } else {
+              win = true;
+            }
+          }
+
           tank.isAlive = false;
           gameSession!.move = 0;
           gameSession!.highlighted = new Set();
@@ -5284,20 +5476,34 @@ export const gameController = (io: Server, socket: Socket): void => {
         gameSession!.highlighted = setHighlighted(gameSession!, gameSession!.selected);
       }
 
-      const user = userService.getByName(enemyPlayer);
-
-      const payload = { board: gameSession!.board, history: [...gameSession!.history] };
-      if (user) {
-        io.to(user!.socketId).emit(Events.ENEMY_MOVED, payload);
-      }
-
       callback({
         success: true,
         board: gameSession!.board,
         selected: gameSession!.selected,
         highlighted: [...gameSession!.highlighted],
         move: gameSession!.move,
+        end: end,
+        win: win,
       });
+
+      if (res <= 2) {
+        win = !win;
+      }
+
+      const user = userService.getByName(enemyPlayer);
+      const payload = {
+        board: gameSession!.board,
+        history: [...gameSession!.history],
+        end: end,
+        win: win,
+      };
+      if (user) {
+        io.to(user!.socketId).emit(Events.ENEMY_MOVED, payload);
+      }
+
+      if (end) {
+        clearSession(enemyPlayer);
+      }
     },
   );
 
@@ -5322,10 +5528,10 @@ export const gameController = (io: Server, socket: Socket): void => {
     if (tank) {
       if ((_typeTanks[tank.type] as ITankType).shot.type === "fire") {
         if (gameSession!.board[shoted!.row][shoted!.col].effect?.type === "hedg") {
-          console.log("Burn hedges");
-          burnHedges(gameSession!.board, shoted, gameSession!.size);
+          return true;
+        } else if (gameSession!.board[shoted!.row][shoted!.col].effect?.type === "ice") {
+          return true;
         }
-        meltedIce(gameSession!.board, shoted);
       }
     }
 
@@ -5899,11 +6105,13 @@ export const gameController = (io: Server, socket: Socket): void => {
 
   function addHistory(gameSession: GameSession, shoted: Coord = null) {
     const number = gameSession.history.size + 1;
-    const turn = gameSession.isWhiteTurn ? "w" : "b";
+    const turn = gameSession.isWhiteTurn ? "W" : "B";
     const startCoord = `${gameSession.letters[gameSession.prevSelected!.col]}${gameSession.prevSelected!.row + 1}`;
     const endCoord = `${gameSession.letters[gameSession.selected!.col]}${gameSession.selected!.row + 1}`;
     const rotate = gameSession.selected!.rotate;
+    const startRotate = gameSession.prevSelected!.rotate;
     const NSEW = ROTATE_NSEW[rotate as keyof typeof ROTATE_NSEW];
+    const startNSEW = ROTATE_NSEW[startRotate as keyof typeof ROTATE_NSEW];
 
     if (shoted) {
       const enemy = `${gameSession.letters[shoted!.col]}${shoted!.row + 1}`;
@@ -5914,11 +6122,13 @@ export const gameController = (io: Server, socket: Socket): void => {
         gameSession.history.add(`${lastElement}, (${enemy})`);
       } else {
         gameSession.history.add(
-          `${number}-${turn}) ${startCoord} > ${endCoord}/${NSEW} (${enemy})`,
+          `${number}. ${turn} : ${startCoord}|${startNSEW} > ${endCoord}|${NSEW} x (${enemy})`,
         );
       }
     } else if (!gameSession.wasShot) {
-      gameSession.history.add(`${number}-${turn}) ${startCoord} > ${endCoord}/${NSEW}`);
+      gameSession.history.add(
+        `${number}. ${turn} : ${startCoord}|${startNSEW} > ${endCoord}|${NSEW}`,
+      );
     }
   }
 
@@ -5957,8 +6167,18 @@ export const gameController = (io: Server, socket: Socket): void => {
     return true;
   }
 
-  function burnHedges(board: Board, shoted: Coord, size: number) {
-    if (shoted!.col < 0 || shoted!.col >= size || shoted!.row < 0 || shoted!.row >= size) return;
+  function burnHedgesCast(
+    board: Board,
+    shoted: Coord,
+    size: number,
+    player: number,
+  ): { win: boolean; end: boolean; res: number } {
+    let win = false;
+    let end = false;
+    let res = 1;
+
+    if (shoted!.col < 0 || shoted!.col >= size || shoted!.row < 0 || shoted!.row >= size)
+      return { win: win, end: end, res: res };
 
     let cell = board[shoted!.row][shoted!.col];
     let effect = cell?.effect;
@@ -5970,13 +6190,89 @@ export const gameController = (io: Server, socket: Socket): void => {
         console.log("burned tank");
         (object as ITank)!.isAlive = false;
         (object as ITank)!.isFire = true;
+
+        if ((_typeTanks[object.type] as ITankType).shot.type === "boom") {
+          let result = boomBoom(board, shoted, size, player);
+          if (!win) {
+            win = result.win;
+          }
+          if (!end) {
+            end = result.end;
+          }
+          res += result.res - 1;
+        } else {
+          let result = checkWin(board, shoted);
+          if (result > 0) {
+            end = true;
+            if (result === player) {
+              win = false;
+            } else {
+              win = true;
+            }
+            console.log("kill knight fire");
+            res++;
+          }
+        }
       }
 
-      burnHedges(board, { row: shoted!.row + 1, col: shoted!.col }, size);
-      burnHedges(board, { row: shoted!.row - 1, col: shoted!.col }, size);
-      burnHedges(board, { row: shoted!.row, col: shoted!.col + 1 }, size);
-      burnHedges(board, { row: shoted!.row, col: shoted!.col - 1 }, size);
+      let result = burnHedgesCast(board, { row: shoted!.row + 1, col: shoted!.col }, size, player);
+      if (!win) {
+        win = result.win;
+      }
+      if (!end) {
+        end = result.end;
+      }
+      res += result.res - 1;
+
+      result = burnHedgesCast(board, { row: shoted!.row - 1, col: shoted!.col }, size, player);
+      if (!win) {
+        win = result.win;
+      }
+      if (!end) {
+        end = result.end;
+      }
+      res += result.res - 1;
+
+      result = burnHedgesCast(board, { row: shoted!.row, col: shoted!.col + 1 }, size, player);
+      if (!win) {
+        win = result.win;
+      }
+      if (!end) {
+        end = result.end;
+      }
+      res += result.res - 1;
+
+      result = burnHedgesCast(board, { row: shoted!.row, col: shoted!.col - 1 }, size, player);
+      if (!win) {
+        win = result.win;
+      }
+      if (!end) {
+        end = result.end;
+      }
+      res += result.res - 1;
+
+      return { win: win, end: end, res: res };
     }
+
+    return { win: win, end: end, res: res };
+  }
+
+  function burnHedge(
+    board: Board,
+    shoted: Coord,
+    size: number,
+    player: number,
+  ): { res: number; win: boolean; end: boolean } {
+    const burn = burnHedgesCast(board, shoted, size, player);
+    let end = false;
+
+    if (burn.res > 1) {
+      end = true;
+      if (burn.res > 2) {
+        burn.win = false;
+      }
+    }
+    return { res: burn.res, win: burn.win, end: end };
   }
 
   function meltedIce(board: Board, shoted: Coord) {

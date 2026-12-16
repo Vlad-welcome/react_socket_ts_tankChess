@@ -22,13 +22,44 @@ export const userController = (io: Server, socket: Socket): void => {
     } else {
       userService.add(name, socket.id);
     }
+
+    const players = playersGame?.get(name)?.split(",");
+    const enemyPlayer = players?.filter((p) => p !== name);
+    if (enemyPlayer) {
+      const enemy = userService.getByName(enemyPlayer[0]);
+      if (enemy) {
+        console.log("Server PLAYER_CONNECTED");
+        io.to(enemy.socketId).emit(Events.PLAYER_CONNECTED);
+      }
+    }
   }
   console.log(userService.getAll());
 
   socket.on("disconnect", () => {
     console.log("Server disconnect");
+
+    const user = userService.getBySocket(socket.id);
+    if (user) {
+      const players = playersGame?.get(user!.username)?.split(",");
+      const enemyPlayer = players?.filter((p) => p !== user!.username);
+      if (enemyPlayer) {
+        const enemy = userService.getByName(enemyPlayer[0]);
+        if (enemy) {
+          console.log("Server PLAYER_DISCONNECTED");
+          io.to(enemy.socketId).emit(Events.PLAYER_DISCONNECTED);
+        }
+      }
+    }
+
     userService.deleteBySocket(socket.id);
-    console.log(userService.getAll());
+
+    const users = userService.getAll();
+    console.log(users);
+
+    const names = users.filter((u) => u.username).map((u) => u.username);
+    for (const user of users) {
+      io.to(user.socketId).emit(Events.USERED, { names: names });
+    }
   });
 
   socket.on(
@@ -75,6 +106,11 @@ export const userController = (io: Server, socket: Socket): void => {
         game = true;
       }
 
+      const users = userService.getAll();
+      const names = users.filter((u) => u.username).map((u) => u.username);
+      for (const user of users) {
+        io.to(user.socketId).emit(Events.USERED, { names: names });
+      }
       callback({ success: true, maps: maps, isContinue: game });
     },
   );

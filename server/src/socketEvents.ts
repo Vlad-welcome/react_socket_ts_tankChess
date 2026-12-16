@@ -6,6 +6,9 @@ export const Events = {
   EXITED: "game:exited",
   SHOTED: "tank:shoted",
   ENEMY_MOVED: "enemy:moved",
+  USERED: "user:users",
+  PLAYER_DISCONNECTED: "game:player_disconnect",
+  PLAYER_CONNECTED: "game:player_connect",
 
   // client → server
   JOIN: "user:join",
