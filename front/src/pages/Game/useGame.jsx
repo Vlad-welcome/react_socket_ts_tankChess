@@ -24,6 +24,8 @@ export function useGame(username) {
     };
     const onInvited = async (response) => {
       console.log(`invited: ${response.enemyPlayer}`);
+      document.title = "Приглашение";
+
       const text = response.text
         ? response.text
         : `Вас приглашает в игру: ${response.enemyPlayer}. Принять?`;
@@ -49,6 +51,8 @@ export function useGame(username) {
         setSelectedMap(response.map);
 
         setIsEnemyOnline(true);
+      } else {
+        document.title = "front";
       }
     };
     const onGameStarted = async (response) => {
@@ -740,13 +744,9 @@ export function useGame(username) {
         paramSelected && paramSelected.row === row && paramSelected.col === col;
 
       const isFire = object && object?.isFire;
-      const isWhite = object && object?.player === 1;
-      const isBlack = object && object?.player === 2;
 
       const object2 = objects ? objects[1] : null;
       const isAlly2 = object2?.player === player && object2?.isAlive;
-      const isWhite2 = object2 && object2?.player === 1;
-      const isBlack2 = object2 && object2?.player === 2;
       cells.push(
         <div
           key={`${row}-${col}`}
@@ -775,14 +775,7 @@ export function useGame(username) {
             <img
               src={typeTanks[object.type].img}
               alt=""
-              className={[
-                "overlay-img",
-                isFire && "fire",
-                !isFire && isWhite && "white",
-                !isFire && isBlack && "black",
-              ]
-                .filter(Boolean)
-                .join(" ")}
+              className={["overlay-img", isFire && "fire"].filter(Boolean).join(" ")}
               draggable={false}
               loading="eager"
               style={{
@@ -797,9 +790,7 @@ export function useGame(username) {
             <img
               src={typeTanks[object2.type].img}
               alt=""
-              className={["overlay-img boat", isWhite2 && "white", isBlack2 && "black"]
-                .filter(Boolean)
-                .join(" ")}
+              className={["overlay-img boat"].filter(Boolean).join(" ")}
               draggable={false}
               loading="eager"
               style={{

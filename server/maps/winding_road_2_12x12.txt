@@ -1,0 +1,14 @@
+[
+  ["    ", "    ", "    ", "bHM ", "    ", "bR  ", "    ", "road", "road", "bSTK", "road", "bHD "],
+  ["bHB ", "    ", "bHB ", "    ", "    ", "    ", "    ", "bUT ", "road", "road", "road", "road"],
+  ["    ", "    ", "    ", "wall", "wall", "    ", "    ", "road", "road", "wall", "    ", "    "],
+  ["wall", "    ", "    ", "    ", "    ", "    ", "wall", "road", "road", "    ", "    ", "    "],
+  ["    ", "    ", "wall", "wall", "    ", "wall", "wall", "road", "road", "wall", "wall", "    "],
+  ["    ", "    ", "wall", "road", "road", "road", "road", "road", "road", "    ", "    ", "    "],
+  ["    ", "    ", "    ", "road", "road", "road", "road", "road", "road", "wall", "    ", "    "],
+  ["    ", "wall", "wall", "road", "road", "wall", "wall", "    ", "wall", "wall", "    ", "    "],
+  ["    ", "    ", "    ", "road", "road", "wall", "    ", "    ", "    ", "    ", "    ", "wall"],
+  ["    ", "    ", "wall", "road", "road", "    ", "    ", "wall", "wall", "    ", "    ", "    "],
+  ["road", "road", "road", "road", "wUT ", "    ", "    ", "    ", "    ", "wHB ", "    ", "wHB "],
+  ["wHD ", "road", "wSTK", "road", "road", "    ", "wR  ", "    ", "wHM ", "    ", "    ", "    "]
+]

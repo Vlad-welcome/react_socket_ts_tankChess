@@ -845,10 +845,40 @@ const OBJECTS: Record<string, Cell> = {
     ],
     effect: null,
   },
+  wAOK: {
+    object: [
+      {
+        type: "wAOK",
+        player: 1,
+        rotate: 0,
+        isAlive: true,
+        isFire: false,
+        isRoad: false,
+        isCanTurn: true,
+      },
+      null,
+    ],
+    effect: null,
+  },
   wAC: {
     object: [
       {
         type: "wAC",
+        player: 1,
+        rotate: 0,
+        isAlive: true,
+        isFire: false,
+        isRoad: false,
+        isCanTurn: true,
+      },
+      null,
+    ],
+    effect: null,
+  },
+  wACK: {
+    object: [
+      {
+        type: "wACK",
         player: 1,
         rotate: 0,
         isAlive: true,
@@ -909,6 +939,67 @@ const OBJECTS: Record<string, Cell> = {
     object: [
       {
         type: "wAB",
+        player: 1,
+        rotate: 0,
+        isAlive: true,
+        isFire: false,
+        isRoad: false,
+        isCanTurn: true,
+      },
+      null,
+    ],
+    effect: null,
+  },
+  //air
+  wAA: {
+    object: [
+      {
+        type: "wAA",
+        player: 1,
+        rotate: 0,
+        isAlive: true,
+        isFire: false,
+        isRoad: false,
+        isCanTurn: true,
+      },
+      null,
+    ],
+    effect: null,
+  },
+  wAAK: {
+    object: [
+      {
+        type: "wAAK",
+        player: 1,
+        rotate: 0,
+        isAlive: true,
+        isFire: false,
+        isRoad: false,
+        isCanTurn: true,
+      },
+      null,
+    ],
+    effect: null,
+  },
+  wFA: {
+    object: [
+      {
+        type: "wFA",
+        player: 1,
+        rotate: 0,
+        isAlive: true,
+        isFire: false,
+        isRoad: false,
+        isCanTurn: true,
+      },
+      null,
+    ],
+    effect: null,
+  },
+  wFAK: {
+    object: [
+      {
+        type: "wFAK",
         player: 1,
         rotate: 0,
         isAlive: true,
@@ -1687,10 +1778,40 @@ const OBJECTS: Record<string, Cell> = {
     ],
     effect: null,
   },
+  bAOK: {
+    object: [
+      {
+        type: "bAOK",
+        player: 2,
+        rotate: 180,
+        isAlive: true,
+        isFire: false,
+        isRoad: false,
+        isCanTurn: true,
+      },
+      null,
+    ],
+    effect: null,
+  },
   bAC: {
     object: [
       {
         type: "bAC",
+        player: 2,
+        rotate: 180,
+        isAlive: true,
+        isFire: false,
+        isRoad: false,
+        isCanTurn: true,
+      },
+      null,
+    ],
+    effect: null,
+  },
+  bACK: {
+    object: [
+      {
+        type: "bACK",
         player: 2,
         rotate: 180,
         isAlive: true,
@@ -1762,6 +1883,67 @@ const OBJECTS: Record<string, Cell> = {
     ],
     effect: null,
   },
+  //air
+  bAA: {
+    object: [
+      {
+        type: "bAA",
+        player: 2,
+        rotate: 180,
+        isAlive: true,
+        isFire: false,
+        isRoad: false,
+        isCanTurn: true,
+      },
+      null,
+    ],
+    effect: null,
+  },
+  bAAK: {
+    object: [
+      {
+        type: "bAAK",
+        player: 2,
+        rotate: 180,
+        isAlive: true,
+        isFire: false,
+        isRoad: false,
+        isCanTurn: true,
+      },
+      null,
+    ],
+    effect: null,
+  },
+  bFA: {
+    object: [
+      {
+        type: "bFA",
+        player: 2,
+        rotate: 180,
+        isAlive: true,
+        isFire: false,
+        isRoad: false,
+        isCanTurn: true,
+      },
+      null,
+    ],
+    effect: null,
+  },
+  bFAK: {
+    object: [
+      {
+        type: "bFAK",
+        player: 2,
+        rotate: 180,
+        isAlive: true,
+        isFire: false,
+        isRoad: false,
+        isCanTurn: true,
+      },
+      null,
+    ],
+    effect: null,
+  },
 };
 const ROTATE_NSEW = {
   0: "С",
@@ -1783,9 +1965,6 @@ export const playersGame = new Map<string, string>();
 function initTypeTanksMap(SIZE: number) {
   let typeTanks: TypeTanksMap = {
     //block
-
-    //isCanBurn = false ((AU))
-    //isMoveIce = true ((AL, AU, FA))
 
     //effect
     mud: {
@@ -2933,6 +3112,29 @@ function initTypeTanksMap(SIZE: number) {
       isLandLightBoat: true,
       isLandHeavyBoat: true,
     },
+    wAOK: {
+      img: "/sprites/wAOK.png",
+      armor: { front: 0, side: 0, back: 0 },
+      shot: { sides: 1, min: 2, max: 5, type: "tank" },
+      damage: 1,
+      moves: 7,
+      isPush: true,
+      isShotThrough: false,
+      isMoveWater: false,
+      isCutTree: false,
+      isClearMine: false,
+      isDoubleShot: false,
+      isCrossBridge: true,
+      isFlag: true,
+      isCanPush: false,
+      isLowSilhouette: false,
+      isCanBurn: false,
+      isMoveIce: true,
+      isMoveGround: true,
+      typeMove: "wheel",
+      isLandLightBoat: true,
+      isLandHeavyBoat: true,
+    },
     wAC: {
       img: "/sprites/wAC.png",
       armor: { front: 1, side: 0, back: 0 },
@@ -2947,6 +3149,29 @@ function initTypeTanksMap(SIZE: number) {
       isDoubleShot: false,
       isCrossBridge: true,
       isFlag: false,
+      isCanPush: false,
+      isLowSilhouette: false,
+      isCanBurn: false,
+      isMoveIce: true,
+      isMoveGround: true,
+      typeMove: "wheel",
+      isLandLightBoat: true,
+      isLandHeavyBoat: true,
+    },
+    wACK: {
+      img: "/sprites/wACK.png",
+      armor: { front: 1, side: 0, back: 0 },
+      shot: { sides: 3, min: 2, max: SIZE, type: "tank" },
+      damage: 1,
+      moves: 6,
+      isPush: true,
+      isShotThrough: false,
+      isMoveWater: false,
+      isCutTree: false,
+      isClearMine: false,
+      isDoubleShot: false,
+      isCrossBridge: true,
+      isFlag: true,
       isCanPush: false,
       isLowSilhouette: false,
       isCanBurn: false,
@@ -3047,6 +3272,99 @@ function initTypeTanksMap(SIZE: number) {
       typeMove: "track",
       isLandLightBoat: false,
       isLandHeavyBoat: false,
+    },
+    //air
+    wAA: {
+      img: "/sprites/wAA.png",
+      armor: { front: 1, side: 1, back: 0 },
+      shot: { sides: 8, min: 2, max: SIZE, type: "tank" },
+      damage: 1,
+      moves: 4,
+      isPush: true,
+      isShotThrough: false,
+      isMoveWater: false,
+      isCutTree: false,
+      isClearMine: false,
+      isDoubleShot: false,
+      isCrossBridge: true,
+      isFlag: false,
+      isCanPush: false,
+      isLowSilhouette: false,
+      isCanBurn: true,
+      isMoveIce: false,
+      isMoveGround: true,
+      typeMove: "track",
+      isLandLightBoat: true,
+      isLandHeavyBoat: true,
+    },
+    wAAK: {
+      img: "/sprites/wAAK.png",
+      armor: { front: 1, side: 1, back: 0 },
+      shot: { sides: 8, min: 2, max: SIZE, type: "tank" },
+      damage: 1,
+      moves: 4,
+      isPush: true,
+      isShotThrough: false,
+      isMoveWater: false,
+      isCutTree: false,
+      isClearMine: false,
+      isDoubleShot: false,
+      isCrossBridge: true,
+      isFlag: true,
+      isCanPush: false,
+      isLowSilhouette: false,
+      isCanBurn: true,
+      isMoveIce: false,
+      isMoveGround: true,
+      typeMove: "track",
+      isLandLightBoat: true,
+      isLandHeavyBoat: true,
+    },
+    wFA: {
+      img: "/sprites/wFA.png",
+      armor: { front: 0, side: 0, back: 0 },
+      shot: { sides: 8, min: 2, max: SIZE, type: "tank" },
+      damage: 1,
+      moves: 5,
+      isPush: true,
+      isShotThrough: false,
+      isMoveWater: false,
+      isCutTree: false,
+      isClearMine: false,
+      isDoubleShot: false,
+      isCrossBridge: true,
+      isFlag: false,
+      isCanPush: false,
+      isLowSilhouette: false,
+      isCanBurn: true,
+      isMoveIce: true,
+      isMoveGround: true,
+      typeMove: "track",
+      isLandLightBoat: true,
+      isLandHeavyBoat: true,
+    },
+    wFAK: {
+      img: "/sprites/wFAK.png",
+      armor: { front: 0, side: 0, back: 0 },
+      shot: { sides: 8, min: 2, max: SIZE, type: "tank" },
+      damage: 1,
+      moves: 5,
+      isPush: true,
+      isShotThrough: false,
+      isMoveWater: false,
+      isCutTree: false,
+      isClearMine: false,
+      isDoubleShot: false,
+      isCrossBridge: true,
+      isFlag: true,
+      isCanPush: false,
+      isLowSilhouette: false,
+      isCanBurn: true,
+      isMoveIce: true,
+      isMoveGround: true,
+      typeMove: "track",
+      isLandLightBoat: true,
+      isLandHeavyBoat: true,
     },
     //Black
     bLTK: {
@@ -4132,6 +4450,29 @@ function initTypeTanksMap(SIZE: number) {
       isLandLightBoat: true,
       isLandHeavyBoat: true,
     },
+    bAOK: {
+      img: "/sprites/bAOK.png",
+      armor: { front: 0, side: 0, back: 0 },
+      shot: { sides: 1, min: 2, max: 5, type: "tank" },
+      damage: 1,
+      moves: 7,
+      isPush: true,
+      isShotThrough: false,
+      isMoveWater: false,
+      isCutTree: false,
+      isClearMine: false,
+      isDoubleShot: false,
+      isCrossBridge: true,
+      isFlag: true,
+      isCanPush: false,
+      isLowSilhouette: false,
+      isCanBurn: false,
+      isMoveIce: true,
+      isMoveGround: true,
+      typeMove: "wheel",
+      isLandLightBoat: true,
+      isLandHeavyBoat: true,
+    },
     bAC: {
       img: "/sprites/bAC.png",
       armor: { front: 1, side: 0, back: 0 },
@@ -4146,6 +4487,29 @@ function initTypeTanksMap(SIZE: number) {
       isDoubleShot: false,
       isCrossBridge: true,
       isFlag: false,
+      isCanPush: false,
+      isLowSilhouette: false,
+      isCanBurn: false,
+      isMoveIce: true,
+      isMoveGround: true,
+      typeMove: "wheel",
+      isLandLightBoat: true,
+      isLandHeavyBoat: true,
+    },
+    bACK: {
+      img: "/sprites/bACK.png",
+      armor: { front: 1, side: 0, back: 0 },
+      shot: { sides: 3, min: 2, max: SIZE, type: "tank" },
+      damage: 1,
+      moves: 6,
+      isPush: true,
+      isShotThrough: false,
+      isMoveWater: false,
+      isCutTree: false,
+      isClearMine: false,
+      isDoubleShot: false,
+      isCrossBridge: true,
+      isFlag: true,
       isCanPush: false,
       isLowSilhouette: false,
       isCanBurn: false,
@@ -4247,7 +4611,101 @@ function initTypeTanksMap(SIZE: number) {
       isLandLightBoat: false,
       isLandHeavyBoat: false,
     },
+    //air
+    bAA: {
+      img: "/sprites/bAA.png",
+      armor: { front: 1, side: 1, back: 0 },
+      shot: { sides: 8, min: 2, max: SIZE, type: "tank" },
+      damage: 1,
+      moves: 4,
+      isPush: true,
+      isShotThrough: false,
+      isMoveWater: false,
+      isCutTree: false,
+      isClearMine: false,
+      isDoubleShot: false,
+      isCrossBridge: true,
+      isFlag: false,
+      isCanPush: false,
+      isLowSilhouette: false,
+      isCanBurn: true,
+      isMoveIce: false,
+      isMoveGround: true,
+      typeMove: "track",
+      isLandLightBoat: true,
+      isLandHeavyBoat: true,
+    },
+    bAAK: {
+      img: "/sprites/bAAK.png",
+      armor: { front: 1, side: 1, back: 0 },
+      shot: { sides: 8, min: 2, max: SIZE, type: "tank" },
+      damage: 1,
+      moves: 4,
+      isPush: true,
+      isShotThrough: false,
+      isMoveWater: false,
+      isCutTree: false,
+      isClearMine: false,
+      isDoubleShot: false,
+      isCrossBridge: true,
+      isFlag: true,
+      isCanPush: false,
+      isLowSilhouette: false,
+      isCanBurn: true,
+      isMoveIce: false,
+      isMoveGround: true,
+      typeMove: "track",
+      isLandLightBoat: true,
+      isLandHeavyBoat: true,
+    },
+    bFA: {
+      img: "/sprites/bFA.png",
+      armor: { front: 0, side: 0, back: 0 },
+      shot: { sides: 8, min: 2, max: SIZE, type: "tank" },
+      damage: 1,
+      moves: 5,
+      isPush: true,
+      isShotThrough: false,
+      isMoveWater: false,
+      isCutTree: false,
+      isClearMine: false,
+      isDoubleShot: false,
+      isCrossBridge: true,
+      isFlag: false,
+      isCanPush: false,
+      isLowSilhouette: false,
+      isCanBurn: true,
+      isMoveIce: true,
+      isMoveGround: true,
+      typeMove: "track",
+      isLandLightBoat: true,
+      isLandHeavyBoat: true,
+    },
+    bFAK: {
+      img: "/sprites/bFAK.png",
+      armor: { front: 0, side: 0, back: 0 },
+      shot: { sides: 8, min: 2, max: SIZE, type: "tank" },
+      damage: 1,
+      moves: 5,
+      isPush: true,
+      isShotThrough: false,
+      isMoveWater: false,
+      isCutTree: false,
+      isClearMine: false,
+      isDoubleShot: false,
+      isCrossBridge: true,
+      isFlag: true,
+      isCanPush: false,
+      isLowSilhouette: false,
+      isCanBurn: true,
+      isMoveIce: true,
+      isMoveGround: true,
+      typeMove: "track",
+      isLandLightBoat: true,
+      isLandHeavyBoat: true,
+    },
   };
+
   return typeTanks;
 }
 function initBoard(map: string, gameSession: GameSession) {
@@ -4576,6 +5034,10 @@ export const gameController = (io: Server, socket: Socket): void => {
       const idSession = playersGame.get(user.username);
       const gameSession = gamesSession.get(idSession!);
 
+      if (!gameSession?.board || gameSession?.board.length !== gameSession.size) {
+        return;
+      }
+
       let win = false;
       let end = false;
       let res = -1;
@@ -4690,6 +5152,10 @@ export const gameController = (io: Server, socket: Socket): void => {
 
       const idSession = playersGame.get(enemyPlayer);
       const gameSession = gamesSession.get(idSession!);
+
+      if (!gameSession?.board || gameSession?.board.length !== gameSession.size) {
+        return;
+      }
 
       const curUser = userService.getBySocket(socket.id);
       let player = -1;
@@ -4979,6 +5445,13 @@ export const gameController = (io: Server, socket: Socket): void => {
       const idSession = playersGame.get(enemyPlayer);
       const gameSession = gamesSession.get(idSession!);
 
+      if (!gameSession?.board || gameSession?.board.length !== gameSession.size) {
+        return;
+      }
+
+      console.log(gameSession?.board.length);
+      console.log(gameSession.size);
+
       let tank = gameSession!.board[select!.row][select!.col]?.object?.[1] as ITank;
       if (!tank) {
         tank = gameSession!.board[select!.row][select!.col]?.object?.[0] as ITank;
@@ -5086,6 +5559,10 @@ export const gameController = (io: Server, socket: Socket): void => {
 
       const idSession = playersGame.get(enemyPlayer);
       const gameSession = gamesSession.get(idSession!);
+
+      if (!gameSession?.board || gameSession?.board.length !== gameSession.size) {
+        return;
+      }
 
       if (!gameSession!.selected || gameSession!.move <= 0) {
         callback({
@@ -5541,6 +6018,10 @@ export const gameController = (io: Server, socket: Socket): void => {
       const idSession = playersGame.get(enemyPlayer);
       const gameSession = gamesSession.get(idSession!);
 
+      if (!gameSession?.board || gameSession?.board.length !== gameSession.size) {
+        return;
+      }
+
       if (!gameSession!.selected || gameSession!.move <= 0) {
         callback({
           success: false,
@@ -5910,6 +6391,10 @@ export const gameController = (io: Server, socket: Socket): void => {
 
       const idSession = playersGame.get(enemyPlayer);
       const gameSession = gamesSession.get(idSession!);
+
+      if (!gameSession?.board || gameSession?.board.length !== gameSession.size) {
+        return;
+      }
 
       if (!gameSession!.selected || gameSession!.move <= 0) {
         callback({
@@ -6609,15 +7094,20 @@ export const gameController = (io: Server, socket: Socket): void => {
       typeTank.shot.type === "smoke"
     ) {
       front = DIRS_ROTATE[tank.rotate as keyof typeof DIRS_ROTATE];
-      if (typeTank.shot.sides > 1 && !isOnBoat) {
+      if (!isOnBoat && typeTank.shot.sides > 1) {
         left = DIRS_ROTATE[((tank.rotate - 45 + 360) % 360) as keyof typeof DIRS_ROTATE];
         right = DIRS_ROTATE[((tank.rotate + 45) % 360) as keyof typeof DIRS_ROTATE];
       }
 
-      if (typeTank.shot.sides === 6) {
+      if (!isOnBoat && typeTank.shot.sides >= 6) {
         back = DIRS_ROTATE[((tank.rotate + 180) % 360) as keyof typeof DIRS_ROTATE];
         bLeft = DIRS_ROTATE[((tank.rotate + 225) % 360) as keyof typeof DIRS_ROTATE];
         bRight = DIRS_ROTATE[((tank.rotate + 135) % 360) as keyof typeof DIRS_ROTATE];
+      }
+
+      if (!isOnBoat && typeTank.shot.sides === 8) {
+        lLeft = DIRS_ROTATE[((tank.rotate - 90 + 360) % 360) as keyof typeof DIRS_ROTATE];
+        rRight = DIRS_ROTATE[((tank.rotate + 90) % 360) as keyof typeof DIRS_ROTATE];
       }
     } else if (typeTank.shot.type === "boom" || typeTank.shot.type === "squad") {
       front = DIRS_ROTATE[tank.rotate as keyof typeof DIRS_ROTATE];

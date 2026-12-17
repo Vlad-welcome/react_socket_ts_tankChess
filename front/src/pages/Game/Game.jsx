@@ -269,7 +269,7 @@ export const Game = () => {
                 {/* верхний ряд */}
                 <div />
                 <div className="labels labels-col">
-                  {letters.map((l) => (
+                  {(game.isWhite ? letters : [...letters].reverse()).map((l) => (
                     <span key={l}>{l}</span>
                   ))}
                 </div>
@@ -277,7 +277,7 @@ export const Game = () => {
 
                 {/* средний ряд */}
                 <div className="labels labels-row">
-                  {numbers.map((n) => (
+                  {(game.isWhite ? numbers : [...numbers].reverse()).map((n) => (
                     <span key={n}>{n}</span>
                   ))}
                 </div>
@@ -291,8 +291,9 @@ export const Game = () => {
                   {game.cells}
                 </div>
 
+                {/* средний ряд */}
                 <div className="labels labels-row">
-                  {numbers.map((n) => (
+                  {(game.isWhite ? numbers : [...numbers].reverse()).map((n) => (
                     <span key={n}>{n}</span>
                   ))}
                 </div>
@@ -300,7 +301,7 @@ export const Game = () => {
                 {/* нижний ряд */}
                 <div />
                 <div className="labels labels-col">
-                  {letters.map((l) => (
+                  {(game.isWhite ? letters : [...letters].reverse()).map((l) => (
                     <span key={l}>{l}</span>
                   ))}
                 </div>

@@ -15,25 +15,27 @@ export const userController = (io: Server, socket: Socket): void => {
   const { username } = socket.handshake.auth;
   const name = typeof username === "string" ? username.trim() : "";
 
+  let existing = false;
   if (name) {
     const user = userService.getByName(name);
     if (user) {
-      user.socketId = socket.id;
-    } else {
-      userService.add(name, socket.id);
+      console.log(`Server пользователь уже существует: ${name}`);
+      existing = true;
     }
 
-    const players = playersGame?.get(name)?.split(",");
-    const enemyPlayer = players?.filter((p) => p !== name);
-    if (enemyPlayer) {
-      const enemy = userService.getByName(enemyPlayer[0]);
-      if (enemy) {
-        console.log("Server PLAYER_CONNECTED");
-        io.to(enemy.socketId).emit(Events.PLAYER_CONNECTED);
+    if (!existing) {
+      const players = playersGame?.get(name)?.split(",");
+      const enemyPlayer = players?.filter((p) => p !== name);
+      if (enemyPlayer) {
+        const enemy = userService.getByName(enemyPlayer[0]);
+        if (enemy) {
+          console.log("Server PLAYER_CONNECTED");
+          io.to(enemy.socketId).emit(Events.PLAYER_CONNECTED);
+        }
       }
+      console.log(userService.getAll());
     }
   }
-  console.log(userService.getAll());
 
   socket.on("disconnect", () => {
     console.log("Server disconnect");
@@ -82,7 +84,8 @@ export const userController = (io: Server, socket: Socket): void => {
 
       const existing = userService.getByName(name);
       if (existing) {
-        existing.socketId = socket.id;
+        callback({ success: false, maps: [], isContinue: false });
+        return;
       } else {
         userService.add(name, socket.id);
       }
