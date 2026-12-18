@@ -287,13 +287,16 @@ export function useGame(username) {
     setStart(false);
     setEnemyPlayer(-1);
 
-    setSelected(false);
+    setSelected(null);
+    setParamSelected(null);
     setTurn(false);
     setHighlighted(new Set());
     setBoard(null);
     setIsContinue(false);
 
     setSorterMap("");
+
+    setParams();
   };
 
   const shot = (shoted) => {
@@ -367,6 +370,7 @@ export function useGame(username) {
   const [typeMove, setTypeMove] = useState("");
   const [isLandLightBoat, setIsLandLightBoat] = useState("");
   const [isLandHeavyBoat, setIsLandHeavyBoat] = useState("");
+  const [description, setDescription] = useState("");
 
   const [history, setHistory] = useState();
 
@@ -386,6 +390,22 @@ export function useGame(username) {
         setSelected(response.selected);
         setHighlighted(new Set(response.highlighted));
         setMove(response.move);
+
+        if (response.move < 0 || !response.selected) {
+          setParams();
+        } else {
+          const row = response.selected.row;
+          const col = response.selected.col;
+
+          let t = response.board[row][col].object;
+          if (t?.[0] || t?.[1]) {
+            if (t?.[0]) {
+              setParams(t[0], t[1], t[0].type, null, response.move);
+            } else {
+              setParams(t[1], null, t[1].type, null, response.move);
+            }
+          }
+        }
 
         if (response.end) {
           if (response.win) {
@@ -413,6 +433,22 @@ export function useGame(username) {
         setSelected(response.selected);
         setHighlighted(new Set(response.highlighted));
         setMove(response.move);
+
+        if (response.move < 0 || !response.selected) {
+          setParams();
+        } else {
+          const row = response.selected.row;
+          const col = response.selected.col;
+
+          let t = response.board[row][col].object;
+          if (t?.[0] || t?.[1]) {
+            if (t?.[0]) {
+              setParams(t[0], t[1], t[0].type, null, response.move);
+            } else {
+              setParams(t[1], null, t[1].type, null, response.move);
+            }
+          }
+        }
 
         if (response.end) {
           if (response.win) {
@@ -643,15 +679,58 @@ export function useGame(username) {
       setIsLandLightBoat("");
       setIsLandHeavyBoat("");
       setParamSelected(null);
+      setDescription("");
     } else {
       console.log("type: ", type);
 
-      if (typeTanks[type]?.moves || typeTanks[type]?.damage) {
-        setParamSelected(enemyParams);
-        setTypeObject(type.slice(1));
+      if (type === "mud") {
+        setTypeObject(type);
+        setDescription("Моментальная остановка. Следующий ход только 1 движение");
+      } else if (type === "ice") {
+        setTypeObject(type);
+        setDescription("Может провалиться, растопиться");
+      } else if (type === "road") {
+        setTypeObject(type);
+        setDescription("Если все хода происходят по дороге, + 1 движение");
+      } else if (type === "hedg") {
+        if (tank.isFire) {
+          setTypeObject("fire");
+          setDescription(
+            "Закрывает обзор стрельбы, можно проехать насквозь сразу, накладывает поджег",
+          );
+        } else {
+          setTypeObject(type);
+          setDescription("Закрывает обзор стрельбы, можно проехать насквозь. Можно поджечь");
+        }
+      } else if (type === "wate") {
+        setTypeObject(type);
+        setDescription("Трупы падают на дно, не мешают проезду, прострелу");
+      } else if (type === "smok") {
+        setTypeObject(type);
+        setDescription("Закрывает обзор стрельбы. При проезде насквозь, исчезает");
+      } else if (type === "mine") {
+        setTypeObject(type);
+        setDescription("Подрыв танка");
+      } else if (type === "tree") {
+        setTypeObject(type);
+        setDescription(
+          "Закрывает обзор стрельбы. Лесоруб может разрушить. При разрушении моментальная остановка",
+        );
+      } else if (type === "lwal") {
+        setTypeObject(type);
+        setDescription("Закрывает обзор стрельбы танков с маленьким силуэтом");
+      } else if (type === "wall") {
+        setTypeObject(type);
+        setDescription("Закрывает обзор стрельбы танков");
       } else {
-        setParamSelected(null);
-        setTypeObject("");
+        if (typeTanks[type]?.moves || typeTanks[type]?.damage) {
+          setParamSelected(enemyParams);
+          setTypeObject(type.slice(1));
+        } else {
+          setParamSelected(null);
+          setTypeObject("");
+        }
+        setDescription("");
       }
 
       if (paramMove === -1) {
@@ -659,13 +738,21 @@ export function useGame(username) {
           setMove(typeTanks[boat.type]?.moves ?? "");
         } else {
           if (tank.isRoad) {
-            setMove(typeTanks[type]?.moves ? typeTanks[type]?.moves + 1 : "");
+            setMove(typeTanks[type]?.moves ? `${typeTanks[type]?.moves} + 1` : "");
           } else {
             setMove(typeTanks[type]?.moves ?? "");
           }
         }
       } else {
-        setMove(paramMove);
+        if (tank.isRoad) {
+          if (paramMove === 0) {
+            setMove("");
+          } else {
+            setMove(`${paramMove - 1} + 1`);
+          }
+        } else {
+          setMove(paramMove);
+        }
       }
 
       if (boat) {
@@ -867,5 +954,6 @@ export function useGame(username) {
     isEnemyOnline,
     sorterMap,
     setSorterMap,
+    description,
   };
 }

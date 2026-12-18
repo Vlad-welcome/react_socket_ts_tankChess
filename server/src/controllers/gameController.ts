@@ -394,6 +394,21 @@ const OBJECTS: Record<string, Cell> = {
     ],
     effect: null,
   },
+  wSTK: {
+    object: [
+      {
+        type: "wSTK",
+        player: 1,
+        rotate: 0,
+        isAlive: true,
+        isFire: false,
+        isRoad: false,
+        isCanTurn: true,
+      },
+      null,
+    ],
+    effect: null,
+  },
   wLH: {
     object: [
       {
@@ -1316,6 +1331,21 @@ const OBJECTS: Record<string, Cell> = {
     object: [
       {
         type: "bST",
+        player: 2,
+        rotate: 180,
+        isAlive: true,
+        isFire: false,
+        isRoad: false,
+        isCanTurn: true,
+      },
+      null,
+    ],
+    effect: null,
+  },
+  bSTK: {
+    object: [
+      {
+        type: "bSTK",
         player: 2,
         rotate: 180,
         isAlive: true,
@@ -2503,6 +2533,29 @@ function initTypeTanksMap(SIZE: number) {
       isDoubleShot: false,
       isCrossBridge: false,
       isFlag: false,
+      isCanPush: false,
+      isLowSilhouette: false,
+      isCanBurn: true,
+      isMoveIce: false,
+      isMoveGround: true,
+      typeMove: "track",
+      isLandLightBoat: false,
+      isLandHeavyBoat: false,
+    },
+    wSTK: {
+      img: "/sprites/wSTK.png",
+      armor: { front: 4, side: 3, back: 2 },
+      shot: { sides: 3, min: 2, max: SIZE, type: "tank" },
+      damage: 4,
+      moves: 2,
+      isPush: false,
+      isShotThrough: false,
+      isMoveWater: false,
+      isCutTree: true,
+      isClearMine: false,
+      isDoubleShot: false,
+      isCrossBridge: false,
+      isFlag: true,
       isCanPush: false,
       isLowSilhouette: false,
       isCanBurn: true,
@@ -3850,6 +3903,29 @@ function initTypeTanksMap(SIZE: number) {
       isLandLightBoat: false,
       isLandHeavyBoat: false,
     },
+    bSTK: {
+      img: "/sprites/bSTK.png",
+      armor: { front: 4, side: 3, back: 2 },
+      shot: { sides: 3, min: 2, max: SIZE, type: "tank" },
+      damage: 4,
+      moves: 2,
+      isPush: false,
+      isShotThrough: false,
+      isMoveWater: false,
+      isCutTree: true,
+      isClearMine: false,
+      isDoubleShot: false,
+      isCrossBridge: false,
+      isFlag: true,
+      isCanPush: false,
+      isLowSilhouette: false,
+      isCanBurn: true,
+      isMoveIce: false,
+      isMoveGround: true,
+      typeMove: "track",
+      isLandLightBoat: false,
+      isLandHeavyBoat: false,
+    },
     bLH: {
       img: "/sprites/bLH.png",
       armor: { front: 0, side: 0, back: 0 },
@@ -4732,7 +4808,8 @@ function initBoard(map: string, gameSession: GameSession) {
 
       if (cell) {
         const object = structuredClone(OBJECTS[cell]);
-        if (!object) throw new Error("Объект не найден или некорректен");
+        if (!object)
+          throw new Error(`Объект не найден или некорректен: obj: ${cell} row: ${i}, col: ${j}`);
         gameSession.board[i][j] = object;
 
         if (object?.object?.[0]) {
@@ -4741,8 +4818,9 @@ function initBoard(map: string, gameSession: GameSession) {
             const effect = structuredClone(OBJECTS["wate"]);
             gameSession.board[i][j].effect = effect.effect;
           }
+
           //map
-          if (map === "winding_road_12x12") {
+          if (map === "winding_road_12x12" || map === "winding_road_2_12x12") {
             if (
               (i === 0 && j === 11) ||
               (i === 0 && j === 9) ||
@@ -4753,8 +4831,9 @@ function initBoard(map: string, gameSession: GameSession) {
             ) {
               const effect = structuredClone(OBJECTS["road"]);
               gameSession.board[i][j].effect = effect.effect;
+              (gameSession.board[i][j].object[0] as ITank).isRoad = true;
             }
-          } else if (map === "winding_road_16x16") {
+          } else if (map === "winding_road_16x16" || map === "winding_road_2_16x16") {
             if (
               (i === 0 && j === 10) ||
               (i === 2 && j === 11) ||
@@ -4763,8 +4842,9 @@ function initBoard(map: string, gameSession: GameSession) {
             ) {
               const effect = structuredClone(OBJECTS["road"]);
               gameSession.board[i][j].effect = effect.effect;
+              (gameSession.board[i][j].object[0] as ITank).isRoad = true;
             }
-          } else if (map === "winding_road_20x20") {
+          } else if (map === "winding_road_20x20" || map === "winding_road_2_20x20") {
             if (
               (i === 0 && j === 13) ||
               (i === 2 && j === 14) ||
@@ -4773,8 +4853,9 @@ function initBoard(map: string, gameSession: GameSession) {
             ) {
               const effect = structuredClone(OBJECTS["road"]);
               gameSession.board[i][j].effect = effect.effect;
+              (gameSession.board[i][j].object[0] as ITank).isRoad = true;
             }
-          } else if (map === "winding_road_24x24") {
+          } else if (map === "winding_road_24x24" || map === "winding_road_2_24x24") {
             if (
               (i === 0 && j === 17) ||
               (i === 2 && j === 18) ||
@@ -4783,22 +4864,26 @@ function initBoard(map: string, gameSession: GameSession) {
             ) {
               const effect = structuredClone(OBJECTS["road"]);
               gameSession.board[i][j].effect = effect.effect;
+              (gameSession.board[i][j].object[0] as ITank).isRoad = true;
             }
-          }
-        } else if (map === "countryside_lake_16x16") {
-          if ((i === 0 && j === 11) || (i === 2 && j === 12) || (i === 15 && j === 13)) {
-            const effect = structuredClone(OBJECTS["road"]);
-            gameSession.board[i][j].effect = effect.effect;
-          }
-        } else if (map === "countryside_lake_20x20") {
-          if ((i === 0 && j === 13) || (i === 19 && j === 14)) {
-            const effect = structuredClone(OBJECTS["road"]);
-            gameSession.board[i][j].effect = effect.effect;
-          }
-        } else if (map === "countryside_lake_24x24") {
-          if ((i === 0 && j === 14) || (i === 23 && j === 18)) {
-            const effect = structuredClone(OBJECTS["road"]);
-            gameSession.board[i][j].effect = effect.effect;
+          } else if (map === "countryside_lake_16x16") {
+            if ((i === 0 && j === 11) || (i === 2 && j === 12) || (i === 15 && j === 13)) {
+              const effect = structuredClone(OBJECTS["road"]);
+              gameSession.board[i][j].effect = effect.effect;
+              (gameSession.board[i][j].object[0] as ITank).isRoad = true;
+            }
+          } else if (map === "countryside_lake_20x20") {
+            if ((i === 0 && j === 13) || (i === 19 && j === 14)) {
+              const effect = structuredClone(OBJECTS["road"]);
+              gameSession.board[i][j].effect = effect.effect;
+              (gameSession.board[i][j].object[0] as ITank).isRoad = true;
+            }
+          } else if (map === "countryside_lake_24x24") {
+            if ((i === 0 && j === 14) || (i === 23 && j === 18)) {
+              const effect = structuredClone(OBJECTS["road"]);
+              gameSession.board[i][j].effect = effect.effect;
+              (gameSession.board[i][j].object[0] as ITank).isRoad = true;
+            }
           }
         } else if (object?.object?.[1]) {
           let type = object?.object[1]?.type.slice(1);
@@ -5448,9 +5533,6 @@ export const gameController = (io: Server, socket: Socket): void => {
       if (!gameSession?.board || gameSession?.board.length !== gameSession.size) {
         return;
       }
-
-      console.log(gameSession?.board.length);
-      console.log(gameSession.size);
 
       let tank = gameSession!.board[select!.row][select!.col]?.object?.[1] as ITank;
       if (!tank) {

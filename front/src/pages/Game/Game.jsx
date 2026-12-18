@@ -77,7 +77,10 @@ export const Game = () => {
           <div className="d-flex flex-column flex-md-row align-items-center">
             <div className="me-0 mb-3 d-flex mb-md-0 me-md-3 flex-md-column justify-content-center align-items-center">
               {/* параметры */}
-              <div className="me-3 mt-2 me-md-0 mt-md-0" style={{ minWidth: "21vh" }}>
+              <div
+                className="me-3 mt-2 me-md-0 mt-md-0"
+                style={{ minWidth: "21vh", maxWidth: "21vh" }}
+              >
                 <div>
                   <h5 className="text-center">Параметры</h5>
                 </div>
@@ -194,6 +197,10 @@ export const Game = () => {
 
                   <div className="list-group-item py-1" hidden={!game.isLandHeavyBoat}>
                     <span>- Лодка ср</span>
+                  </div>
+
+                  <div className="list-group-item py-1" hidden={!game.description}>
+                    <span>{game.description}</span>
                   </div>
                 </div>
               </div>
