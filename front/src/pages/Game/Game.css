@@ -56,7 +56,7 @@
   font-size: min(8vmin, 56px);
   line-height: 1;
   user-select: none;
-  isolation: isolate;  
+  isolation: isolate;
 }
 .cell.light { background: #f0d9b5; }
 .cell.dark  { background: #b58863; }
@@ -96,6 +96,36 @@
     box-shadow: inset 0 0 0 2px #46ff5f;
   }
 }
+.cell.highlight::after {
+  z-index: 3;
+  content: "";
+  position: absolute;            
+  inset: 25%;
+  border-radius: 50%;
+  background: rgba(189, 23, 23, 0.45);
+  pointer-events: none;
+}
+
+.cell.deadAlly::after {
+  content: "";
+  position: absolute;
+  inset: 25%;                 
+  border-radius: 50%;          
+  aspect-ratio: 1 / 1;
+  background: #278b1e;
+  pointer-events: none;
+  z-index: 4;
+}
+.cell.deadEnemy::after {
+  content: "";
+  position: absolute;
+  inset: 25%;                 
+  border-radius: 50%;          
+  aspect-ratio: 1 / 1;
+  background: #8b581e;
+  pointer-events: none;
+  z-index: 4;
+}
 
 .overlay-img {
   position: absolute;
@@ -118,22 +148,6 @@
   .overlay-img {
     width: var(--img-size); 
   }
-}
-
-.cell.highlight::after {
-  z-index: 3;
-  content: "";
-  position: absolute;            
-  inset: 25%;                 /* круг чуть меньше клетки */
-  border-radius: 50%;
-  background: rgba(189, 23, 23, 0.45);
-  pointer-events: none;
-  animation: pulse 1.4s ease-in-out infinite;
-}
-
-@keyframes pulse {
-  0%, 100% { transform: scale(1);   opacity: .7; }
-  50%      { transform: scale(1.1); opacity: 1;  }
 }
 
 /* ───── контейнер ───── */
@@ -213,26 +227,4 @@
 }
 .history-list::-webkit-scrollbar-thumb:hover {
   background: rgba(0, 0, 0, 0.35);
-}
-
-.cell.deadAlly::after {
-  content: "";
-  position: absolute;
-  inset: 25%;                 /* круг чуть меньше клетки */
-  border-radius: 50%;          
-  aspect-ratio: 1 / 1;
-  background: #278b1e;
-  pointer-events: none;
-  z-index: 4;
-}
-
-.cell.deadEnemy::after {
-  content: "";
-  position: absolute;
-  inset: 25%;                 /* круг чуть меньше клетки */
-  border-radius: 50%;          
-  aspect-ratio: 1 / 1;
-  background: #8b581e;
-  pointer-events: none;
-  z-index: 4;
 }

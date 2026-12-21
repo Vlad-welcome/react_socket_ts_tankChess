@@ -289,6 +289,22 @@ const OBJECTS: Record<string, Cell> = {
     ],
     effect: null,
   },
+  // wAL: {
+  //   object: [
+  //     null,
+  //     null,
+  //     {
+  //       type: "wAL",
+  //       player: 1,
+  //       rotate: 0,
+  //       isAlive: true,
+  //       isFire: false,
+  //       isRoad: false,
+  //       isCanTurn: true,
+  //     },
+  //   ],
+  //   effect: null,
+  // },
   wMT: {
     object: [
       {

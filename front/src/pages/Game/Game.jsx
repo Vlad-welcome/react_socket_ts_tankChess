@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef, useMemo } from "react";
+import { useMediaQuery } from "react-responsive";
 
 import "./Game.css";
 import { useGame } from "./useGame.jsx";
@@ -42,6 +43,8 @@ export const Game = () => {
         ?.map((name) => ({ value: name, label: name })),
     [game.maps, game.sorterMap],
   );
+
+  const isMobile = useMediaQuery({ query: "(max-width: 767.98px)" }); //md
 
   //game
   if (!joined) {
@@ -192,11 +195,11 @@ export const Game = () => {
                   </div>
 
                   <div className="list-group-item py-1" hidden={!game.isLandLightBoat}>
-                    <span>- Лодка мл</span>
+                    <span>- Лодка LL</span>
                   </div>
 
                   <div className="list-group-item py-1" hidden={!game.isLandHeavyBoat}>
-                    <span>- Лодка ср</span>
+                    <span>- Лодка HL</span>
                   </div>
 
                   <div className="list-group-item py-1" hidden={!game.description}>
@@ -293,6 +296,7 @@ export const Game = () => {
                   className="chess-board"
                   style={{
                     transform: !game.isWhite ? "rotate(180deg)" : "",
+                    filter: !game.isEnemyOnline ? "blur(2px)" : "",
                   }}
                 >
                   {game.cells}
@@ -334,7 +338,7 @@ export const Game = () => {
   } else {
     return (
       <div className="d-flex justify-content-center align-items-center min-vh-100">
-        <div className="col-9 col-md-4">
+        <div className="col-10 col-md-5">
           <div className="d-flex flex-column flex-md-row align-items-center justify-content-center">
             <div className="me-0 mb-2 me-md-3 mb-md-0">
               <div>
@@ -365,8 +369,20 @@ export const Game = () => {
                   onKeyDown={(e) => e.key === "Enter" && onInvite()}
                   placeholder="Имя игрока"
                 />
-                <Button variant="outline-primary" onClick={onInvite}>
+                <Button
+                  variant="outline-primary"
+                  onClick={onInvite}
+                  size={isMobile ? "sm" : undefined}
+                >
                   Пригласить
+                </Button>
+                <Button
+                  variant="outline-success"
+                  onClick={game.continueGame}
+                  disabled={!game.isContinue}
+                  size={isMobile ? "sm" : undefined}
+                >
+                  Продолжить
                 </Button>
               </InputGroup>
 
@@ -401,8 +417,8 @@ export const Game = () => {
                 }
                 onChange={(opt) => game.setSelectedMap(opt?.value ?? null)}
                 placeholder="Выберите..."
-                isSearchable
-                maxMenuHeight={370}
+                isSearchable={true}
+                maxMenuHeight={290}
                 menuPlacement="auto"
                 noOptionsMessage={() => "Нет карт"}
               />
@@ -438,16 +454,6 @@ export const Game = () => {
               draggable={false}
               loading="eager"
             />
-          </div>
-
-          <div className="d-flex mt-2 justify-content-end">
-            <Button
-              variant="outline-success"
-              onClick={game.continueGame}
-              disabled={!game.isContinue}
-            >
-              Продолжить
-            </Button>
           </div>
         </div>
       </div>
