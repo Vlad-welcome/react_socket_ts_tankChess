@@ -97,6 +97,7 @@
   }
 }
 .cell.highlight::after {
+  z-index: 4;
   content: "";
   position: absolute;            
   inset: 25%;
