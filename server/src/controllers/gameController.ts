@@ -23,6 +23,7 @@ import fs from "fs";
 import path from "node:path";
 import { isSea } from "node:sea";
 import { fileURLToPath } from "node:url";
+import { createBrotliCompress } from "node:zlib";
 
 const DIRS = {
   "-1,0": 0,
@@ -45,38 +46,47 @@ const DIRS_ROTATE = {
   315: [-1, -1],
 };
 const OBJECTS: Record<string, Cell> = {
-  mud: { object: [null, null], effect: { type: "mud" } },
-  ice: { object: [null, null], effect: { type: "ice" } },
-  road: { object: [null, null], effect: { type: "road" } },
-  hedg: { object: [null, null], effect: { type: "hedg" } },
-  fire: { object: [null, null], effect: { type: "hedg", isFire: true } },
-  wate: { object: [null, null], effect: { type: "wate" } },
-  smok: { object: [{ type: "smok" }, null], effect: null },
-  mine: { object: [{ type: "mine" }, null], effect: null },
-  tree: { object: [{ type: "tree" }, null], effect: null },
-  lwal: { object: [{ type: "lwal" }, null], effect: null },
-  wall: { object: [{ type: "wall" }, null], effect: null },
-  b0: { object: [null, null], effect: { type: "bridge", player: -1, rotate: 0, isAlive: true } },
-  b45: { object: [null, null], effect: { type: "bridge", player: -1, rotate: 45, isAlive: true } },
-  b90: { object: [null, null], effect: { type: "bridge", player: -1, rotate: 90, isAlive: true } },
+  mud: { object: [null, null, null], effect: { type: "mud" } },
+  ice: { object: [null, null, null], effect: { type: "ice" } },
+  road: { object: [null, null, null], effect: { type: "road" } },
+  hedg: { object: [null, null, null], effect: { type: "hedg" } },
+  fire: { object: [null, null, null], effect: { type: "hedg", isFire: true } },
+  wate: { object: [null, null, null], effect: { type: "wate" } },
+  smok: { object: [{ type: "smok" }, null, null], effect: null },
+  mine: { object: [{ type: "mine" }, null, null], effect: null },
+  tree: { object: [{ type: "tree" }, null, null], effect: null },
+  lwal: { object: [{ type: "lwal" }, null, null], effect: null },
+  wall: { object: [{ type: "wall" }, null, null], effect: null },
+  b0: {
+    object: [null, null, null],
+    effect: { type: "bridge", player: -1, rotate: 0, isAlive: true },
+  },
+  b45: {
+    object: [null, null, null],
+    effect: { type: "bridge", player: -1, rotate: 45, isAlive: true },
+  },
+  b90: {
+    object: [null, null, null],
+    effect: { type: "bridge", player: -1, rotate: 90, isAlive: true },
+  },
   b135: {
-    object: [null, null],
+    object: [null, null, null],
     effect: { type: "bridge", player: -1, rotate: 135, isAlive: true },
   },
   b180: {
-    object: [null, null],
+    object: [null, null, null],
     effect: { type: "bridge", player: -1, rotate: 180, isAlive: true },
   },
   b225: {
-    object: [null, null],
+    object: [null, null, null],
     effect: { type: "bridge", player: -1, rotate: 225, isAlive: true },
   },
   b270: {
-    object: [null, null],
+    object: [null, null, null],
     effect: { type: "bridge", player: -1, rotate: 270, isAlive: true },
   },
   b315: {
-    object: [null, null],
+    object: [null, null, null],
     effect: { type: "bridge", player: -1, rotate: 315, isAlive: true },
   },
   wLTK: {
@@ -89,7 +99,9 @@ const OBJECTS: Record<string, Cell> = {
         isFire: false,
         isRoad: false,
         isCanTurn: true,
+        isFlying: false,
       },
+      null,
       null,
     ],
     effect: null,
@@ -104,7 +116,9 @@ const OBJECTS: Record<string, Cell> = {
         isFire: false,
         isRoad: false,
         isCanTurn: true,
+        isFlying: false,
       },
+      null,
       null,
     ],
     effect: null,
@@ -119,7 +133,9 @@ const OBJECTS: Record<string, Cell> = {
         isFire: false,
         isRoad: false,
         isCanTurn: true,
+        isFlying: false,
       },
+      null,
       null,
     ],
     effect: null,
@@ -134,7 +150,9 @@ const OBJECTS: Record<string, Cell> = {
         isFire: false,
         isRoad: false,
         isCanTurn: true,
+        isFlying: false,
       },
+      null,
       null,
     ],
     effect: null,
@@ -149,7 +167,9 @@ const OBJECTS: Record<string, Cell> = {
         isFire: false,
         isRoad: false,
         isCanTurn: true,
+        isFlying: false,
       },
+      null,
       null,
     ],
     effect: null,
@@ -164,7 +184,9 @@ const OBJECTS: Record<string, Cell> = {
         isFire: false,
         isRoad: false,
         isCanTurn: true,
+        isFlying: false,
       },
+      null,
       null,
     ],
     effect: null,
@@ -179,7 +201,9 @@ const OBJECTS: Record<string, Cell> = {
         isFire: false,
         isRoad: false,
         isCanTurn: true,
+        isFlying: false,
       },
+      null,
       null,
     ],
     effect: null,
@@ -194,7 +218,9 @@ const OBJECTS: Record<string, Cell> = {
         isFire: false,
         isRoad: false,
         isCanTurn: true,
+        isFlying: false,
       },
+      null,
       null,
     ],
     effect: null,
@@ -209,7 +235,9 @@ const OBJECTS: Record<string, Cell> = {
         isFire: false,
         isRoad: false,
         isCanTurn: true,
+        isFlying: false,
       },
+      null,
       null,
     ],
     effect: null,
@@ -224,7 +252,9 @@ const OBJECTS: Record<string, Cell> = {
         isFire: false,
         isRoad: false,
         isCanTurn: true,
+        isFlying: false,
       },
+      null,
       null,
     ],
     effect: null,
@@ -239,7 +269,9 @@ const OBJECTS: Record<string, Cell> = {
         isFire: false,
         isRoad: false,
         isCanTurn: true,
+        isFlying: false,
       },
+      null,
       null,
     ],
     effect: null,
@@ -254,7 +286,9 @@ const OBJECTS: Record<string, Cell> = {
         isFire: false,
         isRoad: false,
         isCanTurn: true,
+        isFlying: false,
       },
+      null,
       null,
     ],
     effect: null,
@@ -269,7 +303,60 @@ const OBJECTS: Record<string, Cell> = {
         isFire: false,
         isRoad: false,
         isCanTurn: true,
+        isFlying: false,
       },
+      null,
+      null,
+    ],
+    effect: null,
+  },
+  wAL: {
+    object: [
+      null,
+      null,
+      {
+        type: "wAL",
+        player: 1,
+        rotate: 0,
+        isAlive: true,
+        isFire: false,
+        isRoad: false,
+        isCanTurn: true,
+        isFlying: true,
+      },
+    ],
+    effect: null,
+  },
+  wAU: {
+    object: [
+      null,
+      null,
+      {
+        type: "wAU",
+        player: 1,
+        rotate: 0,
+        isAlive: true,
+        isFire: false,
+        isRoad: false,
+        isCanTurn: true,
+        isFlying: true,
+      },
+    ],
+    effect: null,
+  },
+  wT: {
+    object: [
+      {
+        type: "wT",
+        player: 1,
+        rotate: 0,
+        isAlive: true,
+        isFire: false,
+        isRoad: false,
+        isCanTurn: true,
+        isFlying: false,
+      },
+      null,
       null,
     ],
     effect: null,
@@ -284,27 +371,13 @@ const OBJECTS: Record<string, Cell> = {
         isFire: false,
         isRoad: false,
         isCanTurn: true,
+        isFlying: false,
       },
+      null,
       null,
     ],
     effect: null,
   },
-  // wAL: {
-  //   object: [
-  //     null,
-  //     null,
-  //     {
-  //       type: "wAL",
-  //       player: 1,
-  //       rotate: 0,
-  //       isAlive: true,
-  //       isFire: false,
-  //       isRoad: false,
-  //       isCanTurn: true,
-  //     },
-  //   ],
-  //   effect: null,
-  // },
   wMT: {
     object: [
       {
@@ -315,7 +388,9 @@ const OBJECTS: Record<string, Cell> = {
         isFire: false,
         isRoad: false,
         isCanTurn: true,
+        isFlying: false,
       },
+      null,
       null,
     ],
     effect: null,
@@ -330,7 +405,9 @@ const OBJECTS: Record<string, Cell> = {
         isFire: false,
         isRoad: false,
         isCanTurn: true,
+        isFlying: false,
       },
+      null,
       null,
     ],
     effect: null,
@@ -345,7 +422,9 @@ const OBJECTS: Record<string, Cell> = {
         isFire: false,
         isRoad: false,
         isCanTurn: true,
+        isFlying: false,
       },
+      null,
       null,
     ],
     effect: null,
@@ -360,7 +439,9 @@ const OBJECTS: Record<string, Cell> = {
         isFire: false,
         isRoad: false,
         isCanTurn: true,
+        isFlying: false,
       },
+      null,
       null,
     ],
     effect: null,
@@ -375,7 +456,9 @@ const OBJECTS: Record<string, Cell> = {
         isFire: false,
         isRoad: false,
         isCanTurn: true,
+        isFlying: false,
       },
+      null,
       null,
     ],
     effect: null,
@@ -390,7 +473,9 @@ const OBJECTS: Record<string, Cell> = {
         isFire: false,
         isRoad: false,
         isCanTurn: true,
+        isFlying: false,
       },
+      null,
       null,
     ],
     effect: null,
@@ -405,7 +490,9 @@ const OBJECTS: Record<string, Cell> = {
         isFire: false,
         isRoad: false,
         isCanTurn: true,
+        isFlying: false,
       },
+      null,
       null,
     ],
     effect: null,
@@ -420,7 +507,9 @@ const OBJECTS: Record<string, Cell> = {
         isFire: false,
         isRoad: false,
         isCanTurn: true,
+        isFlying: false,
       },
+      null,
       null,
     ],
     effect: null,
@@ -435,7 +524,9 @@ const OBJECTS: Record<string, Cell> = {
         isFire: false,
         isRoad: false,
         isCanTurn: true,
+        isFlying: false,
       },
+      null,
       null,
     ],
     effect: null,
@@ -450,7 +541,9 @@ const OBJECTS: Record<string, Cell> = {
         isFire: false,
         isRoad: false,
         isCanTurn: true,
+        isFlying: false,
       },
+      null,
       null,
     ],
     effect: null,
@@ -465,7 +558,9 @@ const OBJECTS: Record<string, Cell> = {
         isFire: false,
         isRoad: false,
         isCanTurn: true,
+        isFlying: false,
       },
+      null,
       null,
     ],
     effect: null,
@@ -480,7 +575,9 @@ const OBJECTS: Record<string, Cell> = {
         isFire: false,
         isRoad: false,
         isCanTurn: true,
+        isFlying: false,
       },
+      null,
       null,
     ],
     effect: null,
@@ -495,7 +592,9 @@ const OBJECTS: Record<string, Cell> = {
         isFire: false,
         isRoad: false,
         isCanTurn: true,
+        isFlying: false,
       },
+      null,
       null,
     ],
     effect: null,
@@ -510,7 +609,9 @@ const OBJECTS: Record<string, Cell> = {
         isFire: false,
         isRoad: false,
         isCanTurn: true,
+        isFlying: false,
       },
+      null,
       null,
     ],
     effect: null,
@@ -525,7 +626,9 @@ const OBJECTS: Record<string, Cell> = {
         isFire: false,
         isRoad: false,
         isCanTurn: true,
+        isFlying: false,
       },
+      null,
       null,
     ],
     effect: null,
@@ -540,7 +643,9 @@ const OBJECTS: Record<string, Cell> = {
         isFire: false,
         isRoad: false,
         isCanTurn: true,
+        isFlying: false,
       },
+      null,
       null,
     ],
     effect: null,
@@ -555,7 +660,9 @@ const OBJECTS: Record<string, Cell> = {
         isFire: false,
         isRoad: false,
         isCanTurn: true,
+        isFlying: false,
       },
+      null,
       null,
     ],
     effect: null,
@@ -570,7 +677,9 @@ const OBJECTS: Record<string, Cell> = {
         isFire: false,
         isRoad: false,
         isCanTurn: true,
+        isFlying: false,
       },
+      null,
       null,
     ],
     effect: null,
@@ -585,7 +694,9 @@ const OBJECTS: Record<string, Cell> = {
         isFire: false,
         isRoad: false,
         isCanTurn: true,
+        isFlying: false,
       },
+      null,
       null,
     ],
     effect: null,
@@ -600,7 +711,9 @@ const OBJECTS: Record<string, Cell> = {
         isFire: false,
         isRoad: false,
         isCanTurn: true,
+        isFlying: false,
       },
+      null,
       null,
     ],
     effect: null,
@@ -615,7 +728,9 @@ const OBJECTS: Record<string, Cell> = {
         isFire: false,
         isRoad: false,
         isCanTurn: true,
+        isFlying: false,
       },
+      null,
       null,
     ],
     effect: null,
@@ -630,7 +745,9 @@ const OBJECTS: Record<string, Cell> = {
         isFire: false,
         isRoad: false,
         isCanTurn: true,
+        isFlying: false,
       },
+      null,
       null,
     ],
     effect: null,
@@ -645,7 +762,9 @@ const OBJECTS: Record<string, Cell> = {
         isFire: false,
         isRoad: false,
         isCanTurn: true,
+        isFlying: false,
       },
+      null,
       null,
     ],
     effect: null,
@@ -660,7 +779,9 @@ const OBJECTS: Record<string, Cell> = {
         isFire: false,
         isRoad: false,
         isCanTurn: true,
+        isFlying: false,
       },
+      null,
       null,
     ],
     effect: null,
@@ -675,7 +796,9 @@ const OBJECTS: Record<string, Cell> = {
         isFire: false,
         isRoad: false,
         isCanTurn: true,
+        isFlying: false,
       },
+      null,
       null,
     ],
     effect: null,
@@ -690,7 +813,9 @@ const OBJECTS: Record<string, Cell> = {
         isFire: false,
         isRoad: false,
         isCanTurn: true,
+        isFlying: false,
       },
+      null,
       null,
     ],
     effect: null,
@@ -705,7 +830,9 @@ const OBJECTS: Record<string, Cell> = {
         isFire: false,
         isRoad: false,
         isCanTurn: true,
+        isFlying: false,
       },
+      null,
       null,
     ],
     effect: null,
@@ -720,7 +847,9 @@ const OBJECTS: Record<string, Cell> = {
         isFire: false,
         isRoad: false,
         isCanTurn: true,
+        isFlying: false,
       },
+      null,
       null,
     ],
     effect: null,
@@ -735,7 +864,9 @@ const OBJECTS: Record<string, Cell> = {
         isFire: false,
         isRoad: false,
         isCanTurn: true,
+        isFlying: false,
       },
+      null,
       null,
     ],
     effect: null,
@@ -750,7 +881,9 @@ const OBJECTS: Record<string, Cell> = {
         isFire: false,
         isRoad: false,
         isCanTurn: true,
+        isFlying: false,
       },
+      null,
       null,
     ],
     effect: null,
@@ -766,7 +899,9 @@ const OBJECTS: Record<string, Cell> = {
         isFire: false,
         isRoad: false,
         isCanTurn: true,
+        isFlying: false,
       },
+      null,
     ],
     effect: null,
   },
@@ -781,7 +916,9 @@ const OBJECTS: Record<string, Cell> = {
         isFire: false,
         isRoad: false,
         isCanTurn: true,
+        isFlying: false,
       },
+      null,
     ],
     effect: null,
   },
@@ -796,7 +933,9 @@ const OBJECTS: Record<string, Cell> = {
         isFire: false,
         isRoad: false,
         isCanTurn: true,
+        isFlying: false,
       },
+      null,
     ],
     effect: null,
   },
@@ -811,7 +950,9 @@ const OBJECTS: Record<string, Cell> = {
         isFire: false,
         isRoad: false,
         isCanTurn: true,
+        isFlying: false,
       },
+      null,
     ],
     effect: null,
   },
@@ -826,7 +967,9 @@ const OBJECTS: Record<string, Cell> = {
         isFire: false,
         isRoad: false,
         isCanTurn: true,
+        isFlying: false,
       },
+      null,
     ],
     effect: null,
   },
@@ -841,7 +984,9 @@ const OBJECTS: Record<string, Cell> = {
         isFire: false,
         isRoad: false,
         isCanTurn: true,
+        isFlying: false,
       },
+      null,
     ],
     effect: null,
   },
@@ -855,7 +1000,9 @@ const OBJECTS: Record<string, Cell> = {
         isFire: false,
         isRoad: false,
         isCanTurn: true,
+        isFlying: false,
       },
+      null,
       null,
     ],
     effect: null,
@@ -871,7 +1018,9 @@ const OBJECTS: Record<string, Cell> = {
         isFire: false,
         isRoad: false,
         isCanTurn: true,
+        isFlying: false,
       },
+      null,
       null,
     ],
     effect: null,
@@ -886,7 +1035,9 @@ const OBJECTS: Record<string, Cell> = {
         isFire: false,
         isRoad: false,
         isCanTurn: true,
+        isFlying: false,
       },
+      null,
       null,
     ],
     effect: null,
@@ -901,7 +1052,9 @@ const OBJECTS: Record<string, Cell> = {
         isFire: false,
         isRoad: false,
         isCanTurn: true,
+        isFlying: false,
       },
+      null,
       null,
     ],
     effect: null,
@@ -916,7 +1069,9 @@ const OBJECTS: Record<string, Cell> = {
         isFire: false,
         isRoad: false,
         isCanTurn: true,
+        isFlying: false,
       },
+      null,
       null,
     ],
     effect: null,
@@ -931,7 +1086,9 @@ const OBJECTS: Record<string, Cell> = {
         isFire: false,
         isRoad: false,
         isCanTurn: true,
+        isFlying: false,
       },
+      null,
       null,
     ],
     effect: null,
@@ -946,7 +1103,9 @@ const OBJECTS: Record<string, Cell> = {
         isFire: false,
         isRoad: false,
         isCanTurn: true,
+        isFlying: false,
       },
+      null,
       null,
     ],
     effect: null,
@@ -961,7 +1120,9 @@ const OBJECTS: Record<string, Cell> = {
         isFire: false,
         isRoad: false,
         isCanTurn: true,
+        isFlying: false,
       },
+      null,
       null,
     ],
     effect: null,
@@ -976,7 +1137,9 @@ const OBJECTS: Record<string, Cell> = {
         isFire: false,
         isRoad: false,
         isCanTurn: true,
+        isFlying: false,
       },
+      null,
       null,
     ],
     effect: null,
@@ -992,7 +1155,9 @@ const OBJECTS: Record<string, Cell> = {
         isFire: false,
         isRoad: false,
         isCanTurn: true,
+        isFlying: false,
       },
+      null,
       null,
     ],
     effect: null,
@@ -1007,7 +1172,9 @@ const OBJECTS: Record<string, Cell> = {
         isFire: false,
         isRoad: false,
         isCanTurn: true,
+        isFlying: false,
       },
+      null,
       null,
     ],
     effect: null,
@@ -1022,7 +1189,9 @@ const OBJECTS: Record<string, Cell> = {
         isFire: false,
         isRoad: false,
         isCanTurn: true,
+        isFlying: false,
       },
+      null,
       null,
     ],
     effect: null,
@@ -1037,7 +1206,9 @@ const OBJECTS: Record<string, Cell> = {
         isFire: false,
         isRoad: false,
         isCanTurn: true,
+        isFlying: false,
       },
+      null,
       null,
     ],
     effect: null,
@@ -1053,7 +1224,9 @@ const OBJECTS: Record<string, Cell> = {
         isFire: false,
         isRoad: false,
         isCanTurn: true,
+        isFlying: false,
       },
+      null,
       null,
     ],
     effect: null,
@@ -1068,7 +1241,9 @@ const OBJECTS: Record<string, Cell> = {
         isFire: false,
         isRoad: false,
         isCanTurn: true,
+        isFlying: false,
       },
+      null,
       null,
     ],
     effect: null,
@@ -1083,7 +1258,9 @@ const OBJECTS: Record<string, Cell> = {
         isFire: false,
         isRoad: false,
         isCanTurn: true,
+        isFlying: false,
       },
+      null,
       null,
     ],
     effect: null,
@@ -1098,7 +1275,9 @@ const OBJECTS: Record<string, Cell> = {
         isFire: false,
         isRoad: false,
         isCanTurn: true,
+        isFlying: false,
       },
+      null,
       null,
     ],
     effect: null,
@@ -1113,7 +1292,9 @@ const OBJECTS: Record<string, Cell> = {
         isFire: false,
         isRoad: false,
         isCanTurn: true,
+        isFlying: false,
       },
+      null,
       null,
     ],
     effect: null,
@@ -1128,7 +1309,9 @@ const OBJECTS: Record<string, Cell> = {
         isFire: false,
         isRoad: false,
         isCanTurn: true,
+        isFlying: false,
       },
+      null,
       null,
     ],
     effect: null,
@@ -1143,7 +1326,9 @@ const OBJECTS: Record<string, Cell> = {
         isFire: false,
         isRoad: false,
         isCanTurn: true,
+        isFlying: false,
       },
+      null,
       null,
     ],
     effect: null,
@@ -1158,7 +1343,9 @@ const OBJECTS: Record<string, Cell> = {
         isFire: false,
         isRoad: false,
         isCanTurn: true,
+        isFlying: false,
       },
+      null,
       null,
     ],
     effect: null,
@@ -1173,7 +1360,9 @@ const OBJECTS: Record<string, Cell> = {
         isFire: false,
         isRoad: false,
         isCanTurn: true,
+        isFlying: false,
       },
+      null,
       null,
     ],
     effect: null,
@@ -1188,7 +1377,9 @@ const OBJECTS: Record<string, Cell> = {
         isFire: false,
         isRoad: false,
         isCanTurn: true,
+        isFlying: false,
       },
+      null,
       null,
     ],
     effect: null,
@@ -1203,7 +1394,9 @@ const OBJECTS: Record<string, Cell> = {
         isFire: false,
         isRoad: false,
         isCanTurn: true,
+        isFlying: false,
       },
+      null,
       null,
     ],
     effect: null,
@@ -1218,7 +1411,9 @@ const OBJECTS: Record<string, Cell> = {
         isFire: false,
         isRoad: false,
         isCanTurn: true,
+        isFlying: false,
       },
+      null,
       null,
     ],
     effect: null,
@@ -1233,7 +1428,9 @@ const OBJECTS: Record<string, Cell> = {
         isFire: false,
         isRoad: false,
         isCanTurn: true,
+        isFlying: false,
       },
+      null,
       null,
     ],
     effect: null,
@@ -1248,7 +1445,9 @@ const OBJECTS: Record<string, Cell> = {
         isFire: false,
         isRoad: false,
         isCanTurn: true,
+        isFlying: false,
       },
+      null,
       null,
     ],
     effect: null,
@@ -1263,7 +1462,9 @@ const OBJECTS: Record<string, Cell> = {
         isFire: false,
         isRoad: false,
         isCanTurn: true,
+        isFlying: false,
       },
+      null,
       null,
     ],
     effect: null,
@@ -1278,7 +1479,9 @@ const OBJECTS: Record<string, Cell> = {
         isFire: false,
         isRoad: false,
         isCanTurn: true,
+        isFlying: false,
       },
+      null,
       null,
     ],
     effect: null,
@@ -1293,7 +1496,9 @@ const OBJECTS: Record<string, Cell> = {
         isFire: false,
         isRoad: false,
         isCanTurn: true,
+        isFlying: false,
       },
+      null,
       null,
     ],
     effect: null,
@@ -1308,7 +1513,9 @@ const OBJECTS: Record<string, Cell> = {
         isFire: false,
         isRoad: false,
         isCanTurn: true,
+        isFlying: false,
       },
+      null,
       null,
     ],
     effect: null,
@@ -1323,7 +1530,9 @@ const OBJECTS: Record<string, Cell> = {
         isFire: false,
         isRoad: false,
         isCanTurn: true,
+        isFlying: false,
       },
+      null,
       null,
     ],
     effect: null,
@@ -1338,7 +1547,9 @@ const OBJECTS: Record<string, Cell> = {
         isFire: false,
         isRoad: false,
         isCanTurn: true,
+        isFlying: false,
       },
+      null,
       null,
     ],
     effect: null,
@@ -1353,7 +1564,9 @@ const OBJECTS: Record<string, Cell> = {
         isFire: false,
         isRoad: false,
         isCanTurn: true,
+        isFlying: false,
       },
+      null,
       null,
     ],
     effect: null,
@@ -1368,7 +1581,9 @@ const OBJECTS: Record<string, Cell> = {
         isFire: false,
         isRoad: false,
         isCanTurn: true,
+        isFlying: false,
       },
+      null,
       null,
     ],
     effect: null,
@@ -1383,7 +1598,9 @@ const OBJECTS: Record<string, Cell> = {
         isFire: false,
         isRoad: false,
         isCanTurn: true,
+        isFlying: false,
       },
+      null,
       null,
     ],
     effect: null,
@@ -1398,7 +1615,9 @@ const OBJECTS: Record<string, Cell> = {
         isFire: false,
         isRoad: false,
         isCanTurn: true,
+        isFlying: false,
       },
+      null,
       null,
     ],
     effect: null,
@@ -1413,7 +1632,9 @@ const OBJECTS: Record<string, Cell> = {
         isFire: false,
         isRoad: false,
         isCanTurn: true,
+        isFlying: false,
       },
+      null,
       null,
     ],
     effect: null,
@@ -1428,7 +1649,9 @@ const OBJECTS: Record<string, Cell> = {
         isFire: false,
         isRoad: false,
         isCanTurn: true,
+        isFlying: false,
       },
+      null,
       null,
     ],
     effect: null,
@@ -1443,7 +1666,9 @@ const OBJECTS: Record<string, Cell> = {
         isFire: false,
         isRoad: false,
         isCanTurn: true,
+        isFlying: false,
       },
+      null,
       null,
     ],
     effect: null,
@@ -1458,7 +1683,9 @@ const OBJECTS: Record<string, Cell> = {
         isFire: false,
         isRoad: false,
         isCanTurn: true,
+        isFlying: false,
       },
+      null,
       null,
     ],
     effect: null,
@@ -1473,7 +1700,9 @@ const OBJECTS: Record<string, Cell> = {
         isFire: false,
         isRoad: false,
         isCanTurn: true,
+        isFlying: false,
       },
+      null,
       null,
     ],
     effect: null,
@@ -1488,7 +1717,9 @@ const OBJECTS: Record<string, Cell> = {
         isFire: false,
         isRoad: false,
         isCanTurn: true,
+        isFlying: false,
       },
+      null,
       null,
     ],
     effect: null,
@@ -1503,7 +1734,9 @@ const OBJECTS: Record<string, Cell> = {
         isFire: false,
         isRoad: false,
         isCanTurn: true,
+        isFlying: false,
       },
+      null,
       null,
     ],
     effect: null,
@@ -1518,7 +1751,9 @@ const OBJECTS: Record<string, Cell> = {
         isFire: false,
         isRoad: false,
         isCanTurn: true,
+        isFlying: false,
       },
+      null,
       null,
     ],
     effect: null,
@@ -1533,7 +1768,9 @@ const OBJECTS: Record<string, Cell> = {
         isFire: false,
         isRoad: false,
         isCanTurn: true,
+        isFlying: false,
       },
+      null,
       null,
     ],
     effect: null,
@@ -1548,7 +1785,9 @@ const OBJECTS: Record<string, Cell> = {
         isFire: false,
         isRoad: false,
         isCanTurn: true,
+        isFlying: false,
       },
+      null,
       null,
     ],
     effect: null,
@@ -1563,7 +1802,9 @@ const OBJECTS: Record<string, Cell> = {
         isFire: false,
         isRoad: false,
         isCanTurn: true,
+        isFlying: false,
       },
+      null,
       null,
     ],
     effect: null,
@@ -1578,7 +1819,9 @@ const OBJECTS: Record<string, Cell> = {
         isFire: false,
         isRoad: false,
         isCanTurn: true,
+        isFlying: false,
       },
+      null,
       null,
     ],
     effect: null,
@@ -1593,7 +1836,9 @@ const OBJECTS: Record<string, Cell> = {
         isFire: false,
         isRoad: false,
         isCanTurn: true,
+        isFlying: false,
       },
+      null,
       null,
     ],
     effect: null,
@@ -1608,7 +1853,9 @@ const OBJECTS: Record<string, Cell> = {
         isFire: false,
         isRoad: false,
         isCanTurn: true,
+        isFlying: false,
       },
+      null,
       null,
     ],
     effect: null,
@@ -1623,7 +1870,9 @@ const OBJECTS: Record<string, Cell> = {
         isFire: false,
         isRoad: false,
         isCanTurn: true,
+        isFlying: false,
       },
+      null,
       null,
     ],
     effect: null,
@@ -1638,7 +1887,9 @@ const OBJECTS: Record<string, Cell> = {
         isFire: false,
         isRoad: false,
         isCanTurn: true,
+        isFlying: false,
       },
+      null,
       null,
     ],
     effect: null,
@@ -1653,7 +1904,9 @@ const OBJECTS: Record<string, Cell> = {
         isFire: false,
         isRoad: false,
         isCanTurn: true,
+        isFlying: false,
       },
+      null,
       null,
     ],
     effect: null,
@@ -1668,7 +1921,9 @@ const OBJECTS: Record<string, Cell> = {
         isFire: false,
         isRoad: false,
         isCanTurn: true,
+        isFlying: false,
       },
+      null,
       null,
     ],
     effect: null,
@@ -1683,7 +1938,9 @@ const OBJECTS: Record<string, Cell> = {
         isFire: false,
         isRoad: false,
         isCanTurn: true,
+        isFlying: false,
       },
+      null,
       null,
     ],
     effect: null,
@@ -1698,7 +1955,9 @@ const OBJECTS: Record<string, Cell> = {
         isFire: false,
         isRoad: false,
         isCanTurn: true,
+        isFlying: false,
       },
+      null,
       null,
     ],
     effect: null,
@@ -1714,7 +1973,9 @@ const OBJECTS: Record<string, Cell> = {
         isFire: false,
         isRoad: false,
         isCanTurn: true,
+        isFlying: false,
       },
+      null,
     ],
     effect: null,
   },
@@ -1729,7 +1990,9 @@ const OBJECTS: Record<string, Cell> = {
         isFire: false,
         isRoad: false,
         isCanTurn: true,
+        isFlying: false,
       },
+      null,
     ],
     effect: null,
   },
@@ -1744,7 +2007,9 @@ const OBJECTS: Record<string, Cell> = {
         isFire: false,
         isRoad: false,
         isCanTurn: true,
+        isFlying: false,
       },
+      null,
     ],
     effect: null,
   },
@@ -1759,7 +2024,9 @@ const OBJECTS: Record<string, Cell> = {
         isFire: false,
         isRoad: false,
         isCanTurn: true,
+        isFlying: false,
       },
+      null,
     ],
     effect: null,
   },
@@ -1774,7 +2041,9 @@ const OBJECTS: Record<string, Cell> = {
         isFire: false,
         isRoad: false,
         isCanTurn: true,
+        isFlying: false,
       },
+      null,
     ],
     effect: null,
   },
@@ -1789,7 +2058,9 @@ const OBJECTS: Record<string, Cell> = {
         isFire: false,
         isRoad: false,
         isCanTurn: true,
+        isFlying: false,
       },
+      null,
     ],
     effect: null,
   },
@@ -1803,7 +2074,9 @@ const OBJECTS: Record<string, Cell> = {
         isFire: false,
         isRoad: false,
         isCanTurn: true,
+        isFlying: false,
       },
+      null,
       null,
     ],
     effect: null,
@@ -1819,7 +2092,9 @@ const OBJECTS: Record<string, Cell> = {
         isFire: false,
         isRoad: false,
         isCanTurn: true,
+        isFlying: false,
       },
+      null,
       null,
     ],
     effect: null,
@@ -1834,7 +2109,9 @@ const OBJECTS: Record<string, Cell> = {
         isFire: false,
         isRoad: false,
         isCanTurn: true,
+        isFlying: false,
       },
+      null,
       null,
     ],
     effect: null,
@@ -1849,7 +2126,9 @@ const OBJECTS: Record<string, Cell> = {
         isFire: false,
         isRoad: false,
         isCanTurn: true,
+        isFlying: false,
       },
+      null,
       null,
     ],
     effect: null,
@@ -1864,7 +2143,9 @@ const OBJECTS: Record<string, Cell> = {
         isFire: false,
         isRoad: false,
         isCanTurn: true,
+        isFlying: false,
       },
+      null,
       null,
     ],
     effect: null,
@@ -1879,7 +2160,9 @@ const OBJECTS: Record<string, Cell> = {
         isFire: false,
         isRoad: false,
         isCanTurn: true,
+        isFlying: false,
       },
+      null,
       null,
     ],
     effect: null,
@@ -1894,7 +2177,9 @@ const OBJECTS: Record<string, Cell> = {
         isFire: false,
         isRoad: false,
         isCanTurn: true,
+        isFlying: false,
       },
+      null,
       null,
     ],
     effect: null,
@@ -1909,7 +2194,9 @@ const OBJECTS: Record<string, Cell> = {
         isFire: false,
         isRoad: false,
         isCanTurn: true,
+        isFlying: false,
       },
+      null,
       null,
     ],
     effect: null,
@@ -1924,7 +2211,9 @@ const OBJECTS: Record<string, Cell> = {
         isFire: false,
         isRoad: false,
         isCanTurn: true,
+        isFlying: false,
       },
+      null,
       null,
     ],
     effect: null,
@@ -1940,7 +2229,9 @@ const OBJECTS: Record<string, Cell> = {
         isFire: false,
         isRoad: false,
         isCanTurn: true,
+        isFlying: false,
       },
+      null,
       null,
     ],
     effect: null,
@@ -1955,7 +2246,9 @@ const OBJECTS: Record<string, Cell> = {
         isFire: false,
         isRoad: false,
         isCanTurn: true,
+        isFlying: false,
       },
+      null,
       null,
     ],
     effect: null,
@@ -1970,7 +2263,9 @@ const OBJECTS: Record<string, Cell> = {
         isFire: false,
         isRoad: false,
         isCanTurn: true,
+        isFlying: false,
       },
+      null,
       null,
     ],
     effect: null,
@@ -1985,7 +2280,60 @@ const OBJECTS: Record<string, Cell> = {
         isFire: false,
         isRoad: false,
         isCanTurn: true,
+        isFlying: false,
       },
+      null,
+      null,
+    ],
+    effect: null,
+  },
+  bAL: {
+    object: [
+      null,
+      null,
+      {
+        type: "bAL",
+        player: 2,
+        rotate: 180,
+        isAlive: true,
+        isFire: false,
+        isRoad: false,
+        isCanTurn: true,
+        isFlying: true,
+      },
+    ],
+    effect: null,
+  },
+  bAU: {
+    object: [
+      null,
+      null,
+      {
+        type: "bAU",
+        player: 2,
+        rotate: 180,
+        isAlive: true,
+        isFire: false,
+        isRoad: false,
+        isCanTurn: true,
+        isFlying: true,
+      },
+    ],
+    effect: null,
+  },
+  bT: {
+    object: [
+      {
+        type: "bT",
+        player: 2,
+        rotate: 180,
+        isAlive: true,
+        isFire: false,
+        isRoad: false,
+        isCanTurn: true,
+        isFlying: false,
+      },
+      null,
       null,
     ],
     effect: null,
@@ -2097,6 +2445,8 @@ function initTypeTanksMap(SIZE: number) {
       typeMove: "track",
       isLandLightBoat: true,
       isLandHeavyBoat: true,
+      isShotAir: false,
+      isShotGround: true,
     },
     wMTK: {
       img: "/sprites/wMTK.png",
@@ -2120,6 +2470,8 @@ function initTypeTanksMap(SIZE: number) {
       typeMove: "track",
       isLandLightBoat: true,
       isLandHeavyBoat: true,
+      isShotAir: false,
+      isShotGround: true,
     },
     wHTK: {
       img: "/sprites/wHTK.png",
@@ -2143,6 +2495,8 @@ function initTypeTanksMap(SIZE: number) {
       typeMove: "track",
       isLandLightBoat: false,
       isLandHeavyBoat: true,
+      isShotAir: false,
+      isShotGround: true,
     },
     wRTK: {
       img: "/sprites/wRTK.png",
@@ -2166,6 +2520,8 @@ function initTypeTanksMap(SIZE: number) {
       typeMove: "track",
       isLandLightBoat: true,
       isLandHeavyBoat: true,
+      isShotAir: false,
+      isShotGround: true,
     },
     wTHK: {
       img: "/sprites/wTHK.png",
@@ -2189,6 +2545,8 @@ function initTypeTanksMap(SIZE: number) {
       typeMove: "track",
       isLandLightBoat: true,
       isLandHeavyBoat: true,
+      isShotAir: false,
+      isShotGround: true,
     },
     wTTK: {
       img: "/sprites/wTTK.png",
@@ -2212,6 +2570,8 @@ function initTypeTanksMap(SIZE: number) {
       typeMove: "track",
       isLandLightBoat: true,
       isLandHeavyBoat: true,
+      isShotAir: false,
+      isShotGround: true,
     },
     wASK: {
       img: "/sprites/wASK.png",
@@ -2235,6 +2595,8 @@ function initTypeTanksMap(SIZE: number) {
       typeMove: "track",
       isLandLightBoat: true,
       isLandHeavyBoat: true,
+      isShotAir: false,
+      isShotGround: true,
     },
     wSLK: {
       img: "/sprites/wSLK.png",
@@ -2258,6 +2620,8 @@ function initTypeTanksMap(SIZE: number) {
       typeMove: "track",
       isLandLightBoat: true,
       isLandHeavyBoat: true,
+      isShotAir: false,
+      isShotGround: true,
     },
     wAHK: {
       img: "/sprites/wAHK.png",
@@ -2281,6 +2645,8 @@ function initTypeTanksMap(SIZE: number) {
       typeMove: "track",
       isLandLightBoat: true,
       isLandHeavyBoat: true,
+      isShotAir: false,
+      isShotGround: true,
     },
     wAMK: {
       img: "/sprites/wAMK.png",
@@ -2304,6 +2670,8 @@ function initTypeTanksMap(SIZE: number) {
       typeMove: "track",
       isLandLightBoat: true,
       isLandHeavyBoat: true,
+      isShotAir: false,
+      isShotGround: true,
     },
     wITK: {
       img: "/sprites/wITK.png",
@@ -2327,6 +2695,8 @@ function initTypeTanksMap(SIZE: number) {
       typeMove: "track",
       isLandLightBoat: true,
       isLandHeavyBoat: true,
+      isShotAir: false,
+      isShotGround: true,
     },
     wHDK: {
       img: "/sprites/wHDK.png",
@@ -2350,6 +2720,8 @@ function initTypeTanksMap(SIZE: number) {
       typeMove: "track",
       isLandLightBoat: false,
       isLandHeavyBoat: true,
+      isShotAir: false,
+      isShotGround: true,
     },
     wCTK: {
       img: "/sprites/wCTK.png",
@@ -2373,6 +2745,8 @@ function initTypeTanksMap(SIZE: number) {
       typeMove: "track",
       isLandLightBoat: true,
       isLandHeavyBoat: true,
+      isShotAir: false,
+      isShotGround: true,
     },
     wLT: {
       img: "/sprites/wLT.png",
@@ -2396,6 +2770,33 @@ function initTypeTanksMap(SIZE: number) {
       typeMove: "track",
       isLandLightBoat: true,
       isLandHeavyBoat: true,
+      isShotAir: false,
+      isShotGround: true,
+    },
+    wAL: {
+      img: "/sprites/wAL.png",
+      armor: { front: 1, side: 0, back: 0 },
+      shot: { sides: 3, min: 2, max: SIZE, type: "tank" },
+      damage: 1,
+      moves: 4,
+      isPush: true,
+      isShotThrough: false,
+      isMoveWater: false,
+      isCutTree: false,
+      isClearMine: false,
+      isDoubleShot: false,
+      isCrossBridge: true,
+      isFlag: false,
+      isCanPush: false,
+      isLowSilhouette: false,
+      isCanBurn: true,
+      isMoveIce: true,
+      isMoveGround: true,
+      typeMove: "track",
+      isLandLightBoat: true,
+      isLandHeavyBoat: true,
+      isShotAir: false,
+      isShotGround: true,
     },
     wMT: {
       img: "/sprites/wMT.png",
@@ -2419,6 +2820,8 @@ function initTypeTanksMap(SIZE: number) {
       typeMove: "track",
       isLandLightBoat: true,
       isLandHeavyBoat: true,
+      isShotAir: false,
+      isShotGround: true,
     },
     wHT: {
       img: "/sprites/wHT.png",
@@ -2442,6 +2845,8 @@ function initTypeTanksMap(SIZE: number) {
       typeMove: "track",
       isLandLightBoat: false,
       isLandHeavyBoat: true,
+      isShotAir: false,
+      isShotGround: true,
     },
     wTD: {
       img: "/sprites/wTD.png",
@@ -2465,6 +2870,8 @@ function initTypeTanksMap(SIZE: number) {
       typeMove: "track",
       isLandLightBoat: true,
       isLandHeavyBoat: true,
+      isShotAir: false,
+      isShotGround: true,
     },
     wHM: {
       img: "/sprites/wHM.png",
@@ -2488,6 +2895,8 @@ function initTypeTanksMap(SIZE: number) {
       typeMove: "track",
       isLandLightBoat: true,
       isLandHeavyBoat: true,
+      isShotAir: false,
+      isShotGround: true,
     },
     wRT: {
       img: "/sprites/wRT.png",
@@ -2511,6 +2920,8 @@ function initTypeTanksMap(SIZE: number) {
       typeMove: "track",
       isLandLightBoat: true,
       isLandHeavyBoat: true,
+      isShotAir: false,
+      isShotGround: true,
     },
     wHB: {
       img: "/sprites/wHB.png",
@@ -2534,6 +2945,8 @@ function initTypeTanksMap(SIZE: number) {
       typeMove: "track",
       isLandLightBoat: false,
       isLandHeavyBoat: true,
+      isShotAir: false,
+      isShotGround: true,
     },
     wST: {
       img: "/sprites/wST.png",
@@ -2557,6 +2970,8 @@ function initTypeTanksMap(SIZE: number) {
       typeMove: "track",
       isLandLightBoat: false,
       isLandHeavyBoat: false,
+      isShotAir: false,
+      isShotGround: true,
     },
     wSTK: {
       img: "/sprites/wSTK.png",
@@ -2580,6 +2995,8 @@ function initTypeTanksMap(SIZE: number) {
       typeMove: "track",
       isLandLightBoat: false,
       isLandHeavyBoat: false,
+      isShotAir: false,
+      isShotGround: true,
     },
     wLH: {
       img: "/sprites/wLH.png",
@@ -2603,6 +3020,8 @@ function initTypeTanksMap(SIZE: number) {
       typeMove: "track",
       isLandLightBoat: true,
       isLandHeavyBoat: true,
+      isShotAir: false,
+      isShotGround: true,
     },
     wTT: {
       img: "/sprites/wTT.png",
@@ -2626,6 +3045,8 @@ function initTypeTanksMap(SIZE: number) {
       typeMove: "track",
       isLandLightBoat: true,
       isLandHeavyBoat: true,
+      isShotAir: false,
+      isShotGround: true,
     },
     wTH: {
       img: "/sprites/wTH.png",
@@ -2649,6 +3070,8 @@ function initTypeTanksMap(SIZE: number) {
       typeMove: "track",
       isLandLightBoat: true,
       isLandHeavyBoat: true,
+      isShotAir: false,
+      isShotGround: true,
     },
     wAG: {
       img: "/sprites/wAG.png",
@@ -2672,6 +3095,8 @@ function initTypeTanksMap(SIZE: number) {
       typeMove: "track",
       isLandLightBoat: true,
       isLandHeavyBoat: true,
+      isShotAir: false,
+      isShotGround: true,
     },
     wLM: {
       img: "/sprites/wLM.png",
@@ -2695,6 +3120,8 @@ function initTypeTanksMap(SIZE: number) {
       typeMove: "track",
       isLandLightBoat: true,
       isLandHeavyBoat: true,
+      isShotAir: false,
+      isShotGround: true,
     },
     wHH: {
       img: "/sprites/wHH.png",
@@ -2718,6 +3145,8 @@ function initTypeTanksMap(SIZE: number) {
       typeMove: "track",
       isLandLightBoat: true,
       isLandHeavyBoat: true,
+      isShotAir: false,
+      isShotGround: true,
     },
     wRL: {
       img: "/sprites/wRL.png",
@@ -2741,6 +3170,8 @@ function initTypeTanksMap(SIZE: number) {
       typeMove: "track",
       isLandLightBoat: true,
       isLandHeavyBoat: true,
+      isShotAir: false,
+      isShotGround: true,
     },
     wAM: {
       img: "/sprites/wAM.png",
@@ -2764,6 +3195,8 @@ function initTypeTanksMap(SIZE: number) {
       typeMove: "track",
       isLandLightBoat: true,
       isLandHeavyBoat: true,
+      isShotAir: false,
+      isShotGround: true,
     },
     wMS: {
       img: "/sprites/wMS.png",
@@ -2787,6 +3220,8 @@ function initTypeTanksMap(SIZE: number) {
       typeMove: "track",
       isLandLightBoat: true,
       isLandHeavyBoat: true,
+      isShotAir: false,
+      isShotGround: true,
     },
     wB: {
       img: "/sprites/wB.png",
@@ -2810,6 +3245,8 @@ function initTypeTanksMap(SIZE: number) {
       typeMove: "track",
       isLandLightBoat: true,
       isLandHeavyBoat: true,
+      isShotAir: false,
+      isShotGround: false,
     },
     wR: {
       img: "/sprites/wR.png",
@@ -2833,6 +3270,8 @@ function initTypeTanksMap(SIZE: number) {
       typeMove: "track",
       isLandLightBoat: true,
       isLandHeavyBoat: true,
+      isShotAir: false,
+      isShotGround: true,
     },
     //
     wTK: {
@@ -2857,6 +3296,8 @@ function initTypeTanksMap(SIZE: number) {
       typeMove: "track",
       isLandLightBoat: true,
       isLandHeavyBoat: true,
+      isShotAir: false,
+      isShotGround: true,
     },
     wIT: {
       img: "/sprites/wIT.png",
@@ -2880,6 +3321,8 @@ function initTypeTanksMap(SIZE: number) {
       typeMove: "track",
       isLandLightBoat: true,
       isLandHeavyBoat: true,
+      isShotAir: false,
+      isShotGround: true,
     },
     wHD: {
       img: "/sprites/wHD.png",
@@ -2903,6 +3346,8 @@ function initTypeTanksMap(SIZE: number) {
       typeMove: "track",
       isLandLightBoat: false,
       isLandHeavyBoat: true,
+      isShotAir: false,
+      isShotGround: true,
     },
     wAH: {
       img: "/sprites/wAH.png",
@@ -2926,6 +3371,8 @@ function initTypeTanksMap(SIZE: number) {
       typeMove: "track",
       isLandLightBoat: true,
       isLandHeavyBoat: true,
+      isShotAir: false,
+      isShotGround: true,
     },
     wSL: {
       img: "/sprites/wSL.png",
@@ -2949,6 +3396,8 @@ function initTypeTanksMap(SIZE: number) {
       typeMove: "track",
       isLandLightBoat: true,
       isLandHeavyBoat: true,
+      isShotAir: false,
+      isShotGround: true,
     },
     wFT: {
       img: "/sprites/wFT.png",
@@ -2972,6 +3421,8 @@ function initTypeTanksMap(SIZE: number) {
       typeMove: "track",
       isLandLightBoat: false,
       isLandHeavyBoat: true,
+      isShotAir: false,
+      isShotGround: true,
     },
     wML: {
       img: "/sprites/wML.png",
@@ -2995,6 +3446,8 @@ function initTypeTanksMap(SIZE: number) {
       typeMove: "wheel",
       isLandLightBoat: true,
       isLandHeavyBoat: true,
+      isShotAir: false,
+      isShotGround: true,
     },
     wAS: {
       img: "/sprites/wAS.png",
@@ -3018,6 +3471,33 @@ function initTypeTanksMap(SIZE: number) {
       typeMove: "track",
       isLandLightBoat: true,
       isLandHeavyBoat: true,
+      isShotAir: false,
+      isShotGround: true,
+    },
+    wAU: {
+      img: "/sprites/wAU.png",
+      armor: { front: 0, side: 0, back: 0 },
+      shot: { sides: 8, min: 1, max: 1, type: "squad" },
+      damage: 2,
+      moves: 4,
+      isPush: true,
+      isShotThrough: false,
+      isMoveWater: false,
+      isCutTree: false,
+      isClearMine: false,
+      isDoubleShot: false,
+      isCrossBridge: true,
+      isFlag: false,
+      isCanPush: false,
+      isLowSilhouette: false,
+      isCanBurn: false,
+      isMoveIce: true,
+      isMoveGround: true,
+      typeMove: "track",
+      isLandLightBoat: true,
+      isLandHeavyBoat: true,
+      isShotAir: false,
+      isShotGround: true,
     },
     wRB: {
       img: "/sprites/wRB.png",
@@ -3041,6 +3521,8 @@ function initTypeTanksMap(SIZE: number) {
       typeMove: "track",
       isLandLightBoat: true,
       isLandHeavyBoat: true,
+      isShotAir: false,
+      isShotGround: true,
     },
     wFB: {
       img: "/sprites/wFB.png",
@@ -3064,6 +3546,8 @@ function initTypeTanksMap(SIZE: number) {
       typeMove: "track",
       isLandLightBoat: false,
       isLandHeavyBoat: false,
+      isShotAir: false,
+      isShotGround: true,
     },
     wGB: {
       img: "/sprites/wGB.png",
@@ -3087,6 +3571,8 @@ function initTypeTanksMap(SIZE: number) {
       typeMove: "track",
       isLandLightBoat: false,
       isLandHeavyBoat: false,
+      isShotAir: false,
+      isShotGround: true,
     },
     wP: {
       img: "/sprites/wP.png",
@@ -3108,8 +3594,35 @@ function initTypeTanksMap(SIZE: number) {
       isMoveIce: false,
       isMoveGround: false,
       typeMove: "track",
-      isLandLightBoat: true,
-      isLandHeavyBoat: true,
+      isLandLightBoat: false,
+      isLandHeavyBoat: false,
+      isShotAir: false,
+      isShotGround: true,
+    },
+    wT: {
+      img: "/sprites/wT.png",
+      armor: { front: 4, side: 4, back: 4 },
+      shot: { sides: 10, min: 1, max: 3, type: "area" },
+      damage: 1,
+      moves: 0,
+      isPush: false,
+      isShotThrough: false,
+      isMoveWater: false,
+      isCutTree: false,
+      isClearMine: false,
+      isDoubleShot: false,
+      isCrossBridge: false,
+      isFlag: false,
+      isCanPush: false,
+      isLowSilhouette: false,
+      isCanBurn: false,
+      isMoveIce: false,
+      isMoveGround: false,
+      typeMove: "track",
+      isLandLightBoat: false,
+      isLandHeavyBoat: false,
+      isShotAir: true,
+      isShotGround: false,
     },
     wLL: {
       img: "/sprites/wLL.png",
@@ -3133,6 +3646,8 @@ function initTypeTanksMap(SIZE: number) {
       typeMove: "track",
       isLandLightBoat: false,
       isLandHeavyBoat: false,
+      isShotAir: false,
+      isShotGround: false,
     },
     wHL: {
       img: "/sprites/wHL.png",
@@ -3156,6 +3671,8 @@ function initTypeTanksMap(SIZE: number) {
       typeMove: "track",
       isLandLightBoat: false,
       isLandHeavyBoat: false,
+      isShotAir: false,
+      isShotGround: false,
     },
     //special
     wAO: {
@@ -3180,6 +3697,8 @@ function initTypeTanksMap(SIZE: number) {
       typeMove: "wheel",
       isLandLightBoat: true,
       isLandHeavyBoat: true,
+      isShotAir: false,
+      isShotGround: true,
     },
     wAOK: {
       img: "/sprites/wAOK.png",
@@ -3203,6 +3722,8 @@ function initTypeTanksMap(SIZE: number) {
       typeMove: "wheel",
       isLandLightBoat: true,
       isLandHeavyBoat: true,
+      isShotAir: false,
+      isShotGround: true,
     },
     wAC: {
       img: "/sprites/wAC.png",
@@ -3226,6 +3747,8 @@ function initTypeTanksMap(SIZE: number) {
       typeMove: "wheel",
       isLandLightBoat: true,
       isLandHeavyBoat: true,
+      isShotAir: false,
+      isShotGround: true,
     },
     wACK: {
       img: "/sprites/wACK.png",
@@ -3249,6 +3772,8 @@ function initTypeTanksMap(SIZE: number) {
       typeMove: "wheel",
       isLandLightBoat: true,
       isLandHeavyBoat: true,
+      isShotAir: false,
+      isShotGround: true,
     },
     wCT: {
       img: "/sprites/wCT.png",
@@ -3272,6 +3797,8 @@ function initTypeTanksMap(SIZE: number) {
       typeMove: "track",
       isLandLightBoat: true,
       isLandHeavyBoat: true,
+      isShotAir: false,
+      isShotGround: true,
     },
     wLD: {
       img: "/sprites/wLD.png",
@@ -3295,6 +3822,8 @@ function initTypeTanksMap(SIZE: number) {
       typeMove: "track",
       isLandLightBoat: true,
       isLandHeavyBoat: true,
+      isShotAir: false,
+      isShotGround: true,
     },
     wUT: {
       img: "/sprites/wUT.png",
@@ -3318,6 +3847,8 @@ function initTypeTanksMap(SIZE: number) {
       typeMove: "track",
       isLandLightBoat: false,
       isLandHeavyBoat: false,
+      isShotAir: false,
+      isShotGround: true,
     },
     wAB: {
       img: "/sprites/wAB.png",
@@ -3341,6 +3872,8 @@ function initTypeTanksMap(SIZE: number) {
       typeMove: "track",
       isLandLightBoat: false,
       isLandHeavyBoat: false,
+      isShotAir: false,
+      isShotGround: true,
     },
     //air
     wAA: {
@@ -3365,6 +3898,8 @@ function initTypeTanksMap(SIZE: number) {
       typeMove: "track",
       isLandLightBoat: true,
       isLandHeavyBoat: true,
+      isShotAir: true,
+      isShotGround: true,
     },
     wAAK: {
       img: "/sprites/wAAK.png",
@@ -3388,6 +3923,8 @@ function initTypeTanksMap(SIZE: number) {
       typeMove: "track",
       isLandLightBoat: true,
       isLandHeavyBoat: true,
+      isShotAir: false,
+      isShotGround: true,
     },
     wFA: {
       img: "/sprites/wFA.png",
@@ -3411,6 +3948,8 @@ function initTypeTanksMap(SIZE: number) {
       typeMove: "track",
       isLandLightBoat: true,
       isLandHeavyBoat: true,
+      isShotAir: true,
+      isShotGround: true,
     },
     wFAK: {
       img: "/sprites/wFAK.png",
@@ -3434,6 +3973,8 @@ function initTypeTanksMap(SIZE: number) {
       typeMove: "track",
       isLandLightBoat: true,
       isLandHeavyBoat: true,
+      isShotAir: false,
+      isShotGround: true,
     },
     //Black
     bLTK: {
@@ -3458,6 +3999,8 @@ function initTypeTanksMap(SIZE: number) {
       typeMove: "track",
       isLandLightBoat: true,
       isLandHeavyBoat: true,
+      isShotAir: false,
+      isShotGround: true,
     },
     bMTK: {
       img: "/sprites/bMTK.png",
@@ -3481,6 +4024,8 @@ function initTypeTanksMap(SIZE: number) {
       typeMove: "track",
       isLandLightBoat: true,
       isLandHeavyBoat: true,
+      isShotAir: false,
+      isShotGround: true,
     },
     bHTK: {
       img: "/sprites/bHTK.png",
@@ -3504,6 +4049,8 @@ function initTypeTanksMap(SIZE: number) {
       typeMove: "track",
       isLandLightBoat: false,
       isLandHeavyBoat: true,
+      isShotAir: false,
+      isShotGround: true,
     },
     bRTK: {
       img: "/sprites/bRTK.png",
@@ -3527,6 +4074,8 @@ function initTypeTanksMap(SIZE: number) {
       typeMove: "track",
       isLandLightBoat: true,
       isLandHeavyBoat: true,
+      isShotAir: false,
+      isShotGround: true,
     },
     bTHK: {
       img: "/sprites/bTHK.png",
@@ -3550,6 +4099,8 @@ function initTypeTanksMap(SIZE: number) {
       typeMove: "track",
       isLandLightBoat: true,
       isLandHeavyBoat: true,
+      isShotAir: false,
+      isShotGround: true,
     },
     bTTK: {
       img: "/sprites/bTTK.png",
@@ -3573,6 +4124,8 @@ function initTypeTanksMap(SIZE: number) {
       typeMove: "track",
       isLandLightBoat: true,
       isLandHeavyBoat: true,
+      isShotAir: false,
+      isShotGround: true,
     },
     bASK: {
       img: "/sprites/bASK.png",
@@ -3596,6 +4149,8 @@ function initTypeTanksMap(SIZE: number) {
       typeMove: "track",
       isLandLightBoat: true,
       isLandHeavyBoat: true,
+      isShotAir: false,
+      isShotGround: true,
     },
     bSLK: {
       img: "/sprites/bSLK.png",
@@ -3619,6 +4174,8 @@ function initTypeTanksMap(SIZE: number) {
       typeMove: "track",
       isLandLightBoat: true,
       isLandHeavyBoat: true,
+      isShotAir: false,
+      isShotGround: true,
     },
     bAHK: {
       img: "/sprites/bAHK.png",
@@ -3642,6 +4199,8 @@ function initTypeTanksMap(SIZE: number) {
       typeMove: "track",
       isLandLightBoat: true,
       isLandHeavyBoat: true,
+      isShotAir: false,
+      isShotGround: true,
     },
     bAMK: {
       img: "/sprites/bAMK.png",
@@ -3665,6 +4224,8 @@ function initTypeTanksMap(SIZE: number) {
       typeMove: "track",
       isLandLightBoat: true,
       isLandHeavyBoat: true,
+      isShotAir: false,
+      isShotGround: true,
     },
     bITK: {
       img: "/sprites/bITK.png",
@@ -3688,6 +4249,8 @@ function initTypeTanksMap(SIZE: number) {
       typeMove: "track",
       isLandLightBoat: true,
       isLandHeavyBoat: true,
+      isShotAir: false,
+      isShotGround: true,
     },
     bHDK: {
       img: "/sprites/bHDK.png",
@@ -3711,6 +4274,8 @@ function initTypeTanksMap(SIZE: number) {
       typeMove: "track",
       isLandLightBoat: false,
       isLandHeavyBoat: true,
+      isShotAir: false,
+      isShotGround: true,
     },
     bCTK: {
       img: "/sprites/bCTK.png",
@@ -3734,6 +4299,8 @@ function initTypeTanksMap(SIZE: number) {
       typeMove: "track",
       isLandLightBoat: true,
       isLandHeavyBoat: true,
+      isShotAir: false,
+      isShotGround: true,
     },
     bLT: {
       img: "/sprites/bLT.png",
@@ -3757,6 +4324,33 @@ function initTypeTanksMap(SIZE: number) {
       typeMove: "track",
       isLandLightBoat: true,
       isLandHeavyBoat: true,
+      isShotAir: false,
+      isShotGround: true,
+    },
+    bAL: {
+      img: "/sprites/bAL.png",
+      armor: { front: 1, side: 0, back: 0 },
+      shot: { sides: 3, min: 2, max: SIZE, type: "tank" },
+      damage: 1,
+      moves: 4,
+      isPush: true,
+      isShotThrough: false,
+      isMoveWater: false,
+      isCutTree: false,
+      isClearMine: false,
+      isDoubleShot: false,
+      isCrossBridge: true,
+      isFlag: false,
+      isCanPush: false,
+      isLowSilhouette: false,
+      isCanBurn: true,
+      isMoveIce: true,
+      isMoveGround: true,
+      typeMove: "track",
+      isLandLightBoat: true,
+      isLandHeavyBoat: true,
+      isShotAir: false,
+      isShotGround: true,
     },
     bMT: {
       img: "/sprites/bMT.png",
@@ -3780,6 +4374,8 @@ function initTypeTanksMap(SIZE: number) {
       typeMove: "track",
       isLandLightBoat: true,
       isLandHeavyBoat: true,
+      isShotAir: false,
+      isShotGround: true,
     },
     bHT: {
       img: "/sprites/bHT.png",
@@ -3803,6 +4399,8 @@ function initTypeTanksMap(SIZE: number) {
       typeMove: "track",
       isLandLightBoat: false,
       isLandHeavyBoat: true,
+      isShotAir: false,
+      isShotGround: true,
     },
     bTD: {
       img: "/sprites/bTD.png",
@@ -3826,6 +4424,8 @@ function initTypeTanksMap(SIZE: number) {
       typeMove: "track",
       isLandLightBoat: true,
       isLandHeavyBoat: true,
+      isShotAir: false,
+      isShotGround: true,
     },
     bHM: {
       img: "/sprites/bHM.png",
@@ -3849,6 +4449,8 @@ function initTypeTanksMap(SIZE: number) {
       typeMove: "track",
       isLandLightBoat: true,
       isLandHeavyBoat: true,
+      isShotAir: false,
+      isShotGround: true,
     },
     bRT: {
       img: "/sprites/bRT.png",
@@ -3872,6 +4474,8 @@ function initTypeTanksMap(SIZE: number) {
       typeMove: "track",
       isLandLightBoat: true,
       isLandHeavyBoat: true,
+      isShotAir: false,
+      isShotGround: true,
     },
     bHB: {
       img: "/sprites/bHB.png",
@@ -3895,6 +4499,8 @@ function initTypeTanksMap(SIZE: number) {
       typeMove: "track",
       isLandLightBoat: false,
       isLandHeavyBoat: true,
+      isShotAir: false,
+      isShotGround: true,
     },
     bST: {
       img: "/sprites/bST.png",
@@ -3918,6 +4524,8 @@ function initTypeTanksMap(SIZE: number) {
       typeMove: "track",
       isLandLightBoat: false,
       isLandHeavyBoat: false,
+      isShotAir: false,
+      isShotGround: true,
     },
     bSTK: {
       img: "/sprites/bSTK.png",
@@ -3941,6 +4549,8 @@ function initTypeTanksMap(SIZE: number) {
       typeMove: "track",
       isLandLightBoat: false,
       isLandHeavyBoat: false,
+      isShotAir: false,
+      isShotGround: true,
     },
     bLH: {
       img: "/sprites/bLH.png",
@@ -3964,6 +4574,8 @@ function initTypeTanksMap(SIZE: number) {
       typeMove: "track",
       isLandLightBoat: true,
       isLandHeavyBoat: true,
+      isShotAir: false,
+      isShotGround: true,
     },
     bTT: {
       img: "/sprites/bTT.png",
@@ -3987,6 +4599,8 @@ function initTypeTanksMap(SIZE: number) {
       typeMove: "track",
       isLandLightBoat: true,
       isLandHeavyBoat: true,
+      isShotAir: false,
+      isShotGround: true,
     },
     bTH: {
       img: "/sprites/bTH.png",
@@ -4010,6 +4624,8 @@ function initTypeTanksMap(SIZE: number) {
       typeMove: "track",
       isLandLightBoat: true,
       isLandHeavyBoat: true,
+      isShotAir: false,
+      isShotGround: true,
     },
     bAG: {
       img: "/sprites/bAG.png",
@@ -4033,6 +4649,8 @@ function initTypeTanksMap(SIZE: number) {
       typeMove: "track",
       isLandLightBoat: true,
       isLandHeavyBoat: true,
+      isShotAir: false,
+      isShotGround: true,
     },
     bLM: {
       img: "/sprites/bLM.png",
@@ -4056,6 +4674,8 @@ function initTypeTanksMap(SIZE: number) {
       typeMove: "track",
       isLandLightBoat: true,
       isLandHeavyBoat: true,
+      isShotAir: false,
+      isShotGround: true,
     },
     bHH: {
       img: "/sprites/bHH.png",
@@ -4079,6 +4699,8 @@ function initTypeTanksMap(SIZE: number) {
       typeMove: "track",
       isLandLightBoat: true,
       isLandHeavyBoat: true,
+      isShotAir: false,
+      isShotGround: true,
     },
     bRL: {
       img: "/sprites/bRL.png",
@@ -4102,6 +4724,8 @@ function initTypeTanksMap(SIZE: number) {
       typeMove: "track",
       isLandLightBoat: true,
       isLandHeavyBoat: true,
+      isShotAir: false,
+      isShotGround: true,
     },
     bAM: {
       img: "/sprites/bAM.png",
@@ -4125,6 +4749,8 @@ function initTypeTanksMap(SIZE: number) {
       typeMove: "track",
       isLandLightBoat: true,
       isLandHeavyBoat: true,
+      isShotAir: false,
+      isShotGround: true,
     },
     bMS: {
       img: "/sprites/bMS.png",
@@ -4148,6 +4774,8 @@ function initTypeTanksMap(SIZE: number) {
       typeMove: "track",
       isLandLightBoat: true,
       isLandHeavyBoat: true,
+      isShotAir: false,
+      isShotGround: true,
     },
     bB: {
       img: "/sprites/bB.png",
@@ -4171,6 +4799,8 @@ function initTypeTanksMap(SIZE: number) {
       typeMove: "track",
       isLandLightBoat: true,
       isLandHeavyBoat: true,
+      isShotAir: false,
+      isShotGround: false,
     },
     bR: {
       img: "/sprites/bR.png",
@@ -4194,6 +4824,8 @@ function initTypeTanksMap(SIZE: number) {
       typeMove: "track",
       isLandLightBoat: true,
       isLandHeavyBoat: true,
+      isShotAir: false,
+      isShotGround: true,
     },
     //
     bTK: {
@@ -4218,6 +4850,8 @@ function initTypeTanksMap(SIZE: number) {
       typeMove: "track",
       isLandLightBoat: true,
       isLandHeavyBoat: true,
+      isShotAir: false,
+      isShotGround: true,
     },
     bIT: {
       img: "/sprites/bIT.png",
@@ -4241,6 +4875,8 @@ function initTypeTanksMap(SIZE: number) {
       typeMove: "track",
       isLandLightBoat: true,
       isLandHeavyBoat: true,
+      isShotAir: false,
+      isShotGround: true,
     },
     bHD: {
       img: "/sprites/bHD.png",
@@ -4264,6 +4900,8 @@ function initTypeTanksMap(SIZE: number) {
       typeMove: "track",
       isLandLightBoat: false,
       isLandHeavyBoat: true,
+      isShotAir: false,
+      isShotGround: true,
     },
     bAH: {
       img: "/sprites/bAH.png",
@@ -4287,6 +4925,8 @@ function initTypeTanksMap(SIZE: number) {
       typeMove: "track",
       isLandLightBoat: true,
       isLandHeavyBoat: true,
+      isShotAir: false,
+      isShotGround: true,
     },
     bSL: {
       img: "/sprites/bSL.png",
@@ -4310,6 +4950,8 @@ function initTypeTanksMap(SIZE: number) {
       typeMove: "track",
       isLandLightBoat: true,
       isLandHeavyBoat: true,
+      isShotAir: false,
+      isShotGround: true,
     },
     bFT: {
       img: "/sprites/bFT.png",
@@ -4333,6 +4975,8 @@ function initTypeTanksMap(SIZE: number) {
       typeMove: "track",
       isLandLightBoat: false,
       isLandHeavyBoat: true,
+      isShotAir: false,
+      isShotGround: true,
     },
     bML: {
       img: "/sprites/bML.png",
@@ -4356,6 +5000,8 @@ function initTypeTanksMap(SIZE: number) {
       typeMove: "wheel",
       isLandLightBoat: true,
       isLandHeavyBoat: true,
+      isShotAir: false,
+      isShotGround: true,
     },
     bAS: {
       img: "/sprites/bAS.png",
@@ -4379,6 +5025,33 @@ function initTypeTanksMap(SIZE: number) {
       typeMove: "track",
       isLandLightBoat: true,
       isLandHeavyBoat: true,
+      isShotAir: false,
+      isShotGround: true,
+    },
+    bAU: {
+      img: "/sprites/bAU.png",
+      armor: { front: 0, side: 0, back: 0 },
+      shot: { sides: 8, min: 1, max: 1, type: "squad" },
+      damage: 2,
+      moves: 4,
+      isPush: true,
+      isShotThrough: false,
+      isMoveWater: false,
+      isCutTree: false,
+      isClearMine: false,
+      isDoubleShot: false,
+      isCrossBridge: true,
+      isFlag: false,
+      isCanPush: false,
+      isLowSilhouette: false,
+      isCanBurn: false,
+      isMoveIce: true,
+      isMoveGround: true,
+      typeMove: "track",
+      isLandLightBoat: true,
+      isLandHeavyBoat: true,
+      isShotAir: false,
+      isShotGround: true,
     },
     bRB: {
       img: "/sprites/bRB.png",
@@ -4402,6 +5075,8 @@ function initTypeTanksMap(SIZE: number) {
       typeMove: "track",
       isLandLightBoat: true,
       isLandHeavyBoat: true,
+      isShotAir: false,
+      isShotGround: true,
     },
     bFB: {
       img: "/sprites/bFB.png",
@@ -4425,6 +5100,8 @@ function initTypeTanksMap(SIZE: number) {
       typeMove: "track",
       isLandLightBoat: false,
       isLandHeavyBoat: false,
+      isShotAir: false,
+      isShotGround: true,
     },
     bGB: {
       img: "/sprites/bGB.png",
@@ -4448,6 +5125,8 @@ function initTypeTanksMap(SIZE: number) {
       typeMove: "track",
       isLandLightBoat: false,
       isLandHeavyBoat: false,
+      isShotAir: false,
+      isShotGround: true,
     },
     bP: {
       img: "/sprites/bP.png",
@@ -4469,8 +5148,35 @@ function initTypeTanksMap(SIZE: number) {
       isMoveIce: false,
       isMoveGround: false,
       typeMove: "track",
-      isLandLightBoat: true,
-      isLandHeavyBoat: true,
+      isLandLightBoat: false,
+      isLandHeavyBoat: false,
+      isShotAir: false,
+      isShotGround: true,
+    },
+    bT: {
+      img: "/sprites/bT.png",
+      armor: { front: 4, side: 4, back: 4 },
+      shot: { sides: 10, min: 1, max: 3, type: "area" },
+      damage: 1,
+      moves: 0,
+      isPush: false,
+      isShotThrough: false,
+      isMoveWater: false,
+      isCutTree: false,
+      isClearMine: false,
+      isDoubleShot: false,
+      isCrossBridge: false,
+      isFlag: false,
+      isCanPush: false,
+      isLowSilhouette: false,
+      isCanBurn: false,
+      isMoveIce: false,
+      isMoveGround: false,
+      typeMove: "track",
+      isLandLightBoat: false,
+      isLandHeavyBoat: false,
+      isShotAir: true,
+      isShotGround: false,
     },
     bLL: {
       img: "/sprites/bLL.png",
@@ -4494,6 +5200,8 @@ function initTypeTanksMap(SIZE: number) {
       typeMove: "track",
       isLandLightBoat: false,
       isLandHeavyBoat: false,
+      isShotAir: false,
+      isShotGround: false,
     },
     bHL: {
       img: "/sprites/bHL.png",
@@ -4517,6 +5225,8 @@ function initTypeTanksMap(SIZE: number) {
       typeMove: "track",
       isLandLightBoat: false,
       isLandHeavyBoat: false,
+      isShotAir: false,
+      isShotGround: false,
     },
     //special
     bAO: {
@@ -4541,6 +5251,8 @@ function initTypeTanksMap(SIZE: number) {
       typeMove: "wheel",
       isLandLightBoat: true,
       isLandHeavyBoat: true,
+      isShotAir: false,
+      isShotGround: true,
     },
     bAOK: {
       img: "/sprites/bAOK.png",
@@ -4564,6 +5276,8 @@ function initTypeTanksMap(SIZE: number) {
       typeMove: "wheel",
       isLandLightBoat: true,
       isLandHeavyBoat: true,
+      isShotAir: false,
+      isShotGround: true,
     },
     bAC: {
       img: "/sprites/bAC.png",
@@ -4587,6 +5301,8 @@ function initTypeTanksMap(SIZE: number) {
       typeMove: "wheel",
       isLandLightBoat: true,
       isLandHeavyBoat: true,
+      isShotAir: false,
+      isShotGround: true,
     },
     bACK: {
       img: "/sprites/bACK.png",
@@ -4610,6 +5326,8 @@ function initTypeTanksMap(SIZE: number) {
       typeMove: "wheel",
       isLandLightBoat: true,
       isLandHeavyBoat: true,
+      isShotAir: false,
+      isShotGround: true,
     },
     bCT: {
       img: "/sprites/bCT.png",
@@ -4633,6 +5351,8 @@ function initTypeTanksMap(SIZE: number) {
       typeMove: "track",
       isLandLightBoat: true,
       isLandHeavyBoat: true,
+      isShotAir: false,
+      isShotGround: true,
     },
     bLD: {
       img: "/sprites/bLD.png",
@@ -4656,6 +5376,8 @@ function initTypeTanksMap(SIZE: number) {
       typeMove: "track",
       isLandLightBoat: true,
       isLandHeavyBoat: true,
+      isShotAir: false,
+      isShotGround: true,
     },
     bUT: {
       img: "/sprites/bUT.png",
@@ -4679,6 +5401,8 @@ function initTypeTanksMap(SIZE: number) {
       typeMove: "track",
       isLandLightBoat: false,
       isLandHeavyBoat: false,
+      isShotAir: false,
+      isShotGround: true,
     },
     bAB: {
       img: "/sprites/bAB.png",
@@ -4702,6 +5426,8 @@ function initTypeTanksMap(SIZE: number) {
       typeMove: "track",
       isLandLightBoat: false,
       isLandHeavyBoat: false,
+      isShotAir: false,
+      isShotGround: true,
     },
     //air
     bAA: {
@@ -4726,6 +5452,8 @@ function initTypeTanksMap(SIZE: number) {
       typeMove: "track",
       isLandLightBoat: true,
       isLandHeavyBoat: true,
+      isShotAir: true,
+      isShotGround: true,
     },
     bAAK: {
       img: "/sprites/bAAK.png",
@@ -4749,6 +5477,8 @@ function initTypeTanksMap(SIZE: number) {
       typeMove: "track",
       isLandLightBoat: true,
       isLandHeavyBoat: true,
+      isShotAir: false,
+      isShotGround: true,
     },
     bFA: {
       img: "/sprites/bFA.png",
@@ -4772,6 +5502,8 @@ function initTypeTanksMap(SIZE: number) {
       typeMove: "track",
       isLandLightBoat: true,
       isLandHeavyBoat: true,
+      isShotAir: true,
+      isShotGround: true,
     },
     bFAK: {
       img: "/sprites/bFAK.png",
@@ -4795,6 +5527,8 @@ function initTypeTanksMap(SIZE: number) {
       typeMove: "track",
       isLandLightBoat: true,
       isLandHeavyBoat: true,
+      isShotAir: false,
+      isShotGround: true,
     },
   };
 
@@ -4815,7 +5549,10 @@ function initBoard(map: string, gameSession: GameSession) {
   const board = JSON.parse(fs.readFileSync(pathMap, "utf-8"));
   let boardLength = board.length;
   gameSession.board = Array.from({ length: boardLength }, () =>
-    Array.from({ length: boardLength }, () => ({ object: [null, null], effect: null }) as Cell),
+    Array.from(
+      { length: boardLength },
+      () => ({ object: [null, null, null], effect: null }) as Cell,
+    ),
   );
 
   for (let i = 0; i < boardLength; i++) {
@@ -5156,7 +5893,14 @@ export const gameController = (io: Server, socket: Socket): void => {
         (player === 1 && gameSession!.isWhiteTurn) || (player !== 1 && !gameSession!.isWhiteTurn);
 
       if (turn) {
-        if (checkEndMove(gameSession!)) {
+        if (
+          checkEndMove(gameSession!) ||
+          !(
+            gameSession.board[gameSession.selected!.row][gameSession.selected!.col].object[
+              gameSession.selected!.index
+            ] as ITank
+          ).isAlive
+        ) {
           if (
             !(
               gameSession!.board[gameSession!.selected!.row][gameSession!.selected!.col]
@@ -5273,15 +6017,18 @@ export const gameController = (io: Server, socket: Socket): void => {
       if (turn) {
         const isEndMove = checkEndMove(gameSession!);
 
-        const tank = gameSession!.board[gameSession!.selected!.row][gameSession!.selected!.col]!
-          .object![0] as ITank;
+        let tank = gameSession!.board[gameSession!.selected!.row][gameSession!.selected!.col]!
+          .object![gameSession!.selected!.index] as ITank;
 
         if (
           !user ||
           (!isEndMove &&
             (_typeTanks[tank.type] as ITankType).shot.type !== "repair" &&
             tank.type !== "wP" &&
-            tank.type !== "bP")
+            tank.type !== "bP" &&
+            tank.type !== "wT" &&
+            tank.type !== "bT" &&
+            !tank.isFlying)
         ) {
           console.log("no end move");
           callback({
@@ -5302,6 +6049,7 @@ export const gameController = (io: Server, socket: Socket): void => {
         let res = -1;
 
         let boom = null;
+        let wasFlying = false;
 
         let isShoot = checkShoot(
           gameSession!,
@@ -5313,7 +6061,45 @@ export const gameController = (io: Server, socket: Socket): void => {
         if (isShoot) {
           console.log("shoted tank");
 
-          if ((_typeTanks[tank.type] as ITankType).shot.type === "repair") {
+          if (tank.isFlying) {
+            console.log("flying to ground tank");
+
+            wasFlying = true;
+            tank.isFlying = false;
+
+            if (
+              gameSession!.board[gameSession!.selected!.row][gameSession!.selected!.col]?.object[0]
+                ?.type === "mine" ||
+              (gameSession!.board[gameSession!.selected!.row][gameSession!.selected!.col]?.effect
+                ?.type === "hedg" &&
+                (
+                  gameSession!.board[gameSession!.selected!.row][gameSession!.selected!.col]
+                    ?.effect as IFire
+                ).isFire)
+            ) {
+              tank.isAlive = false;
+            }
+
+            if (
+              gameSession!.board[gameSession!.selected!.row][gameSession!.selected!.col]?.effect
+                ?.type === "mud" &&
+              !tank.isFlying
+            ) {
+              gameSession!.move = 1;
+            } else if (
+              gameSession!.board[gameSession!.selected!.row][gameSession!.selected!.col]?.effect
+                ?.type === "road" &&
+              !tank.isFlying
+            ) {
+              tank.isRoad = true;
+              gameSession!.move = (_typeTanks[tank.type] as ITankType).moves + 1;
+            }
+
+            gameSession!.board[gameSession!.selected!.row][gameSession!.selected!.col].object[0] =
+              tank;
+            gameSession!.board[gameSession!.selected!.row][gameSession!.selected!.col].object[2] =
+              null;
+          } else if ((_typeTanks[tank.type] as ITankType).shot.type === "repair") {
             (gameSession!.board[shoted!.row][shoted!.col]?.object![0] as ITank).isAlive = true;
             (gameSession!.board[shoted!.row][shoted!.col]?.object![0] as ITank).player =
               tank.player;
@@ -5360,6 +6146,7 @@ export const gameController = (io: Server, socket: Socket): void => {
               meltedIce(gameSession!.board, shoted);
             }
           } else {
+            console.log("standart shot");
             if ((_typeTanks[tank.type] as ITankType).shot.type === "boom") {
               const result = boomBoom(
                 gameSession!.board,
@@ -5407,6 +6194,16 @@ export const gameController = (io: Server, socket: Socket): void => {
                   (gameSession!.board[shoted!.row][shoted!.col]?.object![0] as ITank).isAlive =
                     false;
                 }
+                if (gameSession!.board[shoted!.row][shoted!.col]?.object?.[2]) {
+                  const shotedTank = gameSession!.board[shoted!.row][shoted!.col]
+                    ?.object![2] as ITank;
+
+                  shotedTank.isAlive = false;
+                  shotedTank.isFlying = false;
+
+                  gameSession!.board[shoted!.row][shoted!.col]!.object![0] = shotedTank;
+                  gameSession!.board[shoted!.row][shoted!.col]!.object![2] = null;
+                }
 
                 if (
                   gameSession!.board[shoted!.row][shoted!.col]?.object![0]?.type === "wRB" ||
@@ -5421,9 +6218,11 @@ export const gameController = (io: Server, socket: Socket): void => {
                   if (gameSession!.board[shoted!.row][shoted!.col]?.effect?.type === "wate") {
                     if (
                       gameSession!.board[shoted!.row][shoted!.col]?.object?.[0] ||
-                      gameSession!.board[shoted!.row][shoted!.col]?.object?.[1]
+                      gameSession!.board[shoted!.row][shoted!.col]?.object?.[1] ||
+                      gameSession!.board[shoted!.row][shoted!.col]?.object?.[2]
                     ) {
-                      gameSession!.board[shoted!.row][shoted!.col]!.object = [null, null];
+                      console.log("sank a dead tank");
+                      gameSession!.board[shoted!.row][shoted!.col]!.object = [null, null, null];
                     }
                   }
                 }
@@ -5433,7 +6232,7 @@ export const gameController = (io: Server, socket: Socket): void => {
         }
 
         if (!isEndMove && !isShoot) {
-          console.log("no repair or shot Pillbox");
+          console.log("no repair or shot Pillbox, Turret");
           callback({
             success: false,
             board: gameSession!.board,
@@ -5468,26 +6267,37 @@ export const gameController = (io: Server, socket: Socket): void => {
           return;
         }
 
-        if (
-          gameSession!.board[gameSession!.selected!.row][gameSession!.selected!.col]?.object?.[0] &&
-          (
-            _typeTanks[
-              gameSession!.board[gameSession!.selected!.row][gameSession!.selected!.col]!
-                .object![0]!.type
-            ] as ITankType
-          ).isDoubleShot &&
-          !gameSession!.wasShot
-        ) {
-          gameSession!.highlighted = setHighlighted(gameSession!, gameSession!.selected!);
-          gameSession!.wasShot = true;
+        if (wasFlying) {
+          gameSession!.selected!.index = 0;
+          if (tank.isAlive) {
+            gameSession!.highlighted = setHighlighted(gameSession!, gameSession!.selected!);
+          } else {
+            gameSession!.move = 0;
+            gameSession!.highlighted = new Set();
+          }
         } else {
-          gameSession!.isWhiteTurn = !gameSession!.isWhiteTurn;
-          gameSession!.prevBoard = structuredClone(gameSession!.board);
-          gameSession!.selected = null;
-          gameSession!.highlighted = new Set();
-          gameSession!.wasShot = false;
+          if (
+            gameSession!.board[gameSession!.selected!.row][gameSession!.selected!.col]
+              ?.object?.[0] &&
+            (
+              _typeTanks[
+                gameSession!.board[gameSession!.selected!.row][gameSession!.selected!.col]!
+                  .object![0]!.type
+              ] as ITankType
+            ).isDoubleShot &&
+            !gameSession!.wasShot
+          ) {
+            gameSession!.highlighted = setHighlighted(gameSession!, gameSession!.selected!);
+            gameSession!.wasShot = true;
+          } else {
+            gameSession!.isWhiteTurn = !gameSession!.isWhiteTurn;
+            gameSession!.prevBoard = structuredClone(gameSession!.board);
+            gameSession!.selected = null;
+            gameSession!.highlighted = new Set();
+            gameSession!.wasShot = false;
+          }
+          gameSession!.move = 0;
         }
-        gameSession!.move = 0;
 
         callback({
           success: true,
@@ -5550,16 +6360,23 @@ export const gameController = (io: Server, socket: Socket): void => {
         return;
       }
 
-      let tank = gameSession!.board[select!.row][select!.col]?.object?.[1] as ITank;
+      let index = 2;
+      let tank = gameSession!.board[select!.row][select!.col]?.object?.[2] as ITank;
+      if (!tank) {
+        tank = gameSession!.board[select!.row][select!.col]?.object?.[1] as ITank;
+        index = 1;
+      }
       if (!tank) {
         tank = gameSession!.board[select!.row][select!.col]?.object?.[0] as ITank;
+        index = 0;
       }
       if (!tank && (gameSession!.board[select!.row][select!.col]?.effect as ITank)) {
         tank = gameSession!.board[select!.row][select!.col]!.effect as ITank;
+        index = 0;
       }
 
-      const paramSelected = tank
-        ? { row: select!.row, col: select!.col, rotate: tank.rotate }
+      let paramSelected = tank
+        ? { row: select!.row, col: select!.col, rotate: tank.rotate, index: index }
         : null;
 
       let board: Board = [];
@@ -5588,23 +6405,46 @@ export const gameController = (io: Server, socket: Socket): void => {
             gameSession!.board = structuredClone(gameSession!.prevBoard);
             board = gameSession!.board;
           }
-          gameSession!.selected = { row: select!.row, col: select!.col, rotate: tank.rotate };
-          gameSession!.prevSelected = structuredClone(gameSession!.selected);
-          if (
-            gameSession!.board[gameSession!.selected.row][gameSession!.selected.col]?.effect
-              ?.type === "mud"
-          ) {
-            gameSession!.move = 1;
-          } else if (
-            gameSession!.board[gameSession!.selected.row][gameSession!.selected.col]?.effect
-              ?.type === "road"
-          ) {
-            tank.isRoad = true;
-            gameSession!.move = (_typeTanks[tank.type] as ITankType).moves + 1;
+          if (gameSession!.board[select!.row][select!.col]?.object?.[index]) {
+            gameSession!.selected = {
+              row: select!.row,
+              col: select!.col,
+              rotate: tank.rotate,
+              index: index,
+            };
+            gameSession!.prevSelected = structuredClone(gameSession!.selected);
+
+            if (
+              gameSession!.board[gameSession!.selected.row][gameSession!.selected.col]?.effect
+                ?.type === "mud" &&
+              !tank.isFlying
+            ) {
+              gameSession!.move = 1;
+            } else if (
+              gameSession!.board[gameSession!.selected.row][gameSession!.selected.col]?.effect
+                ?.type === "road" &&
+              !tank.isFlying
+            ) {
+              tank.isRoad = true;
+              gameSession!.move = (_typeTanks[tank.type] as ITankType).moves + 1;
+            } else {
+              gameSession!.move = (_typeTanks[tank.type] as ITankType).moves;
+            }
+            gameSession!.highlighted = setHighlighted(gameSession!, gameSession!.selected);
           } else {
-            gameSession!.move = (_typeTanks[tank.type] as ITankType).moves;
+            console.log("click the same tank, that moved");
+
+            gameSession!.selected = null;
+            gameSession!.prevSelected = null;
+            paramSelected = null;
+            gameSession!.highlighted = new Set<string>();
+            if (gameSession!.wasShot) {
+              let arr = Array.from(gameSession!.history);
+              arr.pop();
+              gameSession!.history = new Set(arr);
+            }
+            gameSession!.wasShot = false;
           }
-          gameSession!.highlighted = setHighlighted(gameSession!, gameSession!.selected);
         }
       }
 
@@ -5675,16 +6515,10 @@ export const gameController = (io: Server, socket: Socket): void => {
         return;
       }
 
-      const { row, col } = gameSession!.selected;
-      let index = 0;
-      let tank = gameSession!.board[row][col]?.object![0] as ITank;
-      if (!tank) {
-        tank = gameSession!.board[row][col]?.object![1] as ITank;
-        index = 1;
-      }
+      const { row, col, index } = gameSession!.selected;
+      let tank = gameSession!.board[row][col]?.object![index] as ITank;
       if (!tank && (gameSession!.board[row][col]?.effect as ITank)) {
         tank = gameSession!.board[row][col]!.effect as ITank;
-        index = 0;
       }
       const isOnBoat = (gameSession!.board[row][col]?.object?.[1] as ITank) ? true : false;
 
@@ -5740,6 +6574,7 @@ export const gameController = (io: Server, socket: Socket): void => {
         gameSession!.board[gameSession!.selected.row][gameSession!.selected.col]!.object = [
           null,
           null,
+          null,
         ];
         gameSession!.selected = null;
         gameSession!.highlighted = new Set<string>();
@@ -5759,7 +6594,7 @@ export const gameController = (io: Server, socket: Socket): void => {
           const newPushRow = newRow + vectorRow;
           const newPushCel = newCol + vectorCol;
 
-          gameSession!.board[newRow][newCol]!.object = [null, null];
+          gameSession!.board[newRow][newCol]!.object = [null, null, null];
           if (gameSession!.board[newPushRow][newPushCel]?.effect?.type !== "wate") {
             gameSession!.board[newPushRow][newPushCel]!.object = pushed;
           }
@@ -5810,19 +6645,21 @@ export const gameController = (io: Server, socket: Socket): void => {
         if (
           newRow < 0 ||
           newRow >= gameSession!.size ||
-          (gameSession!.board[newRow][newCol]?.object?.[0] &&
-            gameSession!.board[newRow][newCol]?.object![0]!.type !== "tree" &&
-            !(_typeTanks[gameSession!.board[newRow][newCol]!.object![0]!.type] as IObjectType)
-              .isCanMoveThrough) ||
-          (gameSession!.board[newRow][newCol]?.object?.[0]?.type === "tree" &&
-            !(_typeTanks[tank.type] as ITankType).isCutTree) ||
-          isBridge ||
-          (!isWater && !(_typeTanks[tank.type] as ITankType).isMoveGround) ||
-          isBoat ||
-          (isOnBoat &&
-            !isWater &&
-            gameSession!.move !== (_typeTanks[boat!.type] as ITankType).moves) ||
-          (isWater && tank.type === "bridge")
+          (!tank.isFlying &&
+            ((gameSession!.board[newRow][newCol]?.object?.[0] &&
+              gameSession!.board[newRow][newCol]?.object![0]!.type !== "tree" &&
+              !(_typeTanks[gameSession!.board[newRow][newCol]!.object![0]!.type] as IObjectType)
+                .isCanMoveThrough) ||
+              (gameSession!.board[newRow][newCol]?.object?.[0]?.type === "tree" &&
+                !(_typeTanks[tank.type] as ITankType).isCutTree) ||
+              isBridge ||
+              (!isWater && !(_typeTanks[tank.type] as ITankType).isMoveGround) ||
+              isBoat ||
+              (isOnBoat &&
+                !isWater &&
+                gameSession!.move !== (_typeTanks[boat!.type] as ITankType).moves) ||
+              (isWater && tank.type === "bridge"))) ||
+          (tank.isFlying && gameSession!.board[newRow][newCol]?.object?.[2])
         ) {
           callback({
             success: false,
@@ -5840,229 +6677,237 @@ export const gameController = (io: Server, socket: Socket): void => {
           tank.isCanTurn = true;
         }
 
-        gameSession!.board[gameSession!.selected.row][gameSession!.selected.col]!.object = [
-          null,
-          null,
-        ];
-        gameSession!.selected = { row: newRow, col: newCol, rotate: tank.rotate };
-        const object =
-          gameSession!.board[gameSession!.selected.row][gameSession!.selected.col]!.object;
+        gameSession!.board[gameSession!.selected.row][gameSession!.selected.col]!.object[index] =
+          null;
+
+        gameSession!.selected = { row: newRow, col: newCol, rotate: tank.rotate, index };
+        const object = structuredClone(
+          gameSession!.board[gameSession!.selected.row][gameSession!.selected.col]!.object,
+        );
+
         gameSession!.board[gameSession!.selected.row][gameSession!.selected.col]!.object![index] =
           tank;
 
         let isFireHedg = false;
         let isMoveRoad = false;
-        if (object![0]?.type === "mine") {
-          if ((_typeTanks[tank.type] as ITankType).isClearMine) {
-            console.log("clear mine");
-            tank.isAlive = true;
-            gameSession!.move -= 1;
-            gameSession!.highlighted = setHighlighted(gameSession!, gameSession!.selected);
-          } else {
-            console.log("boom mine");
-            tank.isAlive = false;
-            gameSession!.move = 0;
-            gameSession!.highlighted = new Set();
-          }
-        } else if (
-          gameSession!.board[gameSession!.selected.row][gameSession!.selected.col]?.effect?.type ===
-            "mud" ||
-          object![0]?.type === "tree"
-        ) {
-          console.log("mud or tree");
-          gameSession!.move = 0;
-          gameSession!.highlighted = setHighlighted(gameSession!, gameSession!.selected);
-        } else if (isWater) {
-          if (tank.type === "bB" || tank.type === "wB") {
-            console.log("build the bridge");
-            const object =
-              gameSession!.board[gameSession!.selected.row][gameSession!.selected.col]!.object;
-            gameSession!.board[gameSession!.selected.row][gameSession!.selected.col]!.object = [
-              null,
-              null,
-            ];
-            object![0]!.type = "bridge";
-            gameSession!.board[gameSession!.selected.row][gameSession!.selected.col]!.effect =
-              object![0];
-
-            gameSession!.move = 0;
-            gameSession!.highlighted = new Set();
-          } else if (!(_typeTanks[tank.type] as ITankType).isMoveWater) {
-            if (
-              gameSession!.board[gameSession!.selected.row][gameSession!.selected.col]?.object?.[1]
-            ) {
-              console.log("landing on boat");
-              gameSession!.move = 0;
+        if (!tank.isFlying) {
+          if (object![0]?.type === "mine") {
+            console.log("asdf");
+            if ((_typeTanks[tank.type] as ITankType).isClearMine) {
+              console.log("clear mine");
+              tank.isAlive = true;
+              gameSession!.move -= 1;
               gameSession!.highlighted = setHighlighted(gameSession!, gameSession!.selected);
             } else {
-              if (!isOnBoat) {
-                console.log("tank sank");
+              console.log("boom mine");
+              tank.isAlive = false;
+              gameSession!.move = 0;
+              gameSession!.highlighted = new Set();
+            }
+          } else if (
+            gameSession!.board[gameSession!.selected.row][gameSession!.selected.col]?.effect
+              ?.type === "mud" ||
+            object![0]?.type === "tree"
+          ) {
+            console.log("mud or tree");
+            gameSession!.move = 0;
+            gameSession!.highlighted = setHighlighted(gameSession!, gameSession!.selected);
+          } else if (isWater) {
+            if (tank.type === "bB" || tank.type === "wB") {
+              console.log("build the bridge");
+              const object =
+                gameSession!.board[gameSession!.selected.row][gameSession!.selected.col]!.object;
+              gameSession!.board[gameSession!.selected.row][gameSession!.selected.col]!.object = [
+                null,
+                null,
+                null,
+              ];
+              object![0]!.type = "bridge";
+              gameSession!.board[gameSession!.selected.row][gameSession!.selected.col]!.effect =
+                object![0];
 
-                res = checkWin(gameSession!.board, gameSession!.selected);
-                if (res > 0) {
-                  console.log("Kill Kinght");
-                  end = true;
-                  if (res === player) {
-                    win = false;
-                  } else {
-                    win = true;
-                  }
-                }
-
-                gameSession!.board[gameSession!.selected.row][gameSession!.selected.col]!.object = [
-                  null,
-                  null,
-                ];
+              gameSession!.move = 0;
+              gameSession!.highlighted = new Set();
+            } else if (!(_typeTanks[tank.type] as ITankType).isMoveWater) {
+              if (
+                gameSession!.board[gameSession!.selected.row][gameSession!.selected.col]
+                  ?.object?.[1]
+              ) {
+                console.log("landing on boat");
                 gameSession!.move = 0;
-                gameSession!.selected = null;
-                gameSession!.highlighted = new Set();
-              } else {
-                console.log("move on boat");
-                gameSession!.board[gameSession!.selected.row][
-                  gameSession!.selected.col
-                ]!.object[1] = boat;
-                gameSession!.move -= 1;
                 gameSession!.highlighted = setHighlighted(gameSession!, gameSession!.selected);
-              }
-            }
-          } else {
-            console.log("standart move water");
-            gameSession!.move -= 1;
-            gameSession!.highlighted = setHighlighted(gameSession!, gameSession!.selected);
-          }
-        } else if (tank.type === "bridge") {
-          console.log("unbuild the bridge");
-          gameSession!.board[row][col] = structuredClone(OBJECTS["wate"]);
-          let newType = "B";
-          if (tank.player === 1) {
-            newType = `w${newType}`;
-          } else {
-            newType = `b${newType}`;
-          }
-          tank.type = newType;
-
-          gameSession!.move = 0;
-          gameSession!.highlighted = new Set();
-        } else if (
-          gameSession!.board[gameSession!.selected.row][gameSession!.selected.col]?.effect?.type ===
-            "hedg" &&
-          (
-            gameSession!.board[gameSession!.selected.row][gameSession!.selected.col]
-              ?.effect as IFire
-          )?.isFire
-        ) {
-          console.log("move fire");
-          isFireHedg = true;
-
-          if (tank.isFire || !(_typeTanks[tank.type] as ITankType).isCanBurn) {
-            console.log("dead fire");
-
-            res = checkWin(gameSession!.board, gameSession!.selected);
-            if (res > 0) {
-              console.log("Kill Kinght");
-              end = true;
-              if (res === player) {
-                win = false;
               } else {
-                win = true;
+                if (!isOnBoat) {
+                  console.log("tank sank");
+
+                  res = checkWin(gameSession!.board, gameSession!.selected);
+                  if (res > 0) {
+                    console.log("Kill Kinght");
+                    end = true;
+                    if (res === player) {
+                      win = false;
+                    } else {
+                      win = true;
+                    }
+                  }
+
+                  gameSession!.board[gameSession!.selected.row][gameSession!.selected.col]!.object =
+                    [null, null, null];
+                  gameSession!.move = 0;
+                  gameSession!.selected = null;
+                  gameSession!.highlighted = new Set();
+                } else {
+                  console.log("move on boat");
+                  gameSession!.board[gameSession!.selected.row][
+                    gameSession!.selected.col
+                  ]!.object[1] = boat;
+                  gameSession!.move -= 1;
+                  gameSession!.highlighted = setHighlighted(gameSession!, gameSession!.selected);
+                }
               }
-            }
-
-            tank.isAlive = false;
-            gameSession!.move = 0;
-            gameSession!.highlighted = new Set();
-
-            //boom
-            if ((_typeTanks[tank.type] as ITankType).shot.type === "boom") {
-              const result = boomBoom(
-                gameSession!.board,
-                gameSession!.selected,
-                gameSession!.size,
-                player,
-              );
-              win = result.win;
-              end = result.end;
-              res = result.res;
-            }
-          } else {
-            console.log("move fire");
-            tank.isAlive = true;
-            tank.isFire = true;
-            gameSession!.move -= 1;
-            gameSession!.highlighted = new Set();
-          }
-        } else if (
-          gameSession!.board[gameSession!.selected.row][gameSession!.selected.col]?.effect?.type ===
-          "ice"
-        ) {
-          console.log("move ice");
-          if (!(_typeTanks[tank.type] as ITankType).isMoveIce) {
-            res = checkWin(gameSession!.board, gameSession!.selected);
-            if (res > 0) {
-              console.log("Kill Kinght");
-              end = true;
-              if (res === player) {
-                win = false;
-              } else {
-                win = true;
-              }
-            }
-
-            gameSession!.board[gameSession!.selected.row][gameSession!.selected.col] =
-              structuredClone(OBJECTS["wate"]);
-            gameSession!.selected = null;
-            gameSession!.move = 0;
-            gameSession!.highlighted = new Set();
-          } else {
-            gameSession!.move -= 1;
-            gameSession!.highlighted = setHighlighted(gameSession!, gameSession!.selected);
-          }
-        } else if (
-          gameSession!.board[gameSession!.selected.row][gameSession!.selected.col]?.object![0]
-            ?.type === "smok"
-        ) {
-          console.log("move smok");
-          gameSession!.move -= 1;
-          gameSession!.highlighted = setHighlighted(gameSession!, gameSession!.selected);
-        } else if (
-          gameSession!.board[gameSession!.selected.row][gameSession!.selected.col]?.effect?.type ===
-          "road"
-        ) {
-          console.log("move road");
-          isMoveRoad = true;
-
-          gameSession!.move -= 1;
-          gameSession!.highlighted = setHighlighted(gameSession!, gameSession!.selected);
-        } else {
-          if (isOnBoat) {
-            if (gameSession!.move === (_typeTanks[boat!.type] as ITankType).moves) {
-              console.log("land from boat to ground");
-              gameSession!.board[row][col]!.object[1] = boat;
-              gameSession!.move = (_typeTanks[tank!.type] as ITankType).moves;
+            } else {
+              console.log("standart move water");
               gameSession!.move -= 1;
               gameSession!.highlighted = setHighlighted(gameSession!, gameSession!.selected);
             }
-          } else {
-            console.log("standart move");
+          } else if (tank.type === "bridge") {
+            console.log("unbuild the bridge");
+            gameSession!.board[row][col] = structuredClone(OBJECTS["wate"]);
+            let newType = "B";
+            if (tank.player === 1) {
+              newType = `w${newType}`;
+            } else {
+              newType = `b${newType}`;
+            }
+            tank.type = newType;
+
+            gameSession!.move = 0;
+            gameSession!.highlighted = new Set();
+          } else if (
+            gameSession!.board[gameSession!.selected.row][gameSession!.selected.col]?.effect
+              ?.type === "hedg" &&
+            (
+              gameSession!.board[gameSession!.selected.row][gameSession!.selected.col]
+                ?.effect as IFire
+            )?.isFire
+          ) {
+            console.log("move fire");
+            isFireHedg = true;
+
+            if (tank.isFire || !(_typeTanks[tank.type] as ITankType).isCanBurn) {
+              console.log("dead fire");
+
+              res = checkWin(gameSession!.board, gameSession!.selected);
+              if (res > 0) {
+                console.log("Kill Kinght");
+                end = true;
+                if (res === player) {
+                  win = false;
+                } else {
+                  win = true;
+                }
+              }
+
+              tank.isAlive = false;
+              gameSession!.move = 0;
+              gameSession!.highlighted = new Set();
+
+              //boom
+              if ((_typeTanks[tank.type] as ITankType).shot.type === "boom") {
+                const result = boomBoom(
+                  gameSession!.board,
+                  gameSession!.selected,
+                  gameSession!.size,
+                  player,
+                );
+                win = result.win;
+                end = result.end;
+                res = result.res;
+              }
+            } else {
+              console.log("move fire");
+              tank.isAlive = true;
+              tank.isFire = true;
+              gameSession!.move -= 1;
+              gameSession!.highlighted = new Set();
+            }
+          } else if (
+            gameSession!.board[gameSession!.selected.row][gameSession!.selected.col]?.effect
+              ?.type === "ice"
+          ) {
+            console.log("move ice");
+            if (!(_typeTanks[tank.type] as ITankType).isMoveIce) {
+              res = checkWin(gameSession!.board, gameSession!.selected);
+              if (res > 0) {
+                console.log("Kill Kinght");
+                end = true;
+                if (res === player) {
+                  win = false;
+                } else {
+                  win = true;
+                }
+              }
+
+              gameSession!.board[gameSession!.selected.row][gameSession!.selected.col] =
+                structuredClone(OBJECTS["wate"]);
+              gameSession!.selected = null;
+              gameSession!.move = 0;
+              gameSession!.highlighted = new Set();
+            } else {
+              gameSession!.move -= 1;
+              gameSession!.highlighted = setHighlighted(gameSession!, gameSession!.selected);
+            }
+          } else if (
+            gameSession!.board[gameSession!.selected.row][gameSession!.selected.col]?.object![0]
+              ?.type === "smok"
+          ) {
+            console.log("move smok");
             gameSession!.move -= 1;
             gameSession!.highlighted = setHighlighted(gameSession!, gameSession!.selected);
+          } else if (
+            gameSession!.board[gameSession!.selected.row][gameSession!.selected.col]?.effect
+              ?.type === "road"
+          ) {
+            console.log("move road");
+            isMoveRoad = true;
+
+            gameSession!.move -= 1;
+            gameSession!.highlighted = setHighlighted(gameSession!, gameSession!.selected);
+          } else {
+            if (isOnBoat) {
+              if (gameSession!.move === (_typeTanks[boat!.type] as ITankType).moves) {
+                console.log("land from boat to ground");
+                gameSession!.board[row][col]!.object[1] = boat;
+                gameSession!.move = (_typeTanks[tank!.type] as ITankType).moves;
+                gameSession!.move -= 1;
+                gameSession!.highlighted = setHighlighted(gameSession!, gameSession!.selected);
+              }
+            } else {
+              console.log("standart move");
+              gameSession!.move -= 1;
+              gameSession!.highlighted = setHighlighted(gameSession!, gameSession!.selected);
+            }
           }
-        }
 
-        if (!isFireHedg && tank.isAlive) {
-          tank.isFire = false;
-        }
+          if (!isFireHedg && tank.isAlive) {
+            tank.isFire = false;
+          }
 
-        if (!isMoveRoad && tank.isRoad) {
+          if (!isMoveRoad && tank.isRoad) {
+            gameSession!.move -= 1;
+            tank.isRoad = false;
+
+            if (gameSession!.move < 0) {
+              gameSession!.board = structuredClone(gameSession!.prevBoard);
+              gameSession!.selected = null;
+              gameSession!.prevSelected = null;
+              gameSession!.highlighted = new Set<string>();
+            }
+          }
+        } else {
+          console.log("standart move air");
           gameSession!.move -= 1;
-          tank.isRoad = false;
-
-          if (gameSession!.move < 0) {
-            gameSession!.board = structuredClone(gameSession!.prevBoard);
-            gameSession!.selected = null;
-            gameSession!.prevSelected = null;
-            gameSession!.highlighted = new Set<string>();
-          }
+          gameSession!.highlighted = setHighlighted(gameSession!, gameSession!.selected);
         }
       }
 
@@ -6133,16 +6978,10 @@ export const gameController = (io: Server, socket: Socket): void => {
         return;
       }
 
-      const { row, col } = gameSession!.selected;
-      let index = 0;
-      let tank = gameSession!.board[row][col]?.object![0] as ITank;
-      if (!tank) {
-        tank = gameSession!.board[row][col]?.object![1] as ITank;
-        index = 1;
-      }
+      const { row, col, index } = gameSession!.selected;
+      let tank = gameSession!.board[row][col]?.object![index] as ITank;
       if (!tank && (gameSession!.board[row][col]?.effect as ITank)) {
         tank = gameSession!.board[row][col]!.effect as ITank;
-        index = 0;
       }
       const isOnBoat = (gameSession!.board[row][col]?.object?.[1] as ITank) ? true : false;
       const boat =
@@ -6222,6 +7061,7 @@ export const gameController = (io: Server, socket: Socket): void => {
         gameSession!.board[gameSession!.selected.row][gameSession!.selected.col]!.object = [
           null,
           null,
+          null,
         ];
         gameSession!.selected = null;
         gameSession!.highlighted = new Set<string>();
@@ -6251,7 +7091,8 @@ export const gameController = (io: Server, socket: Socket): void => {
         if (
           newRow < 0 ||
           newRow >= gameSession!.size ||
-          (gameSession!.board[newRow][newCol]?.object?.[0] &&
+          (!tank.isFlying &&
+            gameSession!.board[newRow][newCol]?.object?.[0] &&
             gameSession!.board[newRow][newCol]?.object![0]!.type !== "tree" &&
             !(_typeTanks[gameSession!.board[newRow][newCol]!.object![0]!.type] as IObjectType)
               .isCanMoveThrough) ||
@@ -6262,7 +7103,8 @@ export const gameController = (io: Server, socket: Socket): void => {
           (isOnBoat &&
             !isWater &&
             gameSession!.move !== (_typeTanks[boat!.type] as ITankType).moves) ||
-          (isWater && tank.type === "bridge")
+          (isWater && tank.type === "bridge") ||
+          (tank.isFlying && gameSession!.board[newRow][newCol]?.object?.[2])
         ) {
           callback({
             success: false,
@@ -6276,45 +7118,139 @@ export const gameController = (io: Server, socket: Socket): void => {
           return;
         }
 
-        gameSession!.board[gameSession!.selected.row][gameSession!.selected.col]!.object = [
-          null,
-          null,
-        ];
-        gameSession!.selected = { row: newRow, col: newCol, rotate: tank.rotate };
-        const object =
-          gameSession!.board[gameSession!.selected.row][gameSession!.selected.col]!.object;
+        gameSession!.board[gameSession!.selected.row][gameSession!.selected.col]!.object[index] =
+          null;
+
+        gameSession!.selected = { row: newRow, col: newCol, rotate: tank.rotate, index };
+        const object = structuredClone(
+          gameSession!.board[gameSession!.selected.row][gameSession!.selected.col]!.object,
+        );
         gameSession!.board[gameSession!.selected.row][gameSession!.selected.col]!.object![index] =
           tank;
 
         gameSession!.move = 0;
 
-        let isMoveRoad = false;
-        if (object![0]?.type === "mine") {
-          if ((_typeTanks[tank.type] as ITankType).isClearMine) {
-            tank.isAlive = true;
+        if (!tank.isFlying) {
+          let isMoveRoad = false;
+          if (object![0]?.type === "mine") {
+            if ((_typeTanks[tank.type] as ITankType).isClearMine) {
+              tank.isAlive = true;
+              gameSession!.highlighted = setHighlighted(gameSession!, gameSession!.selected);
+            } else {
+              tank.isAlive = false;
+              gameSession!.highlighted = new Set();
+            }
+          } else if (isWater) {
+            if (tank.type === "bB" || tank.type === "wB") {
+              console.log("build the bridge");
+              const object =
+                gameSession!.board[gameSession!.selected.row][gameSession!.selected.col]!.object;
+              gameSession!.board[gameSession!.selected.row][gameSession!.selected.col]!.object = [
+                null,
+                null,
+                null,
+              ];
+              object![0]!.type = "bridge";
+              gameSession!.board[gameSession!.selected.row][gameSession!.selected.col]!.effect =
+                object![0];
+
+              gameSession!.highlighted = new Set();
+            } else if (!(_typeTanks[tank.type] as ITankType).isMoveWater) {
+              if (!isOnBoat) {
+                console.log("tank sank");
+
+                res = checkWin(gameSession!.board, gameSession!.selected);
+                if (res > 0) {
+                  console.log("Kill Kinght");
+                  end = true;
+                  if (res === player) {
+                    win = false;
+                  } else {
+                    win = true;
+                  }
+                }
+
+                gameSession!.board[gameSession!.selected.row][gameSession!.selected.col]!.object = [
+                  null,
+                  null,
+                  null,
+                ];
+                gameSession!.highlighted = new Set();
+              } else {
+                console.log("move on boat");
+                gameSession!.board[gameSession!.selected.row][
+                  gameSession!.selected.col
+                ]!.object[1] = boat;
+                gameSession!.highlighted = setHighlighted(gameSession!, gameSession!.selected);
+              }
+            } else {
+              console.log("standart move water");
+              gameSession!.highlighted = setHighlighted(gameSession!, gameSession!.selected);
+            }
+          } else if (tank.type === "bridge") {
+            console.log("unbuild bridge");
+            gameSession!.board[row][col] = structuredClone(OBJECTS["wate"]);
+            let newType = "B";
+            if (tank.player === 1) {
+              newType = `w${newType}`;
+            } else {
+              newType = `b${newType}`;
+            }
+            tank.type = newType;
+
+            gameSession!.highlighted = new Set();
+          } else if (
+            gameSession!.board[gameSession!.selected.row][gameSession!.selected.col]?.effect
+              ?.type === "hedg" &&
+            (
+              gameSession!.board[gameSession!.selected.row][gameSession!.selected.col]
+                ?.effect as IFire
+            )?.isFire
+          ) {
+            if (tank.isFire || !(_typeTanks[tank.type] as ITankType).isCanBurn) {
+              console.log("dead fire");
+              tank.isAlive = false;
+              gameSession!.highlighted = new Set();
+
+              //boom
+              if ((_typeTanks[tank.type] as ITankType).shot.type === "boom") {
+                const result = boomBoom(
+                  gameSession!.board,
+                  gameSession!.selected,
+                  gameSession!.size,
+                  player,
+                );
+                win = result.win;
+                end = result.end;
+                res = result.res;
+              }
+            } else {
+              console.log("move fire");
+              tank.isAlive = true;
+              tank.isFire = true;
+              gameSession!.highlighted = new Set();
+            }
+          } else if (
+            gameSession!.board[gameSession!.selected.row][gameSession!.selected.col]?.object![0]
+              ?.type === "smok"
+          ) {
+            console.log("smok");
             gameSession!.highlighted = setHighlighted(gameSession!, gameSession!.selected);
-          } else {
-            tank.isAlive = false;
-            gameSession!.highlighted = new Set();
-          }
-        } else if (isWater) {
-          if (tank.type === "bB" || tank.type === "wB") {
-            console.log("build the bridge");
-            const object =
-              gameSession!.board[gameSession!.selected.row][gameSession!.selected.col]!.object;
-            gameSession!.board[gameSession!.selected.row][gameSession!.selected.col]!.object = [
-              null,
-              null,
-            ];
-            object![0]!.type = "bridge";
-            gameSession!.board[gameSession!.selected.row][gameSession!.selected.col]!.effect =
-              object![0];
+          } else if (
+            gameSession!.board[gameSession!.selected.row][gameSession!.selected.col]?.effect
+              ?.type === "road"
+          ) {
+            console.log("move road");
+            isMoveRoad = true;
 
-            gameSession!.highlighted = new Set();
-          } else if (!(_typeTanks[tank.type] as ITankType).isMoveWater) {
-            if (!isOnBoat) {
-              console.log("tank sank");
+            gameSession!.highlighted = setHighlighted(gameSession!, gameSession!.selected);
+          } else if (
+            gameSession!.board[gameSession!.selected.row][gameSession!.selected.col]?.effect
+              ?.type === "ice"
+          ) {
+            console.log("move ice");
 
+            if (!(_typeTanks[tank.type] as ITankType).isMoveIce) {
               res = checkWin(gameSession!.board, gameSession!.selected);
               if (res > 0) {
                 console.log("Kill Kinght");
@@ -6326,116 +7262,29 @@ export const gameController = (io: Server, socket: Socket): void => {
                 }
               }
 
-              gameSession!.board[gameSession!.selected.row][gameSession!.selected.col]!.object = [
-                null,
-                null,
-              ];
+              gameSession!.board[gameSession!.selected.row][gameSession!.selected.col] =
+                structuredClone(OBJECTS["wate"]);
+              gameSession!.selected = null;
               gameSession!.highlighted = new Set();
             } else {
-              console.log("move on boat");
-              gameSession!.board[gameSession!.selected.row][gameSession!.selected.col]!.object[1] =
-                boat;
               gameSession!.highlighted = setHighlighted(gameSession!, gameSession!.selected);
             }
           } else {
-            console.log("standart move water");
-            gameSession!.highlighted = setHighlighted(gameSession!, gameSession!.selected);
-          }
-        } else if (tank.type === "bridge") {
-          console.log("unbuild bridge");
-          gameSession!.board[row][col] = structuredClone(OBJECTS["wate"]);
-          let newType = "B";
-          if (tank.player === 1) {
-            newType = `w${newType}`;
-          } else {
-            newType = `b${newType}`;
-          }
-          tank.type = newType;
-
-          gameSession!.highlighted = new Set();
-        } else if (
-          gameSession!.board[gameSession!.selected.row][gameSession!.selected.col]?.effect?.type ===
-            "hedg" &&
-          (
-            gameSession!.board[gameSession!.selected.row][gameSession!.selected.col]
-              ?.effect as IFire
-          )?.isFire
-        ) {
-          if (tank.isFire || !(_typeTanks[tank.type] as ITankType).isCanBurn) {
-            console.log("dead fire");
-            tank.isAlive = false;
-            gameSession!.highlighted = new Set();
-
-            //boom
-            if ((_typeTanks[tank.type] as ITankType).shot.type === "boom") {
-              const result = boomBoom(
-                gameSession!.board,
-                gameSession!.selected,
-                gameSession!.size,
-                player,
-              );
-              win = result.win;
-              end = result.end;
-              res = result.res;
+            if (isOnBoat) {
+              console.log("land from boat to ground");
+              gameSession!.board[row][col]!.object[1] = boat;
+              gameSession!.highlighted = setHighlighted(gameSession!, gameSession!.selected);
+            } else {
+              console.log("standart move");
+              gameSession!.highlighted = setHighlighted(gameSession!, gameSession!.selected);
             }
-          } else {
-            console.log("move fire");
-            tank.isAlive = true;
-            tank.isFire = true;
-            gameSession!.highlighted = new Set();
           }
-        } else if (
-          gameSession!.board[gameSession!.selected.row][gameSession!.selected.col]?.object![0]
-            ?.type === "smok"
-        ) {
-          console.log("smok");
-          gameSession!.highlighted = setHighlighted(gameSession!, gameSession!.selected);
-        } else if (
-          gameSession!.board[gameSession!.selected.row][gameSession!.selected.col]?.effect?.type ===
-          "road"
-        ) {
-          console.log("move road");
-          isMoveRoad = true;
 
-          gameSession!.highlighted = setHighlighted(gameSession!, gameSession!.selected);
-        } else if (
-          gameSession!.board[gameSession!.selected.row][gameSession!.selected.col]?.effect?.type ===
-          "ice"
-        ) {
-          console.log("move ice");
-
-          if (!(_typeTanks[tank.type] as ITankType).isMoveIce) {
-            res = checkWin(gameSession!.board, gameSession!.selected);
-            if (res > 0) {
-              console.log("Kill Kinght");
-              end = true;
-              if (res === player) {
-                win = false;
-              } else {
-                win = true;
-              }
-            }
-
-            gameSession!.board[gameSession!.selected.row][gameSession!.selected.col] =
-              structuredClone(OBJECTS["wate"]);
-            gameSession!.selected = null;
-            gameSession!.highlighted = new Set();
-          } else {
-            gameSession!.highlighted = setHighlighted(gameSession!, gameSession!.selected);
+          if (!isMoveRoad && tank.isRoad) {
+            tank.isRoad = false;
           }
         } else {
-          if (isOnBoat) {
-            console.log("land from boat to ground");
-            gameSession!.board[row][col]!.object[1] = boat;
-            gameSession!.highlighted = setHighlighted(gameSession!, gameSession!.selected);
-          } else {
-            console.log("standart move");
-            gameSession!.highlighted = setHighlighted(gameSession!, gameSession!.selected);
-          }
-        }
-
-        if (!isMoveRoad && tank.isRoad) {
-          tank.isRoad = false;
+          gameSession!.highlighted = setHighlighted(gameSession!, gameSession!.selected);
         }
       }
 
@@ -6507,14 +7356,10 @@ export const gameController = (io: Server, socket: Socket): void => {
         return;
       }
 
-      const { row, col } = gameSession!.selected;
-      let index = 0;
-      let tank = gameSession!.board[row][col]?.object![0] as ITank;
-      if (!tank) {
-        tank = gameSession!.board[row][col]?.object![1] as ITank;
-        index = 1;
-      }
-      const isOnBoat = (gameSession!.board[row][col]?.object?.[1] as ITank) ? true : false;
+      const { row, col, index } = gameSession!.selected;
+      let tank = gameSession!.board[row][col]?.object![index] as ITank;
+      const isOnBoat =
+        !tank?.isFlying && (gameSession!.board[row][col]?.object?.[1] as ITank) ? true : false;
 
       if (tank) {
         if (
@@ -6525,7 +7370,11 @@ export const gameController = (io: Server, socket: Socket): void => {
         }
       }
 
-      if (!tank || gameSession!.board[row][col]?.effect?.type === "bridge" || !tank.isCanTurn) {
+      if (
+        !tank ||
+        (gameSession!.board[row][col]?.effect?.type === "bridge" && !tank.isFlying) ||
+        !tank.isCanTurn
+      ) {
         callback({
           success: false,
           board: [],
@@ -6547,7 +7396,7 @@ export const gameController = (io: Server, socket: Socket): void => {
 
       gameSession!.selected.rotate = tank.rotate;
       gameSession!.board[row][col]!.object![index] = tank;
-      if (gameSession!.board[row][col]!.object?.[1]) {
+      if (isOnBoat) {
         (gameSession!.board[row][col]!.object![1] as ITank).rotate = tank.rotate;
       }
 
@@ -6636,11 +7485,26 @@ export const gameController = (io: Server, socket: Socket): void => {
       console.log("shot not highligted");
       return false;
     }
-    const tank = board[selected!.row][selected!.col]!.object![0] as ITank;
+    const tank = board[selected!.row][selected!.col]!.object![selected!.index] as ITank;
+
+    if (tank.isFlying) {
+      return true;
+    }
+
+    let indexShoted = 1;
     let shotedTank = board[shoted!.row][shoted!.col]?.object?.[1] as ITank;
     if (!shotedTank) {
       shotedTank = board[shoted!.row][shoted!.col]?.object?.[0] as ITank;
+      indexShoted = 0;
     }
+    if (!shotedTank) {
+      if ((_typeTanks[tank.type] as ITankType).isShotAir) {
+        shotedTank = board[shoted!.row][shoted!.col]?.object?.[2] as ITank;
+        indexShoted = 2;
+      }
+    }
+
+    const isShotGround = (typeTanks[tank.type] as ITankType).isShotGround;
 
     if (tank) {
       if ((_typeTanks[tank.type] as ITankType).shot.type === "fire") {
@@ -6652,17 +7516,17 @@ export const gameController = (io: Server, socket: Socket): void => {
       }
     }
 
-    if (tank && (_typeTanks[tank.type] as ITankType).shot.type === "mine") {
+    if (tank && (_typeTanks[tank.type] as ITankType).shot.type === "mine" && isShotGround) {
       console.log("planted mine");
       return true;
     }
 
-    if (tank && (_typeTanks[tank.type] as ITankType).shot.type === "boom") {
+    if (tank && (_typeTanks[tank.type] as ITankType).shot.type === "boom" && isShotGround) {
       console.log("boom!!!");
       return true;
     }
 
-    if (tank && (_typeTanks[tank.type] as ITankType).shot.type === "smoke") {
+    if (tank && (_typeTanks[tank.type] as ITankType).shot.type === "smoke" && isShotGround) {
       const row = Math.abs(selected!.row - shoted!.row);
       const col = Math.abs(selected!.col - shoted!.col);
 
@@ -6678,7 +7542,20 @@ export const gameController = (io: Server, socket: Socket): void => {
       }
     }
 
-    if (tank && shotedTank && tank?.rotate >= 0 && shotedTank?.rotate >= 0) {
+    if (tank && (_typeTanks[tank.type] as ITankType).isShotAir && indexShoted === 2) {
+      let row = Math.abs(selected!.row - shoted!.row);
+      let col = Math.abs(selected!.col - shoted!.col);
+      if (row <= 3 && col <= 3) {
+        if (tank.player === shotedTank.player) {
+          console.log("friend shot air");
+          return false;
+        }
+        return true;
+      }
+      return false;
+    }
+
+    if (tank && shotedTank && tank?.rotate >= 0 && shotedTank?.rotate >= 0 && isShotGround) {
       if ((_typeTanks[tank.type] as ITankType).shot.type === "repair" && !shotedTank.isAlive) {
         console.log("repair");
         return true;
@@ -6791,6 +7668,18 @@ export const gameController = (io: Server, socket: Socket): void => {
   function checkEndMove(gameSession: GameSession): boolean {
     if (gameSession!.selected === null || gameSession!.prevSelected === null) return false;
     if (
+      (gameSession!.board[gameSession!.selected.row][gameSession!.selected.col].object?.[0] &&
+        gameSession!.board[gameSession!.selected.row][gameSession!.selected.col].object?.[0]
+          ?.type !== "mine" &&
+        gameSession!.board[gameSession!.selected.row][gameSession!.selected.col].object?.[0]
+          ?.type !== "smok" &&
+        gameSession!.board[gameSession!.selected.row][gameSession!.selected.col].object![2]) ||
+      (gameSession!.board[gameSession!.selected.row][gameSession!.selected.col].object?.[1] &&
+        gameSession!.board[gameSession!.selected.row][gameSession!.selected.col].object![2])
+    ) {
+      return false;
+    }
+    if (
       (gameSession!.board[gameSession!.selected.row][gameSession!.selected.col].object![0] as ITank)
         ?.isFire
     ) {
@@ -6851,8 +7740,38 @@ export const gameController = (io: Server, socket: Socket): void => {
     size: number,
     move: number,
     typeTank: ITankType,
+    tank: ITank,
   ) {
-    if (typeShot === "tank") {
+    if (tank.isFlying) {
+      console.log("cast isFlying");
+      if (
+        move !== typeTank.moves ||
+        (board[startRow][startCol].object?.[0] &&
+          board[startRow][startCol].object?.[0].type !== "mine" &&
+          board[startRow][startCol].object?.[0].type !== "smok") ||
+        board[startRow][startCol].object?.[1] ||
+        board[startRow][startCol]?.effect?.type === "wate" ||
+        board[startRow][startCol]?.effect?.type === "bridge"
+      ) {
+        return;
+      } else {
+        set.add(`${startRow},${startCol}`);
+      }
+    } else if (typeShot === "tank") {
+      if (typeTank.isShotAir) {
+        //shot air
+        let rs = startRow + dr;
+        let cs = startCol + dc;
+        if (rs < 0 || rs >= size || cs < 0 || cs >= size) return;
+
+        for (let d = 1; d <= 3; d++) {
+          const r = startRow + dr * d;
+          const c = startCol + dc * d;
+          if (r < 0 || r >= size || c < 0 || c >= size) break;
+          set.add(`${r},${c}`);
+        }
+      }
+
       const rs = startRow + dr;
       const cs = startCol + dc;
       if (rs < 0 || rs >= size || cs < 0 || cs >= size) return;
@@ -7159,6 +8078,15 @@ export const gameController = (io: Server, socket: Socket): void => {
 
         if (!isShotThrough || (isLowSilhouetteTank && isLowSilhouette)) return;
       }
+    } else if (typeShot === "area") {
+      for (let y = startDist - endDist - 1; y <= endDist; y++) {
+        for (let x = startDist - endDist - 1; x <= endDist; x++) {
+          const r = startRow + y;
+          const c = startCol + x;
+          if (r < 0 || r >= size || c < 0 || c >= size || (y === 0 && x === 0)) continue;
+          set.add(`${r},${c}`);
+        }
+      }
     }
   }
 
@@ -7167,7 +8095,10 @@ export const gameController = (io: Server, socket: Socket): void => {
     if (!selected || selected.rotate === undefined) return set;
 
     const { row, col } = selected;
-    const tank = gameSession.board?.[row]?.[col]?.object![0] as ITank;
+    let tank = gameSession.board?.[row]?.[col]?.object![2] as ITank;
+    if (!tank) {
+      tank = gameSession.board?.[row]?.[col]?.object![0] as ITank;
+    }
     if (!tank) return set;
     const isOnBoat = (gameSession.board?.[row]?.[col]?.object?.[1] as ITank) ? true : false;
 
@@ -7192,7 +8123,7 @@ export const gameController = (io: Server, socket: Socket): void => {
       typeTank.shot.type === "smoke"
     ) {
       front = DIRS_ROTATE[tank.rotate as keyof typeof DIRS_ROTATE];
-      if (!isOnBoat && typeTank.shot.sides > 1) {
+      if (!isOnBoat && typeTank.shot.sides > 1 && !tank.isFlying) {
         left = DIRS_ROTATE[((tank.rotate - 45 + 360) % 360) as keyof typeof DIRS_ROTATE];
         right = DIRS_ROTATE[((tank.rotate + 45) % 360) as keyof typeof DIRS_ROTATE];
       }
@@ -7220,6 +8151,8 @@ export const gameController = (io: Server, socket: Socket): void => {
       rRight = DIRS_ROTATE[((tank.rotate + 90) % 360) as keyof typeof DIRS_ROTATE];
     } else if (typeTank.shot.type === "mine") {
       back = DIRS_ROTATE[((tank.rotate + 180) % 360) as keyof typeof DIRS_ROTATE];
+    } else if (typeTank.shot.type === "area") {
+      front = DIRS_ROTATE[tank.rotate as keyof typeof DIRS_ROTATE];
     }
 
     for (const dir of [front, left, right, back, bLeft, bRight, lLeft, rRight]) {
@@ -7236,6 +8169,7 @@ export const gameController = (io: Server, socket: Socket): void => {
           gameSession.size,
           gameSession.move,
           typeTank,
+          tank,
         );
       }
     }
@@ -7446,7 +8380,7 @@ export const gameController = (io: Server, socket: Socket): void => {
             }
 
             if (cell?.effect?.type === "wate") {
-              cell!.object = [null, null];
+              cell!.object = [null, null, null];
             }
 
             let res = checkWin(board, { row: row, col: col });
@@ -7464,7 +8398,7 @@ export const gameController = (io: Server, socket: Socket): void => {
       }
     }
 
-    board[coord!.row][coord!.col].object = [null, null];
+    board[coord!.row][coord!.col].object = [null, null, null];
 
     return { res: result, win: win };
   }
@@ -7511,5 +8445,17 @@ export const gameController = (io: Server, socket: Socket): void => {
 
     console.log(`playersGame ${playersGame.size}`);
     console.log(`gamesSession ${gamesSession.size}`);
+  }
+
+  //shot air with (ground and air) unit
+  function checkShotBackLine(
+    board: Board,
+    startRow: number,
+    startCol: number,
+    [dr, dc]: number[],
+    shotedRow: number,
+    shotedCol: number,
+  ): boolean {
+    return false;
   }
 };

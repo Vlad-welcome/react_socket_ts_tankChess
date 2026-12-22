@@ -13,7 +13,7 @@ export interface ITankShot {
   sides: number;
   min: number;
   max: number;
-  type: "tank" | "arta" | "repair" | "fire" | "smoke" | "mine" | "boom" | "squad";
+  type: "tank" | "arta" | "repair" | "fire" | "smoke" | "mine" | "boom" | "squad" | "area";
 }
 
 export interface ILowSilhouette {
@@ -47,6 +47,8 @@ export interface ITankType extends ILowSilhouette, IShotThrough, IPush {
   isMoveGround: boolean;
   isLandLightBoat: boolean;
   isLandHeavyBoat: boolean;
+  isShotAir: boolean;
+  isShotGround: boolean;
 }
 
 export interface IObjectType extends IShotThrough, ILowSilhouette, IPush {
@@ -70,6 +72,7 @@ export interface ITank {
   isFire: boolean;
   isRoad: boolean;
   isCanTurn: boolean;
+  isFlying: boolean;
 }
 export interface IWall {
   type: string;
@@ -78,7 +81,7 @@ export interface IFire extends IWall {
   isFire: boolean;
 }
 export interface ICell {
-  object: [ITank | IWall | null, ITank | IWall | null];
+  object: [ITank | IWall | null, ITank | IWall | null, ITank | null];
   effect: ITank | IWall | IFire | null;
 }
 export type Cell = ICell;
@@ -92,6 +95,7 @@ export type Coord = ICoord | null;
 
 export interface ISelected extends ICoord {
   rotate: number;
+  index: number;
 }
 export type Selected = ISelected | null;
 

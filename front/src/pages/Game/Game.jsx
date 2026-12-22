@@ -205,6 +205,14 @@ export const Game = () => {
                   <div className="list-group-item py-1" hidden={!game.description}>
                     <span>{game.description}</span>
                   </div>
+
+                  <div className="list-group-item py-1" hidden={!game.isShotAir}>
+                    <span>- ПВО</span>
+                  </div>
+
+                  <div className="list-group-item py-1" hidden={!game.isFlying}>
+                    <span>- Летает</span>
+                  </div>
                 </div>
               </div>
 

@@ -371,6 +371,8 @@ export function useGame(username) {
   const [isLandLightBoat, setIsLandLightBoat] = useState("");
   const [isLandHeavyBoat, setIsLandHeavyBoat] = useState("");
   const [description, setDescription] = useState("");
+  const [isFlying, setIsFlying] = useState("");
+  const [isShotAir, setIsShotAir] = useState("");
 
   const [history, setHistory] = useState();
 
@@ -398,8 +400,10 @@ export function useGame(username) {
           const col = response.selected.col;
 
           let t = response.board[row][col].object;
-          if (t?.[0] || t?.[1]) {
-            if (t?.[0]) {
+          if (t?.[0] || t?.[1] || t?.[2]) {
+            if (t?.[2]) {
+              setParams(t[2], null, t[2].type, null, response.move);
+            } else if (t?.[0]) {
               setParams(t[0], t[1], t[0].type, null, response.move);
             } else {
               setParams(t[1], null, t[1].type, null, response.move);
@@ -441,8 +445,10 @@ export function useGame(username) {
           const col = response.selected.col;
 
           let t = response.board[row][col].object;
-          if (t?.[0] || t?.[1]) {
-            if (t?.[0]) {
+          if (t?.[0] || t?.[1] || t?.[2]) {
+            if (t?.[2]) {
+              setParams(t[2], null, t[2].type, null, response.move);
+            } else if (t?.[0]) {
               setParams(t[0], t[1], t[0].type, null, response.move);
             } else {
               setParams(t[1], null, t[1].type, null, response.move);
@@ -484,8 +490,10 @@ export function useGame(username) {
           const col = response.selected.col;
 
           let t = response.board[row][col].object;
-          if (t?.[0] || t?.[1]) {
-            if (t?.[0]) {
+          if (t?.[0] || t?.[1] || t?.[2]) {
+            if (t?.[2]) {
+              setParams(t[2], null, t[2].type, null, response.move);
+            } else if (t?.[0]) {
               setParams(t[0], t[1], t[0].type, null, response.move);
             } else {
               setParams(t[1], null, t[1].type, null, response.move);
@@ -528,8 +536,10 @@ export function useGame(username) {
           const col = response.selected.col;
 
           let t = response.board[row][col].object;
-          if (t?.[0] || t?.[1]) {
-            if (t?.[0]) {
+          if (t?.[0] || t?.[1] || t?.[2]) {
+            if (t?.[2]) {
+              setParams(t[2], null, t[2].type, null, response.move);
+            } else if (t?.[0]) {
               setParams(t[0], t[1], t[0].type, null, response.move);
             } else {
               setParams(t[1], null, t[1].type, null, response.move);
@@ -600,11 +610,13 @@ export function useGame(username) {
           if (!response.selected) {
             if (response.paramSelected) {
               let t = board[row][col].object;
-              if (!(t?.[0] || t?.[1])) {
+              if (!(t?.[0] || t?.[1] || t?.[2])) {
                 t = board[row][col].effect;
                 setParams(t, null, t.type, response.paramSelected);
               } else {
-                if (t?.[0]) {
+                if (t?.[2]) {
+                  setParams(t[2], null, t[2].type, response.paramSelected);
+                } else if (t?.[0]) {
                   setParams(t[0], t[1], t[0].type, response.paramSelected);
                 } else {
                   setParams(t[1], null, t[1].type, response.paramSelected);
@@ -615,11 +627,13 @@ export function useGame(username) {
             }
           } else {
             let t = board[row][col].object;
-            if (!(t?.[0] || t?.[1])) {
+            if (!(t?.[0] || t?.[1] || t?.[2])) {
               t = board[row][col].effect;
               setParams(t, null, t.type, null, response.move);
             } else {
-              if (t?.[0]) {
+              if (t?.[2]) {
+                setParams(t[2], null, t[2].type, null, response.move);
+              } else if (t?.[0]) {
                 setParams(t[0], t[1], t[0].type, null, response.move);
               } else {
                 setParams(t[1], null, t[1].type, null, response.move);
@@ -680,6 +694,8 @@ export function useGame(username) {
       setIsLandHeavyBoat("");
       setParamSelected(null);
       setDescription("");
+      setIsFlying("");
+      setIsShotAir("");
     } else {
       console.log("type: ", type);
 
@@ -807,6 +823,8 @@ export function useGame(username) {
       );
       setIsLandLightBoat(typeTanks[type]?.isLandLightBoat ?? "");
       setIsLandHeavyBoat(typeTanks[type]?.isLandHeavyBoat ?? "");
+      setIsShotAir(typeTanks[type]?.isShotAir ?? "");
+      setIsFlying(tank.isFlying);
     }
   }
 
@@ -834,6 +852,9 @@ export function useGame(username) {
 
       const object2 = objects ? objects[1] : null;
       const isAlly2 = object2?.player === player && object2?.isAlive;
+
+      const object3 = objects ? objects[2] : null;
+      const isAlly3 = object3?.player === player && object3?.isAlive;
       cells.push(
         <div
           key={`${row}-${col}`}
@@ -845,6 +866,7 @@ export function useGame(username) {
             isHighlighted && "highlight",
             isAlly && !isSelected && turn && "ally",
             isAlly2 && !isSelected && turn && "ally",
+            isAlly3 && !isSelected && turn && "ally",
             isDeadAlly && "deadAlly",
             isDeadEnemy && "deadEnemy",
           ]
@@ -886,6 +908,24 @@ export function useGame(username) {
                   SIZE === 12 ? "7.1vh" : SIZE === 16 ? "5.4vh" : SIZE === 20 ? "4.4vh" : "3.6vh",
               }}
             />
+          )}
+
+          {object3 && typeTanks?.[object3.type]?.img && (
+            <div>
+              <img
+                src={typeTanks[object3.type].img}
+                alt=""
+                className={["overlay-img air"].filter(Boolean).join(" ")}
+                draggable={false}
+                loading="eager"
+                style={{
+                  transform: `rotate(${object3?.rotate || 0}deg)`,
+                  "--img-size":
+                    SIZE === 12 ? "7.1vh" : SIZE === 16 ? "5.4vh" : SIZE === 20 ? "4.4vh" : "3.6vh",
+                }}
+              />
+              <div className="polygon"></div>
+            </div>
           )}
 
           {effect && typeTanks?.[effect.type]?.img && (
@@ -955,5 +995,7 @@ export function useGame(username) {
     sorterMap,
     setSorterMap,
     description,
+    isShotAir,
+    isFlying,
   };
 }
