@@ -23,7 +23,6 @@ import fs from "fs";
 import path from "node:path";
 import { isSea } from "node:sea";
 import { fileURLToPath } from "node:url";
-import { createBrotliCompress } from "node:zlib";
 
 const DIRS = {
   "-1,0": 0,
@@ -6051,6 +6050,7 @@ export const gameController = (io: Server, socket: Socket): void => {
         let boom = null;
         let wasFlying = false;
 
+        let isCanShotGroundWithAir = true;
         let isShoot = checkShoot(
           gameSession!,
           gameSession!.board,
@@ -6175,7 +6175,43 @@ export const gameController = (io: Server, socket: Socket): void => {
                 }
               }
 
-              if (!launchSmoke) {
+              if (
+                (_typeTanks[tank.type] as ITankType).isShotAir &&
+                (_typeTanks[tank.type] as ITankType).isShotGround &&
+                !gameSession!.board[shoted!.row][shoted!.col].object?.[2]
+              ) {
+                //check shot ground weapon
+                let row = shoted!.row - gameSession!.selected!.row;
+                let col = shoted!.col - gameSession!.selected!.col;
+
+                if (row !== 0) {
+                  if (row > 0) {
+                    row = 1;
+                  } else if (row < 0) {
+                    row = -1;
+                  }
+                }
+
+                if (col !== 0) {
+                  if (col > 0) {
+                    col = 1;
+                  } else if (col < 0) {
+                    col = -1;
+                  }
+                }
+
+                isCanShotGroundWithAir = checkShotLine(
+                  gameSession.board,
+                  gameSession!.selected!.row,
+                  gameSession!.selected!.col,
+                  [row, col],
+                  shoted!.row,
+                  shoted!.col,
+                  _typeTanks[tank.type] as ITankType,
+                );
+              }
+
+              if (!launchSmoke && isCanShotGroundWithAir) {
                 res = checkWin(gameSession!.board, shoted);
                 if (res > 0) {
                   console.log("Kill Kinght");
@@ -6246,7 +6282,7 @@ export const gameController = (io: Server, socket: Socket): void => {
           return;
         }
 
-        if (isShoot) {
+        if (isShoot && isCanShotGroundWithAir) {
           if (boom) {
             addHistory(gameSession!, gameSession!.selected);
           } else {
@@ -7550,6 +7586,7 @@ export const gameController = (io: Server, socket: Socket): void => {
           console.log("friend shot air");
           return false;
         }
+        console.log("shot air");
         return true;
       }
       return false;
@@ -7645,18 +7682,21 @@ export const gameController = (io: Server, socket: Socket): void => {
         if (damage > (typeTanks[shotedTank.type] as ITankType).armor.back) {
           return true;
         }
+        console.log("damage <= armor, can't destroy");
         return false;
       } else if (side === 0) {
         console.log("front");
         if (damage > (typeTanks[shotedTank.type] as ITankType).armor.front) {
           return true;
         }
+        console.log("damage <= armor, can't destroy");
         return false;
       } else {
+        console.log("side");
         if (damage > (typeTanks[shotedTank.type] as ITankType).armor.side) {
-          console.log("side");
           return true;
         }
+        console.log("damage <= armor, can't destroy");
         return false;
       }
     }
@@ -8448,14 +8488,93 @@ export const gameController = (io: Server, socket: Socket): void => {
   }
 
   //shot air with (ground and air) unit
-  function checkShotBackLine(
+  function checkShotLine(
     board: Board,
     startRow: number,
     startCol: number,
     [dr, dc]: number[],
     shotedRow: number,
     shotedCol: number,
+    typeTank: ITankType,
   ): boolean {
-    return false;
+    console.log("checkShotLine");
+    const rs = startRow + dr;
+    const cs = startCol + dc;
+
+    let isShotThrough = true;
+    let isLowSilhouette = false;
+    let isLowSilhouetteTank = typeTank.isLowSilhouette;
+
+    let cell = board?.[rs]?.[cs];
+    if (cell) {
+      if (cell?.effect) {
+        isShotThrough = (_typeTanks[cell.effect.type] as IShotThrough).isShotThrough;
+      }
+
+      if (isShotThrough && cell?.object?.[0]) {
+        isShotThrough = (_typeTanks[cell.object![0]!.type] as IShotThrough).isShotThrough;
+        if (!isLowSilhouette) {
+          isLowSilhouette = (_typeTanks[cell.object![0]!.type] as ILowSilhouette).isLowSilhouette;
+        }
+      }
+
+      if (isShotThrough && cell?.object?.[1]) {
+        if (!isLowSilhouette) {
+          isLowSilhouette = (_typeTanks[cell.object![1]!.type] as ILowSilhouette).isLowSilhouette;
+        }
+      }
+    }
+
+    if (isLowSilhouetteTank && isLowSilhouette) {
+      isShotThrough = false;
+    }
+
+    if (!isShotThrough) return false;
+
+    let d = 2;
+    while (true) {
+      const r = startRow + dr * d;
+      const c = startCol + dc * d;
+
+      if ((r === shotedRow && c === shotedCol) || d > 20) return true;
+
+      cell = board?.[r]?.[c];
+      let lowSilhouetteTank = false;
+      if (cell) {
+        if (cell?.effect) {
+          isShotThrough = (_typeTanks[cell.effect.type] as IShotThrough).isShotThrough;
+        }
+
+        if (isShotThrough && cell?.object?.[0]) {
+          isShotThrough = (_typeTanks[cell.object![0]!.type] as IShotThrough).isShotThrough;
+          lowSilhouetteTank = (_typeTanks[cell.object![0]!.type] as ILowSilhouette).isLowSilhouette;
+        }
+
+        if (isShotThrough && cell?.object?.[1]) {
+          if (!lowSilhouetteTank) {
+            lowSilhouetteTank = (_typeTanks[cell.object![1].type] as ILowSilhouette)
+              .isLowSilhouette;
+          }
+        }
+      }
+
+      if (cell) {
+        if (isShotThrough && cell?.object?.[0]) {
+          if (!isLowSilhouette) {
+            isLowSilhouette = (_typeTanks[cell.object![0]!.type] as ILowSilhouette).isLowSilhouette;
+          }
+        }
+
+        if (isShotThrough && cell?.object?.[1]) {
+          if (!isLowSilhouette) {
+            isLowSilhouette = (_typeTanks[cell.object![1].type] as ILowSilhouette).isLowSilhouette;
+          }
+        }
+      }
+
+      if (!isShotThrough || (isLowSilhouetteTank && isLowSilhouette)) return false;
+
+      d++;
+    }
   }
 };

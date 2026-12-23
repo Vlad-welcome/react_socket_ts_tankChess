@@ -373,6 +373,7 @@ export function useGame(username) {
   const [description, setDescription] = useState("");
   const [isFlying, setIsFlying] = useState("");
   const [isShotAir, setIsShotAir] = useState("");
+  const [isShotGround, setIsShotGround] = useState("");
 
   const [history, setHistory] = useState();
 
@@ -696,6 +697,7 @@ export function useGame(username) {
       setDescription("");
       setIsFlying("");
       setIsShotAir("");
+      setIsShotGround("");
     } else {
       console.log("type: ", type);
 
@@ -825,6 +827,7 @@ export function useGame(username) {
       setIsLandHeavyBoat(typeTanks[type]?.isLandHeavyBoat ?? "");
       setIsShotAir(typeTanks[type]?.isShotAir ?? "");
       setIsFlying(tank.isFlying);
+      setIsShotGround(typeTanks[type]?.isShotGround ?? "");
     }
   }
 
@@ -997,5 +1000,6 @@ export function useGame(username) {
     description,
     isShotAir,
     isFlying,
+    isShotGround,
   };
 }
