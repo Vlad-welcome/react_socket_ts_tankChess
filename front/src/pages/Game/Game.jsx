@@ -37,12 +37,11 @@ export const Game = () => {
   }, [game.history]);
 
   const mapOptions = useMemo(
-    () =>
-      game?.maps
-        ?.filter((name) => name.includes(`_${game.sorterMap}`))
-        ?.map((name) => ({ value: name, label: name })),
-    [game.maps, game.sorterMap],
+    () => game?.maps?.map((name) => ({ value: name, label: name })),
+    [game.maps],
   );
+
+  const sorterOptions = useMemo(() => game?.sorters?.map((name) => ({ value: name, label: name })));
 
   const isMobile = useMediaQuery({ query: "(max-width: 767.98px)" }); //md
 
@@ -436,27 +435,15 @@ export const Game = () => {
                 noOptionsMessage={() => "Нет карт"}
               />
 
-              <select
-                className="form-select w-auto"
-                value={game.sorterMap ?? ""}
-                onChange={(e) => game.setSorterMap(e.target.value)}
-              >
-                <option key="all" value="">
-                  Все
-                </option>
-                <option key="12" value="12">
-                  12
-                </option>
-                <option key="16" value="16">
-                  16
-                </option>
-                <option key="20" value="20">
-                  20
-                </option>
-                <option key="24" value="24">
-                  24
-                </option>
-              </select>
+              <Select
+                className="col-3"
+                options={sorterOptions}
+                value={game.sorterMap ? { value: game.sorterMap, label: game.sorterMap } : null}
+                onChange={(opt) => game.onChangeSorterMap(opt?.value ?? null)}
+                isSearchable={false}
+                maxMenuHeight={290}
+                menuPlacement="auto"
+              />
             </div>
 
             <img

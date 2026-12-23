@@ -23,4 +23,5 @@ export const Events = {
   MOVE_BACK: "tank:move_back",
   TANK_ROTATE: "tank:rotate",
   CONTINUE_GAME: "game:continue",
+  FILTER_MAP: "map:filter",
 };

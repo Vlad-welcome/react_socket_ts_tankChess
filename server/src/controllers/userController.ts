@@ -1,5 +1,6 @@
 import type { Server, Socket } from "socket.io";
 import userService from "../services/userService.js";
+import mapService from "../services/mapService.js";
 import { Events } from "../socketEvents.js";
 
 import { isSea } from "node:sea";
@@ -90,19 +91,7 @@ export const userController = (io: Server, socket: Socket): void => {
         userService.add(name, socket.id);
       }
 
-      let maps: string[] = [];
-      let pathToMaps: string;
-      if (isSea()) {
-        pathToMaps = path.join(__dirname, "maps");
-      } else {
-        const __dirname = path.dirname(fileURLToPath(import.meta.url));
-        pathToMaps = path.join(__dirname, "..", "..", "maps");
-      }
-
-      maps = fs
-        .readdirSync(pathToMaps)
-        .filter((file) => file.endsWith(".txt") && !file.startsWith("_"))
-        .map((file) => file.replace(/\.txt$/, ""));
+      const maps = mapService.getAll();
 
       let game = false;
       if (playersGame.get(name)) {

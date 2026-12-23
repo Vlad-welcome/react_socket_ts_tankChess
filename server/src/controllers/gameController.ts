@@ -23,6 +23,7 @@ import fs from "fs";
 import path from "node:path";
 import { isSea } from "node:sea";
 import { fileURLToPath } from "node:url";
+import mapService from "../services/mapService.js";
 
 const DIRS = {
   "-1,0": 0,
@@ -7506,6 +7507,15 @@ export const gameController = (io: Server, socket: Socket): void => {
       if (end) {
         clearSession(enemyPlayer);
       }
+    },
+  );
+
+  socket.on(
+    Events.FILTER_MAP,
+    (sorter: string, callback: (res: { success: boolean; maps: string[] }) => void) => {
+      console.log("Server Events.FILTER_MAP");
+      const maps = mapService.getSorter(sorter);
+      callback({ success: true, maps: maps });
     },
   );
 

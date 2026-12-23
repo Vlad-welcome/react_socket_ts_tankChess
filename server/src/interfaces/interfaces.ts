@@ -116,3 +116,37 @@ export interface IGameSession {
   wasShot: boolean;
 }
 export type GameSession = IGameSession;
+
+export interface IMap {
+  map: string;
+  size: number;
+  //obstacles
+  isMud: boolean;
+  isIce: boolean;
+  isRoad: boolean;
+  isHedg: boolean;
+  isFire: boolean;
+  isWate: boolean;
+  isMine: boolean;
+  isTree: boolean;
+  isLwal: boolean;
+  isWall: boolean;
+  isTurret: boolean;
+  isSpecialPieces: boolean;
+  isAirborne: boolean;
+  isFunSetPlus: boolean;
+  isFunSet: boolean;
+  isExtended: boolean;
+  isBasic: boolean;
+  isSmokeTank: boolean;
+  isFireTank: boolean;
+  isMineTank: boolean;
+  isBoomTank: boolean;
+  isUltraHeavyTank: boolean;
+  isRepairTank: boolean;
+  isBridgeTank: boolean;
+  isDoubleShot: boolean;
+  isBoat: boolean;
+  isShip: boolean;
+  isLowSilhouetteTank: boolean;
+}

@@ -294,7 +294,7 @@ export function useGame(username) {
     setBoard(null);
     setIsContinue(false);
 
-    setSorterMap("");
+    setSorterMap("Все");
 
     setParams();
   };
@@ -329,6 +329,15 @@ export function useGame(username) {
           }
           endGame();
         }
+      }
+    });
+  };
+
+  const onChangeSorterMap = (sorter) => {
+    socket.emit(Events.FILTER_MAP, sorter, async (response) => {
+      if (response.success) {
+        setSorterMap(sorter);
+        setMaps(response.maps);
       }
     });
   };
@@ -379,7 +388,43 @@ export function useGame(username) {
 
   const [maps, setMaps] = useState(null);
   const [selectedMap, setSelectedMap] = useState(null);
-  const [sorterMap, setSorterMap] = useState("");
+  const [sorterMap, setSorterMap] = useState("Все");
+
+  const sorters = [
+    "Все",
+    "12",
+    "16",
+    "20",
+    "24",
+    "Стена",
+    "Низкая",
+    "Кусты",
+    "Огонь",
+    "Мина",
+    "Вода",
+    "Лед",
+    "Песок",
+    "Дорога",
+    "Дерево",
+    "Basic",
+    "Extended",
+    "FunSet",
+    "FunSetPlus",
+    "Airborne",
+    "SpecialPieces",
+    "Турель",
+    "Дым",
+    "Огненный",
+    "Минер",
+    "Бомба",
+    "Монстр",
+    "Чинилка",
+    "Мост",
+    "Лодка",
+    "Корабль",
+    "Маленький",
+    "2 Выстрела",
+  ];
 
   //Поворот на 45
   const rotateSelectedLeft = useCallback(async () => {
@@ -1001,5 +1046,7 @@ export function useGame(username) {
     isShotAir,
     isFlying,
     isShotGround,
+    onChangeSorterMap,
+    sorters,
   };
 }
