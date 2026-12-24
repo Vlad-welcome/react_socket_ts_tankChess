@@ -11,7 +11,7 @@ export function initSocket(httpServer: HttpServer): Server {
   } else {
     api = process.env.SERVER_API!;
   }
-
+  console.log(`api: ${api}`);
   const io = new Server(httpServer, {
     transports: ["websocket"], // Разрешаем только WebSocket
     cors: {

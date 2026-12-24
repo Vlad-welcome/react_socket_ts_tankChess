@@ -186,14 +186,15 @@ export function useGame(username) {
     } else {
       api = import.meta.env.VITE_FRONT_API;
     }
+    console.log(`api: ${api}`);
     const s = io(api, {
       autoConnect: false,
       withCredentials: true,
       auth: { username: username },
       reconnection: true,
       reconnectionAttempts: Infinity,
-      transports: ["websocket"], // Принудительно WebSocket
-      upgrade: false, // Отключает попытку апгрейда
+      transports: ["websocket"],
+      upgrade: false,
     });
 
     setSocket(s);
