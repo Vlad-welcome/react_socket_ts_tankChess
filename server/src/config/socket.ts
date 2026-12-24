@@ -13,7 +13,7 @@ export function initSocket(httpServer: HttpServer): Server {
   }
   console.log(`api: ${api}`);
   const io = new Server(httpServer, {
-    transports: ["websocket"], // Разрешаем только WebSocket
+    transports: ["websocket"],
     cors: {
       origin: api ?? "",
       methods: ["GET", "POST"],
