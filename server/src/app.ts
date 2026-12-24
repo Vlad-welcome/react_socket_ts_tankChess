@@ -31,10 +31,10 @@ if (isSea()) {
   const __dirname = path.dirname(fileURLToPath(import.meta.url));
   staticDir = path.join(__dirname, "..", "..", "front", "dist");
 }
-console.log(`staticDir: ${staticDir}`);
 if (process.env.SERVER_API !== "http://localhost:4000") {
   staticDir = "app/" + staticDir;
 }
+console.log(`staticDir: ${staticDir}`);
 
 app.use(
   express.static(staticDir, {
