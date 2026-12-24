@@ -14,7 +14,7 @@ class MapService {
     let nameMaps: string[] = [];
     let pathToMaps: string;
     if (isSea()) {
-      pathToMaps = path.join(__dirname, "maps");
+      pathToMaps = path.join(__dirname, "..", "maps");
     } else {
       const __dirname = path.dirname(fileURLToPath(import.meta.url));
       pathToMaps = path.join(__dirname, "..", "..", "maps");
@@ -27,7 +27,7 @@ class MapService {
     for (const name of nameMaps) {
       let pathMap: string;
       if (isSea()) {
-        pathMap = path.join(__dirname, "maps", `${name}.txt`);
+        pathMap = path.join(__dirname, "..", "maps", `${name}.txt`);
       } else {
         const __dirname = path.dirname(fileURLToPath(import.meta.url));
         pathMap = path.join(__dirname, "..", "..", "maps", `${name}.txt`);
