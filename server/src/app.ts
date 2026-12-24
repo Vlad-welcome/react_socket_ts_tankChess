@@ -32,6 +32,9 @@ if (isSea()) {
   staticDir = path.join(__dirname, "..", "..", "front", "dist");
 }
 console.log(`staticDir: ${staticDir}`);
+if (process.env.SERVER_API !== "http://localhost:4000") {
+  staticDir = "app/" + staticDir;
+}
 
 app.use(
   express.static(staticDir, {
