@@ -25,12 +25,13 @@ app.use(cookieParser());
 
 app.use(errorHandler);
 let staticDir: string;
-if (isSea()) {
-  staticDir = path.join(__dirname ?? "", "..", "front", "dist");
-} else {
-  const __dirname = path.dirname(fileURLToPath(import.meta.url));
-  staticDir = path.join(__dirname, "..", "..", "front", "dist");
-}
+// if (isSea()) {
+//   staticDir = path.join(__dirname, "..", "front", "dist");
+// } else {
+//   const __dirname = path.dirname(fileURLToPath(import.meta.url));
+//   staticDir = path.join(__dirname, "..", "..", "front", "dist");
+// }
+staticDir = path.join("..", "front", "dist");
 console.log(`staticDir: ${staticDir}`);
 
 app.use(
