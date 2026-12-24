@@ -17,6 +17,7 @@ export function initSocket(httpServer: HttpServer): Server {
     cors: {
       origin: api ?? "",
       methods: ["GET", "POST"],
+      credentials: true,
     },
   });
 
