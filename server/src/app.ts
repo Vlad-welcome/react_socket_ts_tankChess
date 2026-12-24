@@ -41,6 +41,11 @@ app.use(
   }),
 );
 
+// ... все API маршруты и express.static ...
+app.get("*splat", (req, res) => {
+  res.sendFile(path.join(staticDir, "index.html"));
+});
+
 // app.use((req, res, next) => {
 //   if (req.path.startsWith("/api")) {
 //     return next();
