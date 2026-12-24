@@ -436,7 +436,7 @@ export const Game = () => {
               />
 
               <Select
-                className="col-3"
+                className="col-4 col-md-3"
                 options={sorterOptions}
                 value={game.sorterMap ? { value: game.sorterMap, label: game.sorterMap } : null}
                 onChange={(opt) => game.onChangeSorterMap(opt?.value ?? null)}
