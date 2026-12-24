@@ -32,7 +32,6 @@ class MapService {
         const __dirname = path.dirname(fileURLToPath(import.meta.url));
         pathMap = path.join(__dirname, "..", "..", "maps", `${name}.txt`);
       }
-      console.log(`pathMap: ${pathMap}`);
       const board = JSON.parse(fs.readFileSync(pathMap, "utf-8"));
       const boardLength = board.length;
       const map = this.createEmptyMap();
