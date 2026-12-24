@@ -19,6 +19,8 @@ class MapService {
       const __dirname = path.dirname(fileURLToPath(import.meta.url));
       pathToMaps = path.join(__dirname, "..", "..", "maps");
     }
+    console.log(`init, pathToMaps: ${pathToMaps}`);
+
     nameMaps = fs
       .readdirSync(pathToMaps)
       .filter((file) => file.endsWith(".txt") && !file.startsWith("_"))
@@ -32,6 +34,7 @@ class MapService {
         const __dirname = path.dirname(fileURLToPath(import.meta.url));
         pathMap = path.join(__dirname, "..", "..", "maps", `${name}.txt`);
       }
+      console.log(`pathMap: ${pathMap}`);
 
       const board = JSON.parse(fs.readFileSync(pathMap, "utf-8"));
       const boardLength = board.length;

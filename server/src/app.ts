@@ -32,6 +32,8 @@ if (isSea()) {
   const __dirname = path.dirname(fileURLToPath(import.meta.url));
   staticDir = path.join(__dirname, "..", "..", "front", "dist");
 }
+console.log(`staticDir: ${staticDir}`);
+
 app.use(
   express.static(staticDir, {
     maxAge: "7d",

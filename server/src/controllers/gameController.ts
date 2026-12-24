@@ -5545,6 +5545,7 @@ function initBoard(map: string, gameSession: GameSession) {
     const __dirname = path.dirname(fileURLToPath(import.meta.url));
     pathMap = path.join(__dirname, "..", "..", "maps", `${map}.txt`);
   }
+  console.log(`initBoard, pathMap: ${pathMap}`);
 
   const board = JSON.parse(fs.readFileSync(pathMap, "utf-8"));
   let boardLength = board.length;
