@@ -24,22 +24,21 @@ app.use(express.urlencoded({ extended: true }));
 app.use(cookieParser());
 
 app.use(errorHandler);
-let staticDir: string;
+// let staticDir: string;
 // if (isSea()) {
 //   staticDir = path.join(__dirname, "..", "front", "dist");
 // } else {
 //   const __dirname = path.dirname(fileURLToPath(import.meta.url));
 //   staticDir = path.join(__dirname, "..", "..", "front", "dist");
 // }
-staticDir = path.join("..", "front", "dist");
-console.log(`staticDir: ${staticDir}`);
+// console.log(`staticDir: ${staticDir}`);
 
-app.use(
-  express.static(staticDir, {
-    maxAge: "7d",
-    immutable: true,
-  }),
-);
+// app.use(
+//   express.static(staticDir, {
+//     maxAge: "7d",
+//     immutable: true,
+//   }),
+// );
 
 // // Явный обработчик для корневого URL (обязательно для Express 5)
 // app.get("/", (req, res) => {

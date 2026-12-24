@@ -11,184 +11,175 @@ class MapService {
     this.init();
   }
   private init() {
-    let nameMaps: string[] = [];
-    let pathToMaps: string;
+    // let nameMaps: string[] = [];
+    // let pathToMaps: string;
     // if (isSea()) {
     //   pathToMaps = path.join(__dirname, "..", "maps");
     // } else {
     //   const __dirname = path.dirname(fileURLToPath(import.meta.url));
     //   pathToMaps = path.join(__dirname, "..", "..", "maps");
     // }
-    pathToMaps = path.join("..", "maps");
-    console.log(`init, pathToMaps: ${pathToMaps}`);
-
-    nameMaps = fs
-      .readdirSync(pathToMaps)
-      .filter((file) => file.endsWith(".txt") && !file.startsWith("_"))
-      .map((file) => file.replace(/\.txt$/, ""));
-
-    for (const name of nameMaps) {
-      let pathMap: string;
-      // if (isSea()) {
-      //   pathMap = path.join(__dirname, "..", "maps", `${name}.txt`);
-      // } else {
-      //   const __dirname = path.dirname(fileURLToPath(import.meta.url));
-      //   pathMap = path.join(__dirname, "..", "..", "maps", `${name}.txt`);
-      // }
-      pathMap = path.join("..", "maps", `${name}.txt`);
-      console.log(`pathMap: ${pathMap}`);
-
-      const board = JSON.parse(fs.readFileSync(pathMap, "utf-8"));
-      const boardLength = board.length;
-
-      const map = this.createEmptyMap();
-      map.size = boardLength;
-      map.map = name;
-
-      for (let i = 0; i < boardLength; i++) {
-        for (let j = 0; j < boardLength; j++) {
-          const cell: string = board[i][j].trim();
-          const tank = cell.slice(1);
-
-          if (cell) {
-            if (cell === "wall") {
-              map.isWall = true;
-            }
-            if (cell === "mud") {
-              map.isMud = true;
-            }
-            if (cell === "ice") {
-              map.isIce = true;
-            }
-            if (cell === "road") {
-              map.isRoad = true;
-            }
-            if (cell === "hedg") {
-              map.isHedg = true;
-            }
-            if (cell === "fire") {
-              map.isFire = true;
-            }
-            if (cell === "wate") {
-              map.isWate = true;
-            }
-            if (cell === "mine") {
-              map.isMine = true;
-            }
-            if (cell === "tree") {
-              map.isTree = true;
-            }
-            if (cell === "lwal") {
-              map.isLwal = true;
-            }
-            if (tank === "P" || tank === "T") {
-              map.isTurret = true;
-            }
-            if (
-              tank === "AO" ||
-              tank === "AC" ||
-              tank === "CT" ||
-              tank === "LD" ||
-              tank === "UT" ||
-              tank === "AB"
-            ) {
-              map.isSpecialPieces = true;
-            }
-            if (tank === "AL" || tank === "AU" || tank === "AA" || tank === "FA" || tank === "T") {
-              map.isAirborne = true;
-            }
-            if (
-              tank === "TK" ||
-              tank === "IT" ||
-              tank === "HD" ||
-              tank === "AH" ||
-              tank === "MS" ||
-              tank === "SL" ||
-              tank === "FT" ||
-              tank === "ML" ||
-              tank === "AS" ||
-              tank === "RB" ||
-              tank === "FB" ||
-              tank === "GB" ||
-              tank === "LL" ||
-              tank === "HL" ||
-              tank === "P"
-            ) {
-              map.isFunSetPlus = true;
-            }
-            if (
-              tank === "RT" ||
-              tank === "ST" ||
-              tank === "TT" ||
-              tank === "TH" ||
-              tank === "AG" ||
-              tank === "LM" ||
-              tank === "LH" ||
-              tank === "HH" ||
-              tank === "RL" ||
-              tank === "AM" ||
-              tank === "HB" ||
-              tank === "MS" ||
-              tank === "B" ||
-              tank === "R"
-            ) {
-              map.isFunSet = true;
-            }
-            if (
-              tank === "RT" ||
-              tank === "LT" ||
-              tank === "MT" ||
-              tank === "HT" ||
-              tank === "HB" ||
-              tank === "ST" ||
-              tank === "TD" ||
-              tank === "HM" ||
-              tank === "LH"
-            ) {
-              map.isExtended = true;
-            }
-            if (tank === "LT" || tank === "MT" || tank === "HT" || tank === "TD" || tank === "HM") {
-              map.isBasic = true;
-            }
-            if (tank === "SL") {
-              map.isSmokeTank = true;
-            }
-            if (tank === "FT") {
-              map.isFireTank = true;
-            }
-            if (tank === "ML") {
-              map.isMineTank = true;
-            }
-            if (tank === "RB") {
-              map.isBoomTank = true;
-            }
-            if (tank === "UT") {
-              map.isUltraHeavyTank = true;
-            }
-            if (tank === "R") {
-              map.isRepairTank = true;
-            }
-            if (tank === "B") {
-              map.isBridgeTank = true;
-            }
-            if (tank === "TT" || tank === "RL" || tank === "UT") {
-              map.isDoubleShot = true;
-            }
-            if (tank === "LL" || tank === "HL") {
-              map.isBoat = true;
-            }
-            if (tank === "FB" || tank === "GB" || tank === "AB") {
-              map.isShip = true;
-            }
-            if (tank === "TK" || tank === "RB") {
-              map.isLowSilhouetteTank = true;
-            }
-          }
-        }
-      }
-
-      this.maps.push(map);
-    }
+    // console.log(`init, pathToMaps: ${pathToMaps}`);
+    // nameMaps = fs
+    //   .readdirSync(pathToMaps)
+    //   .filter((file) => file.endsWith(".txt") && !file.startsWith("_"))
+    //   .map((file) => file.replace(/\.txt$/, ""));
+    // for (const name of nameMaps) {
+    //   let pathMap: string;
+    //   if (isSea()) {
+    //     pathMap = path.join(__dirname, "..", "maps", `${name}.txt`);
+    //   } else {
+    //     const __dirname = path.dirname(fileURLToPath(import.meta.url));
+    //     pathMap = path.join(__dirname, "..", "..", "maps", `${name}.txt`);
+    //   }
+    //   console.log(`pathMap: ${pathMap}`);
+    //   const board = JSON.parse(fs.readFileSync(pathMap, "utf-8"));
+    //   const boardLength = board.length;
+    //   const map = this.createEmptyMap();
+    //   map.size = boardLength;
+    //   map.map = name;
+    //   for (let i = 0; i < boardLength; i++) {
+    //     for (let j = 0; j < boardLength; j++) {
+    //       const cell: string = board[i][j].trim();
+    //       const tank = cell.slice(1);
+    //       if (cell) {
+    //         if (cell === "wall") {
+    //           map.isWall = true;
+    //         }
+    //         if (cell === "mud") {
+    //           map.isMud = true;
+    //         }
+    //         if (cell === "ice") {
+    //           map.isIce = true;
+    //         }
+    //         if (cell === "road") {
+    //           map.isRoad = true;
+    //         }
+    //         if (cell === "hedg") {
+    //           map.isHedg = true;
+    //         }
+    //         if (cell === "fire") {
+    //           map.isFire = true;
+    //         }
+    //         if (cell === "wate") {
+    //           map.isWate = true;
+    //         }
+    //         if (cell === "mine") {
+    //           map.isMine = true;
+    //         }
+    //         if (cell === "tree") {
+    //           map.isTree = true;
+    //         }
+    //         if (cell === "lwal") {
+    //           map.isLwal = true;
+    //         }
+    //         if (tank === "P" || tank === "T") {
+    //           map.isTurret = true;
+    //         }
+    //         if (
+    //           tank === "AO" ||
+    //           tank === "AC" ||
+    //           tank === "CT" ||
+    //           tank === "LD" ||
+    //           tank === "UT" ||
+    //           tank === "AB"
+    //         ) {
+    //           map.isSpecialPieces = true;
+    //         }
+    //         if (tank === "AL" || tank === "AU" || tank === "AA" || tank === "FA" || tank === "T") {
+    //           map.isAirborne = true;
+    //         }
+    //         if (
+    //           tank === "TK" ||
+    //           tank === "IT" ||
+    //           tank === "HD" ||
+    //           tank === "AH" ||
+    //           tank === "MS" ||
+    //           tank === "SL" ||
+    //           tank === "FT" ||
+    //           tank === "ML" ||
+    //           tank === "AS" ||
+    //           tank === "RB" ||
+    //           tank === "FB" ||
+    //           tank === "GB" ||
+    //           tank === "LL" ||
+    //           tank === "HL" ||
+    //           tank === "P"
+    //         ) {
+    //           map.isFunSetPlus = true;
+    //         }
+    //         if (
+    //           tank === "RT" ||
+    //           tank === "ST" ||
+    //           tank === "TT" ||
+    //           tank === "TH" ||
+    //           tank === "AG" ||
+    //           tank === "LM" ||
+    //           tank === "LH" ||
+    //           tank === "HH" ||
+    //           tank === "RL" ||
+    //           tank === "AM" ||
+    //           tank === "HB" ||
+    //           tank === "MS" ||
+    //           tank === "B" ||
+    //           tank === "R"
+    //         ) {
+    //           map.isFunSet = true;
+    //         }
+    //         if (
+    //           tank === "RT" ||
+    //           tank === "LT" ||
+    //           tank === "MT" ||
+    //           tank === "HT" ||
+    //           tank === "HB" ||
+    //           tank === "ST" ||
+    //           tank === "TD" ||
+    //           tank === "HM" ||
+    //           tank === "LH"
+    //         ) {
+    //           map.isExtended = true;
+    //         }
+    //         if (tank === "LT" || tank === "MT" || tank === "HT" || tank === "TD" || tank === "HM") {
+    //           map.isBasic = true;
+    //         }
+    //         if (tank === "SL") {
+    //           map.isSmokeTank = true;
+    //         }
+    //         if (tank === "FT") {
+    //           map.isFireTank = true;
+    //         }
+    //         if (tank === "ML") {
+    //           map.isMineTank = true;
+    //         }
+    //         if (tank === "RB") {
+    //           map.isBoomTank = true;
+    //         }
+    //         if (tank === "UT") {
+    //           map.isUltraHeavyTank = true;
+    //         }
+    //         if (tank === "R") {
+    //           map.isRepairTank = true;
+    //         }
+    //         if (tank === "B") {
+    //           map.isBridgeTank = true;
+    //         }
+    //         if (tank === "TT" || tank === "RL" || tank === "UT") {
+    //           map.isDoubleShot = true;
+    //         }
+    //         if (tank === "LL" || tank === "HL") {
+    //           map.isBoat = true;
+    //         }
+    //         if (tank === "FB" || tank === "GB" || tank === "AB") {
+    //           map.isShip = true;
+    //         }
+    //         if (tank === "TK" || tank === "RB") {
+    //           map.isLowSilhouetteTank = true;
+    //         }
+    //       }
+    //     }
+    //   }
+    //   this.maps.push(map);
+    // }
   }
   private createEmptyMap(): IMap {
     return {

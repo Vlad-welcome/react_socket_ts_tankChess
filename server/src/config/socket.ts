@@ -6,12 +6,11 @@ import { isSea } from "node:sea";
 
 export function initSocket(httpServer: HttpServer): Server {
   let api = "";
-  // if (isSea()) {
-  //   api = process.env.SERVER_API_PROD!;
-  // } else {
-  //   api = process.env.SERVER_API!;
-  // }
-  api = process.env.SERVER_API_PROD!;
+  if (isSea()) {
+    api = process.env.SERVER_API_PROD!;
+  } else {
+    api = process.env.SERVER_API!;
+  }
   console.log(`api: ${api}`);
 
   const io = new Server(httpServer, {

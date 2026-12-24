@@ -5539,13 +5539,12 @@ function initBoard(map: string, gameSession: GameSession) {
   gameSession.history = new Set();
 
   let pathMap: string;
-  // if (isSea()) {
-  //   pathMap = path.join(__dirname, "..", "maps", `${map}.txt`);
-  // } else {
-  //   const __dirname = path.dirname(fileURLToPath(import.meta.url));
-  //   pathMap = path.join(__dirname, "..", "..", "maps", `${map}.txt`);
-  // }
-  pathMap = path.join("..", "maps", `${map}.txt`);
+  if (isSea()) {
+    pathMap = path.join(__dirname, "..", "maps", `${map}.txt`);
+  } else {
+    const __dirname = path.dirname(fileURLToPath(import.meta.url));
+    pathMap = path.join(__dirname, "..", "..", "maps", `${map}.txt`);
+  }
   console.log(`initBoard, pathMap: ${pathMap}`);
 
   const board = JSON.parse(fs.readFileSync(pathMap, "utf-8"));
