@@ -13,12 +13,13 @@ class MapService {
   private init() {
     let nameMaps: string[] = [];
     let pathToMaps: string;
-    if (isSea()) {
-      pathToMaps = path.join(__dirname, "..", "maps");
-    } else {
-      const __dirname = path.dirname(fileURLToPath(import.meta.url));
-      pathToMaps = path.join(__dirname, "..", "..", "maps");
-    }
+    // if (isSea()) {
+    //   pathToMaps = path.join(__dirname, "..", "maps");
+    // } else {
+    //   const __dirname = path.dirname(fileURLToPath(import.meta.url));
+    //   pathToMaps = path.join(__dirname, "..", "..", "maps");
+    // }
+    pathToMaps = path.join("..", "maps");
     console.log(`init, pathToMaps: ${pathToMaps}`);
 
     nameMaps = fs
@@ -28,12 +29,13 @@ class MapService {
 
     for (const name of nameMaps) {
       let pathMap: string;
-      if (isSea()) {
-        pathMap = path.join(__dirname, "..", "maps", `${name}.txt`);
-      } else {
-        const __dirname = path.dirname(fileURLToPath(import.meta.url));
-        pathMap = path.join(__dirname, "..", "..", "maps", `${name}.txt`);
-      }
+      // if (isSea()) {
+      //   pathMap = path.join(__dirname, "..", "maps", `${name}.txt`);
+      // } else {
+      //   const __dirname = path.dirname(fileURLToPath(import.meta.url));
+      //   pathMap = path.join(__dirname, "..", "..", "maps", `${name}.txt`);
+      // }
+      pathMap = path.join("..", "maps", `${name}.txt`);
       console.log(`pathMap: ${pathMap}`);
 
       const board = JSON.parse(fs.readFileSync(pathMap, "utf-8"));
