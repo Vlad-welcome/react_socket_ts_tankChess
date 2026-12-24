@@ -41,15 +41,15 @@ app.use(
   }),
 );
 
-// Явный обработчик для корневого URL (обязательно для Express 5)
-app.get("/", (req, res) => {
-  res.sendFile(path.join(staticDir, "index.html"));
-});
+// // Явный обработчик для корневого URL (обязательно для Express 5)
+// app.get("/", (req, res) => {
+//   res.sendFile(path.join(staticDir, "index.html"));
+// });
 
-// ... все API маршруты и express.static ...
-app.get("*splat", (req, res) => {
-  res.sendFile(path.join(staticDir, "index.html"));
-});
+// // ... все API маршруты и express.static ...
+// app.get("*splat", (req, res) => {
+//   res.sendFile(path.join(staticDir, "index.html"));
+// });
 
 // app.use((req, res, next) => {
 //   if (req.path.startsWith("/api")) {

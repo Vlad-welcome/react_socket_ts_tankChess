@@ -192,6 +192,8 @@ export function useGame(username) {
       auth: { username: username },
       reconnection: true,
       reconnectionAttempts: Infinity,
+      transports: ["websocket"], // Принудительно WebSocket
+      upgrade: false, // Отключает попытку апгрейда
     });
 
     setSocket(s);

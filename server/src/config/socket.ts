@@ -13,10 +13,10 @@ export function initSocket(httpServer: HttpServer): Server {
   }
 
   const io = new Server(httpServer, {
+    transports: ["websocket"], // Разрешаем только WebSocket
     cors: {
       origin: api ?? "",
       methods: ["GET", "POST"],
-      credentials: true,
     },
   });
 
