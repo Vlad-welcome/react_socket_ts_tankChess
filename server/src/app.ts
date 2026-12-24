@@ -32,7 +32,7 @@ if (isSea()) {
   staticDir = path.join(__dirname, "..", "..", "front", "dist");
 }
 if (process.env.SERVER_API !== "http://localhost:4000") {
-  staticDir = "app/" + staticDir;
+  staticDir = "/app" + staticDir;
 }
 console.log(`staticDir: ${staticDir}`);
 
