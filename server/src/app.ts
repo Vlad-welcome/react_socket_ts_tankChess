@@ -24,37 +24,20 @@ app.use(express.urlencoded({ extended: true }));
 app.use(cookieParser());
 
 app.use(errorHandler);
-// let staticDir: string;
-// if (isSea()) {
-//   staticDir = path.join(__dirname, "..", "front", "dist");
-// } else {
-//   const __dirname = path.dirname(fileURLToPath(import.meta.url));
-//   staticDir = path.join(__dirname, "..", "..", "front", "dist");
-// }
-// console.log(`staticDir: ${staticDir}`);
+let staticDir: string;
+if (isSea()) {
+  staticDir = path.join(__dirname, "front", "dist");
+} else {
+  const __dirname = path.dirname(fileURLToPath(import.meta.url));
+  staticDir = path.join(__dirname, "..", "..", "front", "dist");
+}
+console.log(`staticDir: ${staticDir}`);
 
-// app.use(
-//   express.static(staticDir, {
-//     maxAge: "7d",
-//     immutable: true,
-//   }),
-// );
-
-// // Явный обработчик для корневого URL (обязательно для Express 5)
-// app.get("/", (req, res) => {
-//   res.sendFile(path.join(staticDir, "index.html"));
-// });
-
-// // ... все API маршруты и express.static ...
-// app.get("*splat", (req, res) => {
-//   res.sendFile(path.join(staticDir, "index.html"));
-// });
-
-// app.use((req, res, next) => {
-//   if (req.path.startsWith("/api")) {
-//     return next();
-//   }
-//   res.sendFile(path.join(staticDir, "index.html"));
-// });
+app.use(
+  express.static(staticDir, {
+    maxAge: "7d",
+    immutable: true,
+  }),
+);
 
 export default app;

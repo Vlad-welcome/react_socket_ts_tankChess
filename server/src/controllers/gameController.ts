@@ -5540,7 +5540,7 @@ function initBoard(map: string, gameSession: GameSession) {
 
   let pathMap: string;
   if (isSea()) {
-    pathMap = path.join(__dirname, "..", "maps", `${map}.txt`);
+    pathMap = path.join(__dirname, "maps", `${map}.txt`);
   } else {
     const __dirname = path.dirname(fileURLToPath(import.meta.url));
     pathMap = path.join(__dirname, "..", "..", "maps", `${map}.txt`);
