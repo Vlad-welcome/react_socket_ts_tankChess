@@ -6,6 +6,28 @@
   }
 }
 
+.avatar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  object-fit: cover;
+  object-position: center;
+  z-index: -1;
+}
+
+.avatar-bg {
+  position: fixed;
+  inset: 0;
+  background: repeating-conic-gradient(
+    #f0d9b5 0% 25%,
+    #b58863 0% 50%
+  );
+  background-size: 390px 390px;
+  z-index: -2;
+}
+
 .board-wrapper {
   --label-size: min(3vmin, 22px);
 
@@ -22,7 +44,7 @@
 
 .labels {
   display: grid;
-  color: #444;
+  color: #000000;
   font-size: calc(var(--label-size) * 0.7);
   font-weight: 600;
 }

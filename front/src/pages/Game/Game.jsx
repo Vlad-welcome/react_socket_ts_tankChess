@@ -48,20 +48,27 @@ export const Game = () => {
   //game
   if (!joined) {
     return (
-      <div className="d-flex justify-content-center align-items-center min-vh-100">
-        <div className="col-9 col-md-5">
-          <InputGroup>
-            <Form.Control
-              type="text"
-              value={username}
-              onChange={(e) => setUsername(e.target.value)}
-              onKeyDown={(e) => e.key === "Enter" && onJoin()}
-              placeholder="Ваше имя"
-            />
-            <Button variant="outline-primary" onClick={onJoin}>
-              Войти
-            </Button>
-          </InputGroup>
+      <div>
+        <div className="avatar-bg"></div>
+        <img className="avatar" src={`/avatar.png`} alt="" draggable={false}></img>
+        <div className="d-flex flex-column align-items-center min-vh-100">
+          <div className="my-auto">
+            <h1 className="text-center bg-secondary rounded rounded-5 text-white">TANK CHESS</h1>
+            <div className="col-9 col-md-5 mt-5 w-100">
+              <InputGroup>
+                <Form.Control
+                  type="text"
+                  value={username}
+                  onChange={(e) => setUsername(e.target.value)}
+                  onKeyDown={(e) => e.key === "Enter" && onJoin()}
+                  placeholder="Ваше имя"
+                />
+                <Button variant="primary" onClick={onJoin}>
+                  Войти
+                </Button>
+              </InputGroup>
+            </div>
+          </div>
         </div>
       </div>
     );
@@ -74,274 +81,304 @@ export const Game = () => {
     // цифры: 0..SIZE-1 сверху вниз (совпадает с data-row)
     const numbers = Array.from({ length: game.SIZE }, (_, i) => i + 1);
     return (
-      <div className="d-flex min-vh-100 justify-content-center align-items-center">
-        <div>
-          <div className="d-flex flex-column flex-md-row align-items-center">
-            <div className="me-0 mb-3 d-flex mb-md-0 me-md-3 flex-md-column justify-content-center align-items-center">
-              {/* параметры */}
-              <div
-                className="me-3 mt-2 me-md-0 mt-md-0"
-                style={{ minWidth: "21vh", maxWidth: "21vh" }}
-              >
-                <div>
-                  <h5 className="text-center">Параметры</h5>
-                </div>
+      <div>
+        <div className="avatar-bg"></div>
+        <img className="avatar" src={`/avatar.png`} alt="" draggable={false}></img>
 
+        <div className="d-flex min-vh-100 justify-content-center align-items-center">
+          <div>
+            <div className="d-flex flex-column flex-md-row align-items-center">
+              <div className="me-0 mb-3 d-flex mb-md-0 me-md-3 flex-md-column justify-content-center align-items-center">
+                {/* параметры */}
                 <div
-                  className="list-group overflow-y-auto border rounded"
-                  style={{ maxHeight: "20vh" }}
+                  className="me-3 mt-2 me-md-0 mt-md-0"
+                  style={{ minWidth: "21vh", maxWidth: "21vh" }}
                 >
-                  <div className="list-group-item py-1" hidden={!game.typeObject}>
-                    <span>
-                      <b>- Type: {game.typeObject}</b>
-                    </span>
-                  </div>
-
-                  <div className="list-group-item py-1" hidden={!game.move}>
-                    <span>
-                      <b>- Move: {game.move}</b>
-                    </span>
-                  </div>
-
-                  <div className="list-group-item py-1" hidden={!game.armor}>
-                    <span>
-                      <b>- Armor:</b>
-                    </span>
-                    <div className="ms-3">
-                      <div>--- front {game.armor.front}</div>
-                      <div>--- side {game.armor.side}</div>
-                      <div>--- back {game.armor.back}</div>
-                    </div>
-                  </div>
-
-                  <div className="list-group-item py-1" hidden={!game.damage}>
-                    <span>
-                      <b>
-                        - Damage:{" "}
-                        {game.damage > 10
-                          ? `${Math.floor(game.damage / 10)}, ${game.damage % 10}`
-                          : game.damage}
-                      </b>
-                    </span>
-                  </div>
-
-                  <div className="list-group-item py-1" hidden={!game.sidesShot}>
-                    <span>
-                      <b>- Sides: {game.sidesShot}</b>
-                    </span>
-                  </div>
-
-                  <div className="list-group-item py-1" hidden={!game.distanceShot}>
-                    <span>
-                      <b>- Distance: {game.distanceShot}</b>
-                    </span>
-                  </div>
-
-                  <div className="list-group-item py-1" hidden={!game.isPush}>
-                    <span>- Толкается</span>
-                  </div>
-
-                  <div className="list-group-item py-1" hidden={!game.isCanPush}>
-                    <span>- Толкает</span>
-                  </div>
-
-                  <div className="list-group-item py-1" hidden={!game.isMoveWater}>
-                    <span>- Плавает</span>
-                  </div>
-
-                  <div className="list-group-item py-1" hidden={!game.isMoveGround}>
-                    <span>- Землеход</span>
-                  </div>
-
-                  <div className="list-group-item py-1" hidden={!game.typeMove}>
-                    <span>- {game.typeMove}</span>
-                  </div>
-
-                  <div className="list-group-item py-1" hidden={!game.isCutTree}>
-                    <span>- Лесоруб</span>
-                  </div>
-
-                  <div className="list-group-item py-1" hidden={!game.isClearMine}>
-                    <span>- Сапер</span>
-                  </div>
-
-                  <div className="list-group-item py-1" hidden={!game.isDoubleShot}>
-                    <span>- 2 Выстрела</span>
-                  </div>
-
-                  <div className="list-group-item py-1" hidden={!game.isCrossBridge}>
-                    <span>- Мостопереправа</span>
-                  </div>
-
-                  <div className="list-group-item py-1" hidden={!game.shotType}>
-                    <span>- Выстрел: {game.shotType}</span>
-                    <span hidden={game.shotType !== "дым"}> 1-3</span>
-                  </div>
-
-                  <div className="list-group-item py-1" hidden={!game.isLowSilhouette}>
-                    <span>- Маленький</span>
+                  <div>
+                    <h5
+                      className="text-center bg-light rounded rounded-2 p-1"
+                      style={{ border: "1px solid #9e9e9e" }}
+                    >
+                      Параметры
+                    </h5>
                   </div>
 
                   <div
-                    className="list-group-item py-1"
-                    hidden={game.isCanBurn === "" || game.isCanBurn}
+                    className="list-group overflow-y-auto border rounded"
+                    style={{ maxHeight: "20vh" }}
                   >
-                    <span>- Сгорает</span>
-                  </div>
+                    <div className="list-group-item py-1" hidden={!game.typeObject}>
+                      <span>
+                        <b>- Type: {game.typeObject}</b>
+                      </span>
+                    </div>
 
-                  <div className="list-group-item py-1" hidden={!game.isMoveIce}>
-                    <span>- Ледоход</span>
-                  </div>
+                    <div className="list-group-item py-1" hidden={!game.move}>
+                      <span>
+                        <b>- Move: {game.move}</b>
+                      </span>
+                    </div>
 
-                  <div className="list-group-item py-1" hidden={!game.isLandLightBoat}>
-                    <span>- Лодка LL</span>
-                  </div>
+                    <div className="list-group-item py-1" hidden={!game.armor}>
+                      <span>
+                        <b>- Armor:</b>
+                      </span>
+                      <div className="ms-3">
+                        <div>--- front {game.armor.front}</div>
+                        <div>--- side {game.armor.side}</div>
+                        <div>--- back {game.armor.back}</div>
+                      </div>
+                    </div>
 
-                  <div className="list-group-item py-1" hidden={!game.isLandHeavyBoat}>
-                    <span>- Лодка HL</span>
-                  </div>
+                    <div className="list-group-item py-1" hidden={!game.damage}>
+                      <span>
+                        <b>
+                          - Damage:{" "}
+                          {game.damage > 10
+                            ? `${Math.floor(game.damage / 10)}, ${game.damage % 10}`
+                            : game.damage}
+                        </b>
+                      </span>
+                    </div>
 
-                  <div className="list-group-item py-1" hidden={!game.description}>
-                    <span>{game.description}</span>
-                  </div>
+                    <div className="list-group-item py-1" hidden={!game.sidesShot}>
+                      <span>
+                        <b>- Sides: {game.sidesShot}</b>
+                      </span>
+                    </div>
 
-                  <div className="list-group-item py-1" hidden={!game.isShotAir}>
-                    <span>- ПВО</span>
-                    <span hidden={!(game.isShotAir && game.isShotGround)}>: 1-3</span>
-                  </div>
+                    <div className="list-group-item py-1" hidden={!game.distanceShot}>
+                      <span>
+                        <b>- Distance: {game.distanceShot}</b>
+                      </span>
+                    </div>
 
-                  <div className="list-group-item py-1" hidden={!game.isShotGround}>
-                    <span>- По наземным</span>
-                  </div>
+                    <div className="list-group-item py-1" hidden={!game.isPush}>
+                      <span>- Толкается</span>
+                    </div>
 
-                  <div className="list-group-item py-1" hidden={!game.isFlying}>
-                    <span>- Летает</span>
+                    <div className="list-group-item py-1" hidden={!game.isCanPush}>
+                      <span>- Толкает</span>
+                    </div>
+
+                    <div className="list-group-item py-1" hidden={!game.isMoveWater}>
+                      <span>- Плавает</span>
+                    </div>
+
+                    <div className="list-group-item py-1" hidden={!game.isMoveGround}>
+                      <span>- Землеход</span>
+                    </div>
+
+                    <div className="list-group-item py-1" hidden={!game.typeMove}>
+                      <span>- {game.typeMove}</span>
+                    </div>
+
+                    <div className="list-group-item py-1" hidden={!game.isCutTree}>
+                      <span>- Лесоруб</span>
+                    </div>
+
+                    <div className="list-group-item py-1" hidden={!game.isClearMine}>
+                      <span>- Сапер</span>
+                    </div>
+
+                    <div className="list-group-item py-1" hidden={!game.isDoubleShot}>
+                      <span>- 2 Выстрела</span>
+                    </div>
+
+                    <div className="list-group-item py-1" hidden={!game.isCrossBridge}>
+                      <span>- Мостопереправа</span>
+                    </div>
+
+                    <div className="list-group-item py-1" hidden={!game.shotType}>
+                      <span>- Выстрел: {game.shotType}</span>
+                      <span hidden={game.shotType !== "дым"}> 1-3</span>
+                    </div>
+
+                    <div className="list-group-item py-1" hidden={!game.isLowSilhouette}>
+                      <span>- Маленький</span>
+                    </div>
+
+                    <div
+                      className="list-group-item py-1"
+                      hidden={game.isCanBurn === "" || game.isCanBurn}
+                    >
+                      <span>- Сгорает</span>
+                    </div>
+
+                    <div className="list-group-item py-1" hidden={!game.isMoveIce}>
+                      <span>- Ледоход</span>
+                    </div>
+
+                    <div className="list-group-item py-1" hidden={!game.isLandLightBoat}>
+                      <span>- Лодка LL</span>
+                    </div>
+
+                    <div className="list-group-item py-1" hidden={!game.isLandHeavyBoat}>
+                      <span>- Лодка HL</span>
+                    </div>
+
+                    <div className="list-group-item py-1" hidden={!game.description}>
+                      <span>{game.description}</span>
+                    </div>
+
+                    <div className="list-group-item py-1" hidden={!game.isShotAir}>
+                      <span>- ПВО</span>
+                      <span hidden={!(game.isShotAir && game.isShotGround)}>: 1-3</span>
+                    </div>
+
+                    <div className="list-group-item py-1" hidden={!game.isShotGround}>
+                      <span>- По наземным</span>
+                    </div>
+
+                    <div className="list-group-item py-1" hidden={!game.isFlying}>
+                      <span>- Летает</span>
+                    </div>
+                  </div>
+                </div>
+
+                {/* управление */}
+                <div className="d-flex mt-2 mt-md-4">
+                  <div>
+                    <div className="d-flex justify-content-center gap-1 mb-1">
+                      <Button
+                        variant="primary"
+                        onPointerDown={(e) => e.preventDefault()}
+                        onClick={game.moveSelected}
+                      >
+                        W
+                      </Button>
+                    </div>
+                    <div className="d-flex gap-1 mb-2">
+                      <Button
+                        variant="primary"
+                        onPointerDown={(e) => e.preventDefault()}
+                        onClick={game.rotateSelectedLeft}
+                      >
+                        A
+                      </Button>
+                      <Button
+                        variant="primary"
+                        onPointerDown={(e) => e.preventDefault()}
+                        onClick={game.moveBackSelected}
+                      >
+                        S
+                      </Button>
+                      <Button
+                        variant="primary"
+                        onPointerDown={(e) => e.preventDefault()}
+                        onClick={game.rotateSelectedRight}
+                      >
+                        D
+                      </Button>
+                    </div>
+                    <div className="d-flex justify-content-center">
+                      <Button
+                        variant="primary"
+                        onPointerDown={(e) => e.preventDefault()}
+                        onClick={game.nextTurn}
+                      >
+                        Enter
+                      </Button>
+                    </div>
                   </div>
                 </div>
               </div>
 
-              {/* управление */}
-              <div className="d-flex mt-2 mt-md-4">
-                <div>
-                  <div className="d-flex justify-content-center gap-1 mb-1">
-                    <Button
-                      variant="outline-primary"
-                      onPointerDown={(e) => e.preventDefault()}
-                      onClick={game.moveSelected}
+              <div>
+                <div className="d-md-flex justify-content-between align-items-center mb-2 mx-4">
+                  <div className="d-flex justify-content-center align-items-center mb-2 mb-md-0">
+                    <h3
+                      className="mb-0 bg-light rounded rounded-2 p-1"
+                      style={{ border: "1px solid #9e9e9e" }}
                     >
-                      W
-                    </Button>
+                      {game.selectedMap}
+                    </h3>
                   </div>
-                  <div className="d-flex gap-1 mb-2">
-                    <Button
-                      variant="outline-primary"
-                      onPointerDown={(e) => e.preventDefault()}
-                      onClick={game.rotateSelectedLeft}
+                  <div className="d-flex justify-content-center align-items-center">
+                    {game.isEnemyOnline ? (
+                      <h3
+                        className="mb-0 text-success  bg-light rounded rounded-2 p-1"
+                        style={{ border: "1px solid #9e9e9e" }}
+                      >
+                        Онлайн
+                      </h3>
+                    ) : (
+                      <h3
+                        className="mb-0 text-danger  bg-light rounded rounded-2 p-1"
+                        style={{ border: "1px solid #9e9e9e" }}
+                      >
+                        Офлайн
+                      </h3>
+                    )}
+                    <h3
+                      className="ms-3 mb-0 bg-light rounded rounded-2 p-1"
+                      style={{ border: "1px solid #9e9e9e" }}
                     >
-                      A
-                    </Button>
-                    <Button
-                      variant="outline-primary"
-                      onPointerDown={(e) => e.preventDefault()}
-                      onClick={game.moveBackSelected}
-                    >
-                      S
-                    </Button>
-                    <Button
-                      variant="outline-primary"
-                      onPointerDown={(e) => e.preventDefault()}
-                      onClick={game.rotateSelectedRight}
-                    >
-                      D
-                    </Button>
+                      {!game.turn ? "Ожидайте" : "Ходите"}
+                    </h3>
+                    <div className="d-flex justify-content-center ms-3">
+                      <Button variant="danger" onClick={onExit}>
+                        Выйти
+                      </Button>
+                    </div>
                   </div>
-                  <div className="d-flex justify-content-center">
-                    <Button
-                      variant="outline-primary"
-                      onPointerDown={(e) => e.preventDefault()}
-                      onClick={game.nextTurn}
-                    >
-                      Enter
-                    </Button>
+                </div>
+                <div className="board-wrapper" style={{ "--grid-size": game.SIZE }}>
+                  {/* верхний ряд */}
+                  <div />
+                  <div className="labels labels-col">
+                    {(game.isWhite ? letters : [...letters].reverse()).map((l) => (
+                      <span key={l}>{l}</span>
+                    ))}
                   </div>
+                  <div />
+
+                  {/* средний ряд */}
+                  <div className="labels labels-row">
+                    {(game.isWhite ? numbers : [...numbers].reverse()).map((n) => (
+                      <span key={n}>{n}</span>
+                    ))}
+                  </div>
+
+                  <div
+                    className="chess-board"
+                    style={{
+                      transform: !game.isWhite ? "rotate(180deg)" : "",
+                      filter: !game.isEnemyOnline ? "blur(2px)" : "",
+                    }}
+                  >
+                    {game.cells}
+                  </div>
+
+                  {/* средний ряд */}
+                  <div className="labels labels-row">
+                    {(game.isWhite ? numbers : [...numbers].reverse()).map((n) => (
+                      <span key={n}>{n}</span>
+                    ))}
+                  </div>
+
+                  {/* нижний ряд */}
+                  <div />
+                  <div className="labels labels-col">
+                    {(game.isWhite ? letters : [...letters].reverse()).map((l) => (
+                      <span key={l}>{l}</span>
+                    ))}
+                  </div>
+                  <div />
                 </div>
               </div>
-            </div>
 
-            <div>
-              <div className="d-md-flex justify-content-between align-items-center mb-2 mx-4">
-                <div className="d-flex justify-content-center align-items-center mb-2 mb-md-0">
-                  <h3 className="mb-0">{game.selectedMap}</h3>
-                </div>
-                <div className="d-flex justify-content-center align-items-center">
-                  {game.isEnemyOnline ? (
-                    <h3 className="mb-0 text-success">Онлайн</h3>
-                  ) : (
-                    <h3 className="mb-0 text-danger">Офлайн</h3>
-                  )}
-                  <h3 className="ms-3 mb-0">{!game.turn ? "Ожидайте" : "Ходите"}</h3>
-                  <div className="d-flex justify-content-center ms-3">
-                    <Button variant="danger" onClick={onExit}>
-                      Выйти
-                    </Button>
+              <div
+                ref={listRef}
+                className="ms-0 mt-2 ms-md-3 history-list"
+                hidden={game?.history?.length <= 0}
+              >
+                {game.history?.map((item, index) => (
+                  <div key={index} className="history-item">
+                    {item}
                   </div>
-                </div>
+                ))}
               </div>
-              <div className="board-wrapper" style={{ "--grid-size": game.SIZE }}>
-                {/* верхний ряд */}
-                <div />
-                <div className="labels labels-col">
-                  {(game.isWhite ? letters : [...letters].reverse()).map((l) => (
-                    <span key={l}>{l}</span>
-                  ))}
-                </div>
-                <div />
-
-                {/* средний ряд */}
-                <div className="labels labels-row">
-                  {(game.isWhite ? numbers : [...numbers].reverse()).map((n) => (
-                    <span key={n}>{n}</span>
-                  ))}
-                </div>
-
-                <div
-                  className="chess-board"
-                  style={{
-                    transform: !game.isWhite ? "rotate(180deg)" : "",
-                    filter: !game.isEnemyOnline ? "blur(2px)" : "",
-                  }}
-                >
-                  {game.cells}
-                </div>
-
-                {/* средний ряд */}
-                <div className="labels labels-row">
-                  {(game.isWhite ? numbers : [...numbers].reverse()).map((n) => (
-                    <span key={n}>{n}</span>
-                  ))}
-                </div>
-
-                {/* нижний ряд */}
-                <div />
-                <div className="labels labels-col">
-                  {(game.isWhite ? letters : [...letters].reverse()).map((l) => (
-                    <span key={l}>{l}</span>
-                  ))}
-                </div>
-                <div />
-              </div>
-            </div>
-
-            <div
-              ref={listRef}
-              className="ms-0 mt-2 ms-md-3 history-list"
-              hidden={game?.history?.length <= 0}
-            >
-              {game.history?.map((item, index) => (
-                <div key={index} className="history-item">
-                  {item}
-                </div>
-              ))}
             </div>
           </div>
         </div>
@@ -349,111 +386,122 @@ export const Game = () => {
     );
   } else {
     return (
-      <div className="d-flex justify-content-center align-items-center min-vh-100">
-        <div className="col-10 col-md-5">
-          <div className="d-flex flex-column flex-md-row align-items-center justify-content-center">
-            <div className="me-0 mb-2 me-md-3 mb-md-0">
-              <div>
-                <h4 className="text-center">Онлайн</h4>
+      <div>
+        <div className="avatar-bg"></div>
+        <img className="avatar" src={`/avatar.png`} alt="" draggable={false}></img>
+
+        <div className="d-flex justify-content-center align-items-center min-vh-100">
+          <div className="col-10 col-md-5">
+            <div className="d-flex flex-column flex-md-row align-items-center justify-content-center">
+              <div className="me-0 mb-2 me-md-3 mb-md-0">
+                <div>
+                  <h4
+                    className="text-center bg-light rounded rounded-2 p-1"
+                    style={{ border: "1px solid #9e9e9e" }}
+                  >
+                    Онлайн
+                  </h4>
+                </div>
+
+                <div
+                  className="list-group overflow-y-auto border rounded"
+                  hidden={!game.names}
+                  style={{ maxHeight: "10vh" }}
+                >
+                  {game?.names?.map((name, i) => (
+                    <div key={i} className="list-group-item py-0">
+                      <span>
+                        <b>{name}</b>
+                      </span>
+                    </div>
+                  ))}
+                </div>
               </div>
 
-              <div
-                className="list-group overflow-y-auto border rounded"
-                hidden={!game.names}
-                style={{ maxHeight: "10vh" }}
-              >
-                {game?.names?.map((name, i) => (
-                  <div key={i} className="list-group-item py-0">
-                    <span>
-                      <b>{name}</b>
-                    </span>
-                  </div>
-                ))}
+              <div className="flex-grow-1 w-100">
+                <InputGroup>
+                  <Form.Control
+                    type="text"
+                    value={invitePlayer}
+                    onChange={(e) => setInvitePlayer(e.target.value)}
+                    onKeyDown={(e) => e.key === "Enter" && onInvite()}
+                    placeholder="Имя игрока"
+                  />
+                  <Button variant="primary" onClick={onInvite} size={isMobile ? "sm" : undefined}>
+                    Пригласить
+                  </Button>
+                  <Button
+                    variant="success"
+                    onClick={game.continueGame}
+                    disabled={!game.isContinue}
+                    size={isMobile ? "sm" : undefined}
+                  >
+                    Продолжить
+                  </Button>
+                </InputGroup>
+
+                <InputGroup className="mt-2 d-flex justify-content-center align-items-center">
+                  <h5
+                    className="me-3 mb-0 bg-light rounded rounded-2 p-1"
+                    style={{ border: "1px solid #9e9e9e" }}
+                  >
+                    Сторона:
+                  </h5>
+                  <select
+                    className="form-select"
+                    value={game.isWhite}
+                    onChange={(e) => game.setIsWhite(e.target.value === "true")}
+                  >
+                    <option value="" disabled>
+                      Выберите...
+                    </option>
+                    <option key="white" value={true}>
+                      Белая
+                    </option>
+                    <option key="black" value={false}>
+                      Черная
+                    </option>
+                  </select>
+                </InputGroup>
               </div>
             </div>
 
-            <div className="flex-grow-1 w-100">
-              <InputGroup>
-                <Form.Control
-                  type="text"
-                  value={invitePlayer}
-                  onChange={(e) => setInvitePlayer(e.target.value)}
-                  onKeyDown={(e) => e.key === "Enter" && onInvite()}
-                  placeholder="Имя игрока"
+            <div className="mt-2">
+              <div className="d-flex">
+                <Select
+                  className="me-2 flex-grow-1"
+                  options={mapOptions}
+                  value={
+                    game.selectedMap ? { value: game.selectedMap, label: game.selectedMap } : null
+                  }
+                  onChange={(opt) => game.setSelectedMap(opt?.value ?? null)}
+                  placeholder="Выберите..."
+                  isSearchable={true}
+                  maxMenuHeight={290}
+                  menuPlacement="auto"
+                  noOptionsMessage={() => "Нет карт"}
                 />
-                <Button
-                  variant="outline-primary"
-                  onClick={onInvite}
-                  size={isMobile ? "sm" : undefined}
-                >
-                  Пригласить
-                </Button>
-                <Button
-                  variant="outline-success"
-                  onClick={game.continueGame}
-                  disabled={!game.isContinue}
-                  size={isMobile ? "sm" : undefined}
-                >
-                  Продолжить
-                </Button>
-              </InputGroup>
 
-              <InputGroup className="mt-2 d-flex justify-content-center align-items-center">
-                <h5 className="me-3 mb-0">Сторона:</h5>
-                <select
-                  className="form-select"
-                  value={game.isWhite}
-                  onChange={(e) => game.setIsWhite(e.target.value === "true")}
-                >
-                  <option value="" disabled>
-                    Выберите...
-                  </option>
-                  <option key="white" value={true}>
-                    Белая
-                  </option>
-                  <option key="black" value={false}>
-                    Черная
-                  </option>
-                </select>
-              </InputGroup>
-            </div>
-          </div>
+                <Select
+                  className="col-4 col-md-3"
+                  options={sorterOptions}
+                  value={game.sorterMap ? { value: game.sorterMap, label: game.sorterMap } : null}
+                  onChange={(opt) => game.onChangeSorterMap(opt?.value ?? null)}
+                  isSearchable={false}
+                  maxMenuHeight={290}
+                  menuPlacement="auto"
+                />
+              </div>
 
-          <div className="mt-2">
-            <div className="d-flex">
-              <Select
-                className="me-2 flex-grow-1"
-                options={mapOptions}
-                value={
-                  game.selectedMap ? { value: game.selectedMap, label: game.selectedMap } : null
-                }
-                onChange={(opt) => game.setSelectedMap(opt?.value ?? null)}
-                placeholder="Выберите..."
-                isSearchable={true}
-                maxMenuHeight={290}
-                menuPlacement="auto"
-                noOptionsMessage={() => "Нет карт"}
-              />
-
-              <Select
-                className="col-4 col-md-3"
-                options={sorterOptions}
-                value={game.sorterMap ? { value: game.sorterMap, label: game.sorterMap } : null}
-                onChange={(opt) => game.onChangeSorterMap(opt?.value ?? null)}
-                isSearchable={false}
-                maxMenuHeight={290}
-                menuPlacement="auto"
+              <img
+                hidden={!game.selectedMap}
+                src={`/maps/${game.selectedMap}.png`}
+                alt=""
+                className="img-fluid rounded w-100 object-fit-cover mt-1"
+                draggable={false}
+                loading="eager"
               />
             </div>
-
-            <img
-              hidden={!game.selectedMap}
-              src={`/maps/${game.selectedMap}.png`}
-              alt=""
-              className="img-fluid rounded w-100 object-fit-cover mt-1"
-              draggable={false}
-              loading="eager"
-            />
           </div>
         </div>
       </div>
