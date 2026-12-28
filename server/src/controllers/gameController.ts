@@ -5708,6 +5708,7 @@ export const gameController = (io: Server, socket: Socket): void => {
           whitePlayer: isWhite ? curUser.username : user.username,
           blackPlayer: isWhite ? user.username : curUser.username,
           wasShot: false,
+          wasLanding: false,
         };
 
         initBoard(map, gameSession);
@@ -5925,6 +5926,7 @@ export const gameController = (io: Server, socket: Socket): void => {
           gameSession!.selected = null;
           gameSession!.highlighted = new Set();
           gameSession!.wasShot = false;
+          gameSession!.wasLanding = false;
 
           if (gameSession!.whitePlayer === enemyPlayer) {
             player = 1;
@@ -6068,6 +6070,8 @@ export const gameController = (io: Server, socket: Socket): void => {
 
             wasFlying = true;
             tank.isFlying = false;
+
+            gameSession!.wasLanding = true;
 
             if (
               gameSession!.board[gameSession!.selected!.row][gameSession!.selected!.col]?.object[0]
@@ -6334,6 +6338,7 @@ export const gameController = (io: Server, socket: Socket): void => {
             gameSession!.highlighted = new Set();
             gameSession!.wasShot = false;
           }
+          gameSession!.wasLanding = false;
           gameSession!.move = 0;
         }
 
@@ -6430,12 +6435,13 @@ export const gameController = (io: Server, socket: Socket): void => {
           gameSession!.selected = null;
           gameSession!.prevSelected = null;
           gameSession!.highlighted = new Set<string>();
-          if (gameSession!.wasShot) {
+          if (gameSession!.wasShot || gameSession!.wasLanding) {
             let arr = Array.from(gameSession!.history);
             arr.pop();
             gameSession!.history = new Set(arr);
           }
           gameSession!.wasShot = false;
+          gameSession!.wasLanding = false;
         } else {
           console.log("click tank");
           if (gameSession!.selected) {
@@ -6476,12 +6482,13 @@ export const gameController = (io: Server, socket: Socket): void => {
             gameSession!.prevSelected = null;
             paramSelected = null;
             gameSession!.highlighted = new Set<string>();
-            if (gameSession!.wasShot) {
+            if (gameSession!.wasShot || gameSession!.wasLanding) {
               let arr = Array.from(gameSession!.history);
               arr.pop();
               gameSession!.history = new Set(arr);
             }
             gameSession!.wasShot = false;
+            gameSession!.wasLanding = false;
           }
         }
       }
@@ -6617,6 +6624,7 @@ export const gameController = (io: Server, socket: Socket): void => {
         gameSession!.selected = null;
         gameSession!.highlighted = new Set<string>();
         gameSession!.wasShot = false;
+        gameSession!.wasLanding = false;
       } else {
         if (
           checkPush(
@@ -7104,6 +7112,7 @@ export const gameController = (io: Server, socket: Socket): void => {
         gameSession!.selected = null;
         gameSession!.highlighted = new Set<string>();
         gameSession!.wasShot = false;
+        gameSession!.wasLanding = false;
       } else {
         let isWater = false;
         const effect = gameSession!.board[newRow][newCol]?.effect;

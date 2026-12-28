@@ -114,6 +114,7 @@ export interface IGameSession {
   whitePlayer: string;
   blackPlayer: string;
   wasShot: boolean;
+  wasLanding: boolean;
 }
 export type GameSession = IGameSession;
 

@@ -54,7 +54,7 @@ export const Game = () => {
         <div className="d-flex flex-column align-items-center min-vh-100">
           <div className="my-auto">
             <h1 className="text-center bg-secondary rounded rounded-5 text-white">TANK CHESS</h1>
-            <div className="col-9 col-md-5 mt-5 w-100">
+            <div className="col-9 col-md-5 col-xxl-4 mt-5 w-100">
               <InputGroup>
                 <Form.Control
                   type="text"
@@ -344,7 +344,7 @@ export const Game = () => {
                     className="chess-board"
                     style={{
                       transform: !game.isWhite ? "rotate(180deg)" : "",
-                      filter: !game.isEnemyOnline ? "blur(2px)" : "",
+                      filter: !game.isEnemyOnline ? "brightness(0.3)" : "",
                     }}
                   >
                     {game.cells}
@@ -391,7 +391,7 @@ export const Game = () => {
         <img className="avatar" src={`/avatar.png`} alt="" draggable={false}></img>
 
         <div className="d-flex justify-content-center align-items-center min-vh-100">
-          <div className="col-10 col-md-5">
+          <div className="col-10 col-md-5 col-xxl-4">
             <div className="d-flex flex-column flex-md-row align-items-center justify-content-center">
               <div className="me-0 mb-2 me-md-3 mb-md-0">
                 <div>
