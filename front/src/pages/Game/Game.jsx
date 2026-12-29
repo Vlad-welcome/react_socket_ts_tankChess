@@ -7,6 +7,7 @@ import { useGame } from "./useGame.jsx";
 import { Button, Form, InputGroup } from "react-bootstrap";
 
 import Select from "react-select";
+import { ConfirmFunc } from "../../components/index.js";
 
 export const Game = () => {
   const [username, setUsername] = useState("");
@@ -24,8 +25,11 @@ export const Game = () => {
     game.invite(invitePlayer);
   };
 
-  const onExit = () => {
-    game.exit();
+  const onExit = async () => {
+    const ok = await ConfirmFunc("Покинуть игру?");
+    if (ok) {
+      game.exit();
+    }
   };
 
   const listRef = useRef(null);
