@@ -6565,7 +6565,10 @@ export const gameController = (io: Server, socket: Socket): void => {
       if (!tank && (gameSession!.board[row][col]?.effect as ITank)) {
         tank = gameSession!.board[row][col]!.effect as ITank;
       }
-      const isOnBoat = (gameSession!.board[row][col]?.object?.[1] as ITank) ? true : false;
+      const isOnBoat =
+        !tank?.isFlying && (gameSession!.board[row][col]?.object?.[1] as ITank) && index !== 1
+          ? true
+          : false;
 
       if (!tank) {
         callback({
@@ -6721,6 +6724,14 @@ export const gameController = (io: Server, socket: Socket): void => {
 
         if ((_typeTanks[tank.type] as ITankType).typeMove === "wheel") {
           tank.isCanTurn = true;
+        }
+
+        if (isOnBoat) {
+          const onBoatTank =
+            gameSession!.board[gameSession!.selected.row][gameSession!.selected.col]!.object[0];
+          gameSession!.board[gameSession!.selected.row][gameSession!.selected.col]!.object[0] =
+            null;
+          gameSession!.board[newRow][newCol]!.object![0] = onBoatTank;
         }
 
         gameSession!.board[gameSession!.selected.row][gameSession!.selected.col]!.object[index] =
@@ -7029,7 +7040,10 @@ export const gameController = (io: Server, socket: Socket): void => {
       if (!tank && (gameSession!.board[row][col]?.effect as ITank)) {
         tank = gameSession!.board[row][col]!.effect as ITank;
       }
-      const isOnBoat = (gameSession!.board[row][col]?.object?.[1] as ITank) ? true : false;
+      const isOnBoat =
+        !tank?.isFlying && (gameSession!.board[row][col]?.object?.[1] as ITank) && index !== 1
+          ? true
+          : false;
       const boat =
         gameSession!.board[gameSession!.selected.row][gameSession!.selected.col]!.object?.[1];
 
@@ -7163,6 +7177,14 @@ export const gameController = (io: Server, socket: Socket): void => {
             move: -1,
           });
           return;
+        }
+
+        if (isOnBoat) {
+          const onBoatTank =
+            gameSession!.board[gameSession!.selected.row][gameSession!.selected.col]!.object[0];
+          gameSession!.board[gameSession!.selected.row][gameSession!.selected.col]!.object[0] =
+            null;
+          gameSession!.board[newRow][newCol]!.object![0] = onBoatTank;
         }
 
         gameSession!.board[gameSession!.selected.row][gameSession!.selected.col]!.object[index] =
@@ -7406,7 +7428,9 @@ export const gameController = (io: Server, socket: Socket): void => {
       const { row, col, index } = gameSession!.selected;
       let tank = gameSession!.board[row][col]?.object![index] as ITank;
       const isOnBoat =
-        !tank?.isFlying && (gameSession!.board[row][col]?.object?.[1] as ITank) ? true : false;
+        !tank?.isFlying && (gameSession!.board[row][col]?.object?.[1] as ITank) && index !== 1
+          ? true
+          : false;
 
       if (tank) {
         if (
@@ -7444,7 +7468,7 @@ export const gameController = (io: Server, socket: Socket): void => {
       gameSession!.selected.rotate = tank.rotate;
       gameSession!.board[row][col]!.object![index] = tank;
       if (isOnBoat) {
-        (gameSession!.board[row][col]!.object![1] as ITank).rotate = tank.rotate;
+        (gameSession!.board[row][col]!.object![0] as ITank).rotate = tank.rotate;
       }
 
       let win = false;
@@ -8249,7 +8273,7 @@ export const gameController = (io: Server, socket: Socket): void => {
     if (shoted) {
       const enemy = `${gameSession.letters[shoted!.col]}${shoted!.row + 1}`;
 
-      if (gameSession.wasShot) {
+      if (gameSession.wasShot || gameSession.wasLanding) {
         const lastElement = Array.from(gameSession.history).pop();
         gameSession.history.delete(lastElement!);
         gameSession.history.add(`${lastElement}, (${enemy})`);

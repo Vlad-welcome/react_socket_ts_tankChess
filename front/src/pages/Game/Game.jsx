@@ -289,99 +289,106 @@ export const Game = () => {
               </div>
 
               <div>
-                <div className="d-md-flex justify-content-between align-items-center mb-2 mx-4">
-                  <div className="d-flex justify-content-center align-items-center mb-2 mb-md-0">
-                    <h3
-                      className="mb-0 bg-light rounded rounded-2 p-1"
-                      style={{ border: "1px solid #9e9e9e" }}
-                    >
-                      {game.selectedMap}
-                    </h3>
+                <div className="d-md-flex justify-content-between align-items-center">
+                  <div className="d-flex flex-column justify-content-center align-items-center">
+                    <div className="d-md-flex justify-content-between align-items-center mb-2 px-4 w-100">
+                      <div className="d-flex justify-content-center align-items-center mb-2 mb-md-0">
+                        <h3
+                          className="mb-0 bg-light rounded rounded-2 p-1"
+                          style={{ border: "1px solid #9e9e9e" }}
+                        >
+                          {game.selectedMap}
+                        </h3>
+                      </div>
+                      <div className="d-flex justify-content-center align-items-center">
+                        {game.isEnemyOnline ? (
+                          <h3
+                            className="mb-0 text-success  bg-light rounded rounded-2 p-1"
+                            style={{ border: "1px solid #9e9e9e" }}
+                          >
+                            Онлайн
+                          </h3>
+                        ) : (
+                          <h3
+                            className="mb-0 text-danger  bg-light rounded rounded-2 p-1"
+                            style={{ border: "1px solid #9e9e9e" }}
+                          >
+                            Офлайн
+                          </h3>
+                        )}
+                        <h3
+                          className="ms-3 mb-0 bg-light rounded rounded-2 p-1"
+                          style={{ border: "1px solid #9e9e9e" }}
+                        >
+                          {!game.turn ? "Ожидайте" : "Ходите"}
+                        </h3>
+                        <div className="d-flex justify-content-center ms-3">
+                          <Button variant="danger" onClick={onExit}>
+                            Выйти
+                          </Button>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="board-wrapper" style={{ "--grid-size": game.SIZE }}>
+                      {/* верхний ряд */}
+                      <div />
+                      <div className="labels labels-col">
+                        {(game.isWhite ? letters : [...letters].reverse()).map((l) => (
+                          <span key={l}>{l}</span>
+                        ))}
+                      </div>
+                      <div />
+
+                      {/* средний ряд */}
+                      <div className="labels labels-row">
+                        {(game.isWhite ? numbers : [...numbers].reverse()).map((n) => (
+                          <span key={n}>{n}</span>
+                        ))}
+                      </div>
+
+                      <div
+                        className="chess-board"
+                        style={{
+                          transform: !game.isWhite ? "rotate(180deg)" : "",
+                          filter: !game.isEnemyOnline ? "brightness(0.3)" : "",
+                        }}
+                      >
+                        {game.cells}
+                      </div>
+
+                      {/* средний ряд */}
+                      <div className="labels labels-row">
+                        {(game.isWhite ? numbers : [...numbers].reverse()).map((n) => (
+                          <span key={n}>{n}</span>
+                        ))}
+                      </div>
+
+                      {/* нижний ряд */}
+                      <div />
+                      <div className="labels labels-col">
+                        {(game.isWhite ? letters : [...letters].reverse()).map((l) => (
+                          <span key={l}>{l}</span>
+                        ))}
+                      </div>
+                      <div />
+                    </div>
                   </div>
-                  <div className="d-flex justify-content-center align-items-center">
-                    {game.isEnemyOnline ? (
-                      <h3
-                        className="mb-0 text-success  bg-light rounded rounded-2 p-1"
-                        style={{ border: "1px solid #9e9e9e" }}
-                      >
-                        Онлайн
-                      </h3>
-                    ) : (
-                      <h3
-                        className="mb-0 text-danger  bg-light rounded rounded-2 p-1"
-                        style={{ border: "1px solid #9e9e9e" }}
-                      >
-                        Офлайн
-                      </h3>
-                    )}
-                    <h3
-                      className="ms-3 mb-0 bg-light rounded rounded-2 p-1"
-                      style={{ border: "1px solid #9e9e9e" }}
+
+                  <div className="px-5 px-md-3 d-flex justify-content-center align-items-center">
+                    <div
+                      ref={listRef}
+                      className="mt-2 history-list w-100"
+                      hidden={game?.history?.length <= 0}
                     >
-                      {!game.turn ? "Ожидайте" : "Ходите"}
-                    </h3>
-                    <div className="d-flex justify-content-center ms-3">
-                      <Button variant="danger" onClick={onExit}>
-                        Выйти
-                      </Button>
+                      {game.history?.map((item, index) => (
+                        <div key={index} className="history-item">
+                          {item}
+                        </div>
+                      ))}
                     </div>
                   </div>
                 </div>
-                <div className="board-wrapper" style={{ "--grid-size": game.SIZE }}>
-                  {/* верхний ряд */}
-                  <div />
-                  <div className="labels labels-col">
-                    {(game.isWhite ? letters : [...letters].reverse()).map((l) => (
-                      <span key={l}>{l}</span>
-                    ))}
-                  </div>
-                  <div />
-
-                  {/* средний ряд */}
-                  <div className="labels labels-row">
-                    {(game.isWhite ? numbers : [...numbers].reverse()).map((n) => (
-                      <span key={n}>{n}</span>
-                    ))}
-                  </div>
-
-                  <div
-                    className="chess-board"
-                    style={{
-                      transform: !game.isWhite ? "rotate(180deg)" : "",
-                      filter: !game.isEnemyOnline ? "brightness(0.3)" : "",
-                    }}
-                  >
-                    {game.cells}
-                  </div>
-
-                  {/* средний ряд */}
-                  <div className="labels labels-row">
-                    {(game.isWhite ? numbers : [...numbers].reverse()).map((n) => (
-                      <span key={n}>{n}</span>
-                    ))}
-                  </div>
-
-                  {/* нижний ряд */}
-                  <div />
-                  <div className="labels labels-col">
-                    {(game.isWhite ? letters : [...letters].reverse()).map((l) => (
-                      <span key={l}>{l}</span>
-                    ))}
-                  </div>
-                  <div />
-                </div>
-              </div>
-
-              <div
-                ref={listRef}
-                className="ms-0 mt-2 ms-md-3 history-list"
-                hidden={game?.history?.length <= 0}
-              >
-                {game.history?.map((item, index) => (
-                  <div key={index} className="history-item">
-                    {item}
-                  </div>
-                ))}
               </div>
             </div>
           </div>

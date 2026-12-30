@@ -202,9 +202,12 @@ export function useGame(username) {
     s.on("connect", () => {
       s.emit(Events.JOIN, username, async (response) => {
         if (response.success) {
+          console.log("connect -> join");
           onResult(true);
           setMaps(response.maps);
-          setSelectedMap(response?.maps?.length > 0 ? response?.maps[0] : null);
+          if (!selectedMap) {
+            setSelectedMap(response?.maps?.length > 0 ? response?.maps[0] : null);
+          }
           setIsContinue(response.isContinue);
           console.log("continue: ", response.isContinue);
         } else {
