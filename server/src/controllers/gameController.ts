@@ -6417,6 +6417,9 @@ export const gameController = (io: Server, socket: Socket): void => {
         tank = gameSession!.board[select!.row][select!.col]!.effect as ITank;
         index = 0;
       }
+      if (tank) {
+        console.log(tank.type);
+      }
 
       let paramSelected = tank
         ? { row: select!.row, col: select!.col, rotate: tank.rotate, index: index }
@@ -6449,7 +6452,10 @@ export const gameController = (io: Server, socket: Socket): void => {
             gameSession!.board = structuredClone(gameSession!.prevBoard);
             board = gameSession!.board;
           }
-          if (gameSession!.board[select!.row][select!.col]?.object?.[index]) {
+          if (
+            gameSession!.board[select!.row][select!.col]?.object?.[index] ||
+            (index === 0 && gameSession!.board[select!.row][select!.col]!.effect)
+          ) {
             gameSession!.selected = {
               row: select!.row,
               col: select!.col,
@@ -6767,7 +6773,11 @@ export const gameController = (io: Server, socket: Socket): void => {
             object![0]?.type === "tree"
           ) {
             console.log("mud or tree");
-            gameSession!.move = 0;
+            if (tank.isRoad) {
+              gameSession!.move = 1;
+            } else {
+              gameSession!.move = 0;
+            }
             gameSession!.highlighted = setHighlighted(gameSession!, gameSession!.selected);
           } else if (isWater) {
             if (tank.type === "bB" || tank.type === "wB") {
@@ -7637,7 +7647,14 @@ export const gameController = (io: Server, socket: Socket): void => {
     }
 
     if (tank && shotedTank && tank?.rotate >= 0 && shotedTank?.rotate >= 0 && isShotGround) {
-      if ((_typeTanks[tank.type] as ITankType).shot.type === "repair" && !shotedTank.isAlive) {
+      if (
+        (_typeTanks[tank.type] as ITankType).shot.type === "repair" &&
+        !shotedTank.isAlive &&
+        !(
+          gameSession!.board[shoted!.row][shoted!.col].effect?.type === "hedg" &&
+          (gameSession!.board[shoted!.row][shoted!.col].effect as IFire).isFire
+        )
+      ) {
         console.log("repair");
         return true;
       }

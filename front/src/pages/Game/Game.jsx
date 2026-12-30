@@ -351,7 +351,7 @@ export const Game = () => {
                         className="chess-board"
                         style={{
                           transform: !game.isWhite ? "rotate(180deg)" : "",
-                          filter: !game.isEnemyOnline ? "brightness(0.3)" : "",
+                          filter: !game.isEnemyOnline || !game.connected ? "brightness(0.3)" : "",
                         }}
                       >
                         {game.cells}

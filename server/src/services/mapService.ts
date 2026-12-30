@@ -37,6 +37,7 @@ class MapService {
       const map = this.createEmptyMap();
       map.size = boardLength;
       map.map = name;
+
       for (let i = 0; i < boardLength; i++) {
         for (let j = 0; j < boardLength; j++) {
           const cell: string = board[i][j].trim();

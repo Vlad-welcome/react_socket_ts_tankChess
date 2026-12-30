@@ -666,29 +666,32 @@ export function useGame(username) {
                 t = board[row][col].effect;
                 setParams(t, null, t.type, response.paramSelected);
               } else {
+                const isMud = board[row][col]?.effect?.type === "mud";
+                const isRoad = board[row][col]?.effect?.type === "road";
                 if (t?.[2]) {
-                  setParams(t[2], null, t[2].type, response.paramSelected);
+                  setParams(t[2], null, t[2].type, response.paramSelected, -1, isMud, isRoad);
                 } else if (t?.[0]) {
-                  setParams(t[0], t[1], t[0].type, response.paramSelected);
+                  setParams(t[0], t[1], t[0].type, response.paramSelected, -1, isMud, isRoad);
                 } else {
-                  setParams(t[1], null, t[1].type, response.paramSelected);
+                  setParams(t[1], null, t[1].type, response.paramSelected, -1, isMud, isRoad);
                 }
               }
             } else {
               setParams();
             }
           } else {
-            let t = board[row][col].object;
+            let t = board[row][col]?.object;
             if (!(t?.[0] || t?.[1] || t?.[2])) {
               t = board[row][col].effect;
               setParams(t, null, t.type, null, response.move);
             } else {
+              const isRoad = board[row][col]?.effect?.type === "road";
               if (t?.[2]) {
-                setParams(t[2], null, t[2].type, null, response.move);
+                setParams(t[2], null, t[2].type, null, response.move, false, isRoad);
               } else if (t?.[0]) {
-                setParams(t[0], t[1], t[0].type, null, response.move);
+                setParams(t[0], t[1], t[0].type, null, response.move, false, isRoad);
               } else {
-                setParams(t[1], null, t[1].type, null, response.move);
+                setParams(t[1], null, t[1].type, null, response.move, false, isRoad);
               }
             }
           }
@@ -721,7 +724,15 @@ export function useGame(username) {
     );
   }
 
-  function setParams(tank, boat = null, type = "", enemyParams = null, paramMove = -1) {
+  function setParams(
+    tank,
+    boat = null,
+    type = "",
+    enemyParams = null,
+    paramMove = -1,
+    isMud = false,
+    isRoad = false,
+  ) {
     if (!type) {
       setTypeObject("");
       setMove("");
@@ -806,14 +817,16 @@ export function useGame(username) {
         if (boat) {
           setMove(typeTanks[boat.type]?.moves ?? "");
         } else {
-          if (tank.isRoad) {
+          if (isRoad || tank.isRoad) {
             setMove(typeTanks[type]?.moves ? `${typeTanks[type]?.moves} + 1` : "");
+          } else if (isMud) {
+            setMove(1);
           } else {
             setMove(typeTanks[type]?.moves ?? "");
           }
         }
       } else {
-        if (tank.isRoad) {
+        if (isRoad || tank.isRoad) {
           if (paramMove === 0) {
             setMove("");
           } else {
@@ -909,6 +922,8 @@ export function useGame(username) {
 
       const object3 = objects ? objects[2] : null;
       const isAlly3 = object3?.player === player && object3?.isAlive;
+
+      const isBridgeWate = effect && effect.type === "bridge" ? true : false;
       cells.push(
         <div
           key={`${row}-${col}`}
@@ -938,7 +953,14 @@ export function useGame(username) {
             <img
               src={typeTanks[object.type].img}
               alt=""
-              className={["overlay-img", isFire && "fire"].filter(Boolean).join(" ")}
+              className={[
+                "overlay-img",
+                isFire && "fire",
+                isDeadAlly && "dead",
+                isDeadEnemy && "dead",
+              ]
+                .filter(Boolean)
+                .join(" ")}
               draggable={false}
               loading="eager"
               style={{
@@ -991,6 +1013,21 @@ export function useGame(username) {
               loading="eager"
               style={{
                 transform: `rotate(${effect?.rotate || 0}deg)`,
+                "--img-size":
+                  SIZE === 12 ? "7.1vh" : SIZE === 16 ? "5.4vh" : SIZE === 20 ? "4.4vh" : "3.6vh",
+              }}
+            />
+          )}
+
+          {isBridgeWate && (
+            <img
+              src={typeTanks["wate"].img}
+              alt=""
+              className="overlay-img boatWater"
+              draggable={false}
+              loading="eager"
+              style={{
+                transform: `rotate(${0}deg)`,
                 "--img-size":
                   SIZE === 12 ? "7.1vh" : SIZE === 16 ? "5.4vh" : SIZE === 20 ? "4.4vh" : "3.6vh",
               }}
